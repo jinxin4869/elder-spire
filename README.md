@@ -66,3 +66,13 @@ npm run dev
 - **Phase 2**: ダメージソース詳細ダッシュボード & クリア履歴一覧
 - **Phase 3**: カード図鑑（入手・使用履歴）& 称号・実績システム
 - **Phase 4**: クトゥルフ神話ストーリーイベント（遭遇選択肢）& SAN値（正気度） / レリックシステム
+
+---
+
+## Development Workflow / 開発フロー
+
+1. **Issue 起票**: `.github/ISSUE_TEMPLATE/` を使って機能やバグの Issue を作成
+2. **ブランチ作成**: `main` から `feat/<topic>` / `fix/<topic>` / `chore/<topic>` ブランチを切る
+3. **実装 & テスト**: `npm run lint && npm test && npm run build` でローカル検証
+4. **Pull Request**: `Closes #<Issue番号>` を記載して PR を作成し、GitHub Actions CI 通過後にマージ
+
