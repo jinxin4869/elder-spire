@@ -1,0 +1,338 @@
+import { useCallback, useRef, useState } from 'react';
+import { isMuted, setMuted, sfx } from './audio/sfx.js';
+import BattleScreen from './components/BattleScreen.jsx';
+import CampScreen from './components/CampScreen.jsx';
+import DeckModal from './components/DeckModal.jsx';
+import HeaderBar from './components/HeaderBar.jsx';
+import ResultScreen from './components/ResultScreen.jsx';
+import RewardScreen from './components/RewardScreen.jsx';
+import StageBackdrop from './components/StageBackdrop.jsx';
+import TitleScreen from './components/TitleScreen.jsx';
+import { resolveCard } from './data/cards.js';
+import { getStageForFloor, STAGES } from './data/stages.js';
+import { endPlayerTurn, playCard } from './engine/combat.js';
+import { createRng } from './engine/rng.js';
+import {
+  applyCampRest,
+  applyCampUpgrade,
+  createRun,
+  handleBattleDefeat,
+  handleBattleVictory,
+  pickRewardCard,
+} from './engine/run.js';
+import {
+  commitRunToLifetime,
+  getDamageBreakdown,
+  loadLifetimeStats,
+} from './engine/stats.js';
+import { loadInitialLang, saveLang } from './i18n/index.js';
+
+const IDLE_ANIM = {
+  playerAnim: 'idle',
+  enemyAnim: 'idle',
+  playerPopup: null,
+  enemyPopup: null,
+};
+
+export default function App() {
+  const [lang, setLang] = useState(loadInitialLang);
+  const [muted, setMutedState] = useState(isMuted);
+  const [run, setRun] = useState(null);
+  const [showDeck, setShowDeck] = useState(false);
+  const [lifetimeStats, setLifetimeStats] = useState(loadLifetimeStats);
+  const [animState, setAnimState] = useState(IDLE_ANIM);
+  const [ultimateNotice, setUltimateNotice] = useState(null);
+
+  const rngRef = useRef(createRng(Date.now()));
+  const animTimerRef = useRef(null);
+  const ultTimerRef = useRef(null);
+
+  const flashAnim = useCallback((nextAnim) => {
+    if (animTimerRef.current) clearTimeout(animTimerRef.current);
+    setAnimState({ ...IDLE_ANIM, ...nextAnim });
+    animTimerRef.current = setTimeout(() => {
+      setAnimState(IDLE_ANIM);
+    }, 480);
+  }, []);
+
+  const flashUltimateBanner = useCallback((cardId) => {
+    if (ultTimerRef.current) clearTimeout(ultTimerRef.current);
+    setUltimateNotice(cardId);
+    sfx.ultimateReady();
+    ultTimerRef.current = setTimeout(() => {
+      setUltimateNotice(null);
+    }, 2600);
+  }, []);
+
+  const finalizeRunRecord = useCallback((finishedRun) => {
+    const breakdown = getDamageBreakdown(finishedRun.stats);
+    const updated = commitRunToLifetime({
+      playerName: finishedRun.player.name,
+      classId: finishedRun.player.classId,
+      victory: finishedRun.outcome === 'victory',
+      floorReached: finishedRun.floor,
+      totalDamageDealt: finishedRun.stats.totalDamageDealt,
+      topCardId: breakdown[0]?.cardId || null,
+      deckCardIds: finishedRun.deck.map((c) => c.cardId),
+    });
+    setLifetimeStats(updated);
+  }, []);
+
+  const handleToggleLang = () => {
+    sfx.click();
+    const next = lang === 'ja' ? 'en' : 'ja';
+    setLang(next);
+    saveLang(next);
+  };
+
+  const handleToggleMute = () => {
+    const next = !muted;
+    setMuted(next);
+    setMutedState(next);
+    if (!next) sfx.click();
+  };
+
+  const handleStartRun = ({ playerName, classId }) => {
+    sfx.click();
+    const seed = Date.now();
+    rngRef.current = createRng(seed + 1);
+    setUltimateNotice(null);
+    setAnimState(IDLE_ANIM);
+    setRun(createRun({ playerName, classId, seed }));
+  };
+
+  const handlePlayCard = useCallback(
+    (cardUid) => {
+      if (!run || run.screen !== 'battle' || !run.battle) return;
+
+      const cardInst = run.battle.hand.find((c) => c.uid === cardUid);
+      if (!cardInst) return;
+      const resolved = resolveCard(cardInst);
+      if (run.battle.player.energy < resolved.cost) return;
+
+      const { battle: nextBattle, stats: nextStats } = playCard(
+        run.battle,
+        cardUid,
+        run.stats,
+        rngRef.current
+      );
+
+      // SFX & animations
+      if (resolved.type === 'ultimate') {
+        sfx.ultimateCast();
+      } else if (resolved.effects.damage || resolved.effects.damageFromBlock) {
+        sfx.attack();
+      } else if (resolved.effects.block) {
+        sfx.shield();
+      } else {
+        sfx.skill();
+      }
+
+      const dmgEvents = nextBattle.events.filter((e) => e.type === 'enemy_damaged');
+      const totalDmg = dmgEvents.reduce((sum, e) => sum + e.amount, 0);
+      const blockEvent = nextBattle.events.find((e) => e.type === 'player_block');
+      const healEvent = nextBattle.events.find((e) => e.type === 'player_heal');
+      const ultEvent = nextBattle.events.find((e) => e.type === 'ultimate_granted');
+
+      flashAnim({
+        playerAnim: totalDmg > 0 ? 'attack' : 'idle',
+        enemyAnim: totalDmg > 0 ? 'hit' : 'idle',
+        enemyPopup: totalDmg > 0 ? { text: `-${totalDmg}`, tone: 'dmg' } : null,
+        playerPopup: healEvent
+          ? { text: `+${healEvent.amount} HP`, tone: 'heal' }
+          : blockEvent
+            ? { text: `+${blockEvent.amount} 🛡️`, tone: 'block' }
+            : null,
+      });
+
+      if (ultEvent) {
+        flashUltimateBanner(ultEvent.cardId);
+      }
+
+      if (nextBattle.status === 'victory') {
+        sfx.victory();
+        const nextRun = handleBattleVictory(run, nextBattle, nextStats, rngRef.current);
+        if (nextRun.screen === 'result') {
+          finalizeRunRecord(nextRun);
+        }
+        setRun(nextRun);
+        return;
+      }
+
+      setRun({
+        ...run,
+        battle: nextBattle,
+        stats: nextStats,
+      });
+    },
+    [run, flashAnim, flashUltimateBanner, finalizeRunRecord]
+  );
+
+  const handleEndTurn = useCallback(() => {
+    if (!run || run.screen !== 'battle' || !run.battle) return;
+
+    const { battle: nextBattle, stats: nextStats } = endPlayerTurn(
+      run.battle,
+      run.stats,
+      rngRef.current
+    );
+
+    const playerHitEvents = nextBattle.events.filter((e) => e.type === 'player_damaged');
+    const hpLost = playerHitEvents.reduce((sum, e) => sum + e.hpDamage, 0);
+    const totalIncoming = playerHitEvents.reduce((sum, e) => sum + e.amount, 0);
+    const poisonEvent = nextBattle.events.find((e) => e.type === 'enemy_poison');
+    const ultEvent = nextBattle.events.find((e) => e.type === 'ultimate_granted');
+
+    if (hpLost > 0) {
+      sfx.hit();
+    } else if (totalIncoming > 0) {
+      sfx.shield();
+    } else {
+      sfx.click();
+    }
+
+    flashAnim({
+      playerAnim: hpLost > 0 ? 'hit' : 'idle',
+      enemyAnim: totalIncoming > 0 ? 'attack' : 'idle',
+      playerPopup:
+        hpLost > 0
+          ? { text: `-${hpLost}`, tone: 'dmg' }
+          : totalIncoming > 0
+            ? { text: 'BLOCKED', tone: 'block' }
+            : null,
+      enemyPopup: poisonEvent ? { text: `☠️ -${poisonEvent.amount}`, tone: 'poison' } : null,
+    });
+
+    if (ultEvent) {
+      flashUltimateBanner(ultEvent.cardId);
+    }
+
+    if (nextBattle.status === 'victory') {
+      sfx.victory();
+      const nextRun = handleBattleVictory(run, nextBattle, nextStats, rngRef.current);
+      if (nextRun.screen === 'result') {
+        finalizeRunRecord(nextRun);
+      }
+      setRun(nextRun);
+      return;
+    }
+
+    if (nextBattle.status === 'defeat') {
+      sfx.defeat();
+      const nextRun = handleBattleDefeat(run, nextBattle, nextStats);
+      finalizeRunRecord(nextRun);
+      setRun(nextRun);
+      return;
+    }
+
+    setRun({
+      ...run,
+      battle: nextBattle,
+      stats: nextStats,
+    });
+  }, [run, flashAnim, flashUltimateBanner, finalizeRunRecord]);
+
+  const handlePickReward = (cardId) => {
+    sfx.click();
+    setUltimateNotice(null);
+    setRun((prev) => pickRewardCard(prev, cardId, rngRef.current));
+  };
+
+  const handleCampRest = () => {
+    sfx.heal();
+    setRun((prev) => applyCampRest(prev, rngRef.current));
+  };
+
+  const handleCampUpgrade = (cardUid) => {
+    sfx.upgrade();
+    setRun((prev) => applyCampUpgrade(prev, cardUid, rngRef.current));
+  };
+
+  const currentStage = run ? getStageForFloor(run.floor) : STAGES[0];
+
+  return (
+    <div className="app-shell">
+      <StageBackdrop theme={currentStage.theme} />
+
+      <div className="app-foreground">
+        <HeaderBar
+          lang={lang}
+          onToggleLang={handleToggleLang}
+          muted={muted}
+          onToggleMute={handleToggleMute}
+          run={run}
+          onOpenDeck={() => {
+            sfx.click();
+            setShowDeck(true);
+          }}
+          onReturnTitle={() => {
+            sfx.click();
+            setShowDeck(false);
+            setRun(null);
+          }}
+        />
+
+        {!run && (
+          <TitleScreen
+            lang={lang}
+            lifetimeStats={lifetimeStats}
+            onStart={handleStartRun}
+          />
+        )}
+
+        {run?.screen === 'battle' && (
+          <BattleScreen
+            lang={lang}
+            stage={currentStage}
+            battle={run.battle}
+            animState={animState}
+            ultimateNotice={ultimateNotice}
+            onPlayCard={handlePlayCard}
+            onEndTurn={handleEndTurn}
+          />
+        )}
+
+        {run?.screen === 'reward' && (
+          <RewardScreen
+            lang={lang}
+            floor={run.floor}
+            stageId={currentStage.id}
+            stageClearHeal={run.stageClearHeal}
+            rewardChoices={run.rewardChoices}
+            onPickCard={handlePickReward}
+          />
+        )}
+
+        {run?.screen === 'camp' && (
+          <CampScreen
+            lang={lang}
+            run={run}
+            onRest={handleCampRest}
+            onUpgrade={handleCampUpgrade}
+          />
+        )}
+
+        {run?.screen === 'result' && (
+          <ResultScreen
+            lang={lang}
+            run={run}
+            onRetry={() =>
+              handleStartRun({
+                playerName: run.player.name,
+                classId: run.player.classId,
+              })
+            }
+            onBackToTitle={() => {
+              sfx.click();
+              setRun(null);
+            }}
+          />
+        )}
+
+        {showDeck && run && (
+          <DeckModal lang={lang} deck={run.deck} onClose={() => setShowDeck(false)} />
+        )}
+      </div>
+    </div>
+  );
+}

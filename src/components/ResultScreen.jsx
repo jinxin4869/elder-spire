@@ -1,0 +1,89 @@
+import { TOTAL_FLOORS } from '../data/stages.js';
+import { getDamageBreakdown } from '../engine/stats.js';
+import { t } from '../i18n/index.js';
+import PixelSprite from './PixelSprite.jsx';
+
+export default function ResultScreen({ lang, run, onRetry, onBackToTitle }) {
+  const isVictory = run.outcome === 'victory';
+  const breakdown = getDamageBreakdown(run.stats);
+  const displayName = run.player.name || t(lang, 'title.defaultName');
+
+  return (
+    <main className="screen result-screen">
+      <div className={`panel-box result-panel ${isVictory ? 'is-victory' : 'is-defeat'}`}>
+        <div className="result-sprite">
+          <PixelSprite
+            name={isVictory ? run.player.sprite : 'avatar_of_cthulhu'}
+            size={96}
+            anim="idle"
+          />
+        </div>
+
+        <h2 className="panel-title">
+          {isVictory ? t(lang, 'result.victoryTitle') : t(lang, 'result.defeatTitle')}
+        </h2>
+        <p className="panel-subtitle">
+          {isVictory
+            ? t(lang, 'result.victorySub', { name: displayName })
+            : t(lang, 'result.defeatSub', { name: displayName, floor: run.floor })}
+        </p>
+
+        <div className="result-stats-grid">
+          <div className="metric-card">
+            <span>{t(lang, 'result.floorReached')}</span>
+            <strong>
+              {run.floor}F / {TOTAL_FLOORS}F
+            </strong>
+          </div>
+          <div className="metric-card">
+            <span>{t(lang, 'result.totalTurns')}</span>
+            <strong>{run.stats.totalTurns}</strong>
+          </div>
+          <div className="metric-card">
+            <span>{t(lang, 'result.totalDamage')}</span>
+            <strong>{run.stats.totalDamageDealt}</strong>
+          </div>
+          <div className="metric-card">
+            <span>{t(lang, 'result.totalBlock')}</span>
+            <strong>{run.stats.totalBlockGained}</strong>
+          </div>
+        </div>
+
+        <section className="damage-breakdown">
+          <h3>{t(lang, 'result.damageSources')}</h3>
+          {breakdown.length === 0 ? (
+            <p className="empty-note">{t(lang, 'result.noDamageData')}</p>
+          ) : (
+            <ul className="damage-list">
+              {breakdown.slice(0, 6).map((row) => (
+                <li key={row.cardId} className="damage-row">
+                  <div className="damage-row-top">
+                    <span className="damage-card-name">
+                      {t(lang, `cards.${row.cardId}.name`)}
+                    </span>
+                    <span className="damage-card-meta">
+                      {t(lang, 'result.uses', { count: row.plays })} ·{' '}
+                      <strong>{row.damageDealt}</strong> ({row.share}%)
+                    </span>
+                  </div>
+                  <div className="damage-bar-track">
+                    <div className="damage-bar-fill" style={{ width: `${row.share}%` }} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <div className="result-actions">
+          <button type="button" className="pixel-btn btn-primary" onClick={onRetry}>
+            {t(lang, 'result.playAgain')}
+          </button>
+          <button type="button" className="pixel-btn btn-ghost" onClick={onBackToTitle}>
+            {t(lang, 'result.backToTitle')}
+          </button>
+        </div>
+      </div>
+    </main>
+  );
+}
