@@ -1,0 +1,419 @@
+import { resolveCard } from '../data/cards.js';
+import { ENEMIES } from '../data/enemies.js';
+import { CLASSES } from '../data/classes.js';
+import { createCardInstance, drawCards } from './deck.js';
+import { shuffle } from './rng.js';
+import {
+  recordCardPlay,
+  recordDamageTaken,
+  recordTurn,
+  recordUltimateTriggered,
+} from './stats.js';
+
+export const AWAKENING_MAX = 100;
+export const AWAKENING_ON_PLAY = 15;
+export const AWAKENING_ON_HIT = 20;
+
+export function calculateAttackDamage(baseDamage, attacker, _defender) {
+  const withStrength = Math.max(0, baseDamage + (attacker.strength || 0));
+  if ((attacker.weak || 0) > 0) {
+    return Math.floor(withStrength * 0.75);
+  }
+  return withStrength;
+}
+
+function applyDamageToTarget(target, amount) {
+  const blocked = Math.min(target.block, amount);
+  const hpDamage = Math.max(0, amount - blocked);
+  return {
+    target: {
+      ...target,
+      block: target.block - blocked,
+      hp: Math.max(0, target.hp - hpDamage),
+    },
+    blocked,
+    hpDamage,
+    totalDealt: amount,
+  };
+}
+
+function tryGrantUltimate(player, hand, events, stats) {
+  if (player.awakening < AWAKENING_MAX) {
+    return { player, hand, events, stats };
+  }
+  const cls = CLASSES[player.classId];
+  const ultId = cls.ultimateCardId;
+  const alreadyInHand = hand.some((card) => card.cardId === ultId);
+  if (alreadyInHand) {
+    return {
+      player: { ...player, awakening: AWAKENING_MAX },
+      hand,
+      events,
+      stats,
+    };
+  }
+
+  const ultCard = createCardInstance(ultId, false);
+  return {
+    player: { ...player, awakening: 0 },
+    hand: [...hand, ultCard],
+    events: [...events, { type: 'ultimate_granted', cardId: ultId }],
+    stats: recordUltimateTriggered(stats),
+  };
+}
+
+export function createBattleState({ player, deck, enemyId, rng = Math.random }) {
+  const enemyDef = ENEMIES[enemyId];
+  if (!enemyDef) {
+    throw new Error(`Unknown enemyId: ${enemyId}`);
+  }
+
+  const initialDraw = shuffle(deck, rng);
+  const piles = drawCards(
+    { drawPile: initialDraw, hand: [], discardPile: [] },
+    player.handSize,
+    rng
+  );
+
+  return {
+    turn: 1,
+    status: 'ongoing',
+    player: {
+      ...player,
+      block: 0,
+      energy: player.maxEnergy,
+      strength: 0,
+      weak: 0,
+      poison: 0,
+      awakening: player.awakening ?? 0,
+    },
+    enemy: {
+      id: enemyDef.id,
+      sprite: enemyDef.sprite,
+      isBoss: enemyDef.isBoss,
+      hp: enemyDef.maxHp,
+      maxHp: enemyDef.maxHp,
+      block: 0,
+      strength: 0,
+      weak: 0,
+      poison: 0,
+      pattern: enemyDef.pattern,
+      intentIndex: 0,
+      intent: enemyDef.pattern[0],
+    },
+    drawPile: piles.drawPile,
+    hand: piles.hand,
+    discardPile: piles.discardPile,
+    exhaustPile: [],
+    events: [],
+  };
+}
+
+export function playCard(battle, cardUid, runStats, rng = Math.random) {
+  if (battle.status !== 'ongoing') {
+    return { battle, stats: runStats };
+  }
+
+  const cardIndex = battle.hand.findIndex((c) => c.uid === cardUid);
+  if (cardIndex === -1) {
+    return { battle, stats: runStats };
+  }
+
+  const cardInstance = battle.hand[cardIndex];
+  const card = resolveCard(cardInstance);
+
+  if (battle.player.energy < card.cost) {
+    return { battle, stats: runStats };
+  }
+
+  let nextPlayer = {
+    ...battle.player,
+    energy: battle.player.energy - card.cost,
+  };
+  let nextEnemy = { ...battle.enemy };
+  let nextHand = battle.hand.filter((c) => c.uid !== cardUid);
+  let nextDraw = [...battle.drawPile];
+  let nextDiscard = [...battle.discardPile];
+  let nextExhaust = [...battle.exhaustPile];
+  let events = [];
+
+  if (card.exhaust) {
+    nextExhaust.push(cardInstance);
+  } else {
+    nextDiscard.push(cardInstance);
+  }
+
+  const { effects } = card;
+  let totalDamageDealt = 0;
+  let totalBlockGained = 0;
+  let totalHealDone = 0;
+
+  // 1. Block first (so block-scaling attacks benefit immediately)
+  if (effects.block) {
+    nextPlayer.block += effects.block;
+    totalBlockGained += effects.block;
+    events.push({ type: 'player_block', amount: effects.block });
+  }
+
+  // 2. Attack damage (standard or block-based)
+  if (effects.damage || effects.damageFromBlock) {
+    const base = (effects.damage || 0) + (effects.damageFromBlock ? nextPlayer.block : 0);
+    const hits = effects.hits || 1;
+    const perHit = calculateAttackDamage(base, nextPlayer, nextEnemy);
+
+    for (let h = 0; h < hits; h += 1) {
+      const outcome = applyDamageToTarget(nextEnemy, perHit);
+      nextEnemy = outcome.target;
+      totalDamageDealt += perHit;
+      events.push({
+        type: 'enemy_damaged',
+        amount: perHit,
+        hpDamage: outcome.hpDamage,
+        blocked: outcome.blocked,
+      });
+    }
+  }
+
+  // 3. Buffs / Debuffs / Healing / Resource manipulation
+  if (effects.strength) {
+    nextPlayer.strength += effects.strength;
+    events.push({ type: 'player_buff', stat: 'strength', amount: effects.strength });
+  }
+  if (effects.weak) {
+    nextEnemy.weak += effects.weak;
+    events.push({ type: 'enemy_debuff', stat: 'weak', amount: effects.weak });
+  }
+  if (effects.poison) {
+    nextEnemy.poison += effects.poison;
+    events.push({ type: 'enemy_debuff', stat: 'poison', amount: effects.poison });
+  }
+  if (effects.heal) {
+    const before = nextPlayer.hp;
+    nextPlayer.hp = Math.min(nextPlayer.maxHp, nextPlayer.hp + effects.heal);
+    totalHealDone = nextPlayer.hp - before;
+    if (totalHealDone > 0) {
+      events.push({ type: 'player_heal', amount: totalHealDone });
+    }
+  }
+  if (effects.energy) {
+    nextPlayer.energy += effects.energy;
+  }
+  if (effects.draw) {
+    const drawn = drawCards(
+      { drawPile: nextDraw, hand: nextHand, discardPile: nextDiscard },
+      effects.draw,
+      rng
+    );
+    nextDraw = drawn.drawPile;
+    nextHand = drawn.hand;
+    nextDiscard = drawn.discardPile;
+  }
+
+  let nextStats = recordCardPlay(runStats, card.id, {
+    damageDealt: totalDamageDealt,
+    blockGained: totalBlockGained,
+    healDone: totalHealDone,
+  });
+
+  // 4. Victory check
+  if (nextEnemy.hp <= 0) {
+    return {
+      battle: {
+        ...battle,
+        status: 'victory',
+        player: nextPlayer,
+        enemy: nextEnemy,
+        drawPile: nextDraw,
+        hand: nextHand,
+        discardPile: nextDiscard,
+        exhaustPile: nextExhaust,
+        events,
+      },
+      stats: nextStats,
+    };
+  }
+
+  // 5. Charge Awakening Gauge on non-ultimate plays
+  if (card.type !== 'ultimate') {
+    nextPlayer = {
+      ...nextPlayer,
+      awakening: Math.min(AWAKENING_MAX, nextPlayer.awakening + AWAKENING_ON_PLAY),
+    };
+    const ultResult = tryGrantUltimate(nextPlayer, nextHand, events, nextStats);
+    nextPlayer = ultResult.player;
+    nextHand = ultResult.hand;
+    events = ultResult.events;
+    nextStats = ultResult.stats;
+  }
+
+  return {
+    battle: {
+      ...battle,
+      player: nextPlayer,
+      enemy: nextEnemy,
+      drawPile: nextDraw,
+      hand: nextHand,
+      discardPile: nextDiscard,
+      exhaustPile: nextExhaust,
+      events,
+    },
+    stats: nextStats,
+  };
+}
+
+export function endPlayerTurn(battle, runStats, rng = Math.random) {
+  if (battle.status !== 'ongoing') {
+    return { battle, stats: runStats };
+  }
+
+  let nextPlayer = { ...battle.player };
+  let nextEnemy = { ...battle.enemy };
+  let nextStats = runStats;
+  let events = [];
+
+  // Retain unused Ultimate cards in hand; discard all others
+  const retainedHand = [];
+  const toDiscard = [];
+  for (const card of battle.hand) {
+    if (resolveCard(card).type === 'ultimate') {
+      retainedHand.push(card);
+    } else {
+      toDiscard.push(card);
+    }
+  }
+  let nextDiscard = [...battle.discardPile, ...toDiscard];
+  let nextDraw = [...battle.drawPile];
+
+  // 1. Enemy poison tick before enemy acts
+  if (nextEnemy.poison > 0) {
+    const poisonDmg = nextEnemy.poison;
+    nextEnemy.hp = Math.max(0, nextEnemy.hp - poisonDmg);
+    nextEnemy.poison = Math.max(0, nextEnemy.poison - 1);
+    events.push({ type: 'enemy_poison', amount: poisonDmg });
+
+    if (nextEnemy.hp <= 0) {
+      return {
+        battle: {
+          ...battle,
+          status: 'victory',
+          player: nextPlayer,
+          enemy: nextEnemy,
+          drawPile: nextDraw,
+          hand: retainedHand,
+          discardPile: nextDiscard,
+          events,
+        },
+        stats: nextStats,
+      };
+    }
+  }
+
+  // 2. Enemy executes its telegraphed intent
+  nextEnemy.block = 0;
+  const intent = nextEnemy.intent;
+
+  if (intent.block) {
+    nextEnemy.block += intent.block;
+    events.push({ type: 'enemy_block', amount: intent.block });
+  }
+  if (intent.strength) {
+    nextEnemy.strength += intent.strength;
+    events.push({ type: 'enemy_buff', stat: 'strength', amount: intent.strength });
+  }
+  if (intent.damage) {
+    const hits = intent.hits || 1;
+    const perHit = calculateAttackDamage(intent.damage, nextEnemy, nextPlayer);
+    for (let h = 0; h < hits; h += 1) {
+      const outcome = applyDamageToTarget(nextPlayer, perHit);
+      nextPlayer = outcome.target;
+      if (outcome.hpDamage > 0) {
+        nextStats = recordDamageTaken(nextStats, outcome.hpDamage);
+        nextPlayer.awakening = Math.min(AWAKENING_MAX, nextPlayer.awakening + AWAKENING_ON_HIT);
+      }
+      events.push({
+        type: 'player_damaged',
+        amount: perHit,
+        hpDamage: outcome.hpDamage,
+        blocked: outcome.blocked,
+      });
+    }
+  }
+  if (intent.heal && nextEnemy.hp > 0) {
+    nextEnemy.hp = Math.min(nextEnemy.maxHp, nextEnemy.hp + intent.heal);
+    events.push({ type: 'enemy_heal', amount: intent.heal });
+  }
+  if (intent.weak) {
+    nextPlayer.weak += intent.weak;
+  }
+  if (intent.poison) {
+    nextPlayer.poison += intent.poison;
+  }
+
+  // 3. Player poison tick
+  if (nextPlayer.hp > 0 && nextPlayer.poison > 0) {
+    const pDmg = nextPlayer.poison;
+    nextPlayer.hp = Math.max(0, nextPlayer.hp - pDmg);
+    nextPlayer.poison = Math.max(0, nextPlayer.poison - 1);
+    nextStats = recordDamageTaken(nextStats, pDmg);
+    events.push({ type: 'player_poison', amount: pDmg });
+  }
+
+  // 4. Defeat check
+  if (nextPlayer.hp <= 0) {
+    return {
+      battle: {
+        ...battle,
+        status: 'defeat',
+        player: nextPlayer,
+        enemy: nextEnemy,
+        drawPile: nextDraw,
+        hand: retainedHand,
+        discardPile: nextDiscard,
+        events,
+      },
+      stats: nextStats,
+    };
+  }
+
+  // 5. End-of-round decay & start next player turn
+  nextPlayer.weak = Math.max(0, nextPlayer.weak - 1);
+  nextEnemy.weak = Math.max(0, nextEnemy.weak - 1);
+  nextPlayer.block = 0;
+  nextPlayer.energy = nextPlayer.maxEnergy;
+
+  const nextIntentIndex = (nextEnemy.intentIndex + 1) % nextEnemy.pattern.length;
+  nextEnemy.intentIndex = nextIntentIndex;
+  nextEnemy.intent = nextEnemy.pattern[nextIntentIndex];
+
+  const drawn = drawCards(
+    { drawPile: nextDraw, hand: retainedHand, discardPile: nextDiscard },
+    nextPlayer.handSize,
+    rng
+  );
+  nextDraw = drawn.drawPile;
+  let nextHand = drawn.hand;
+  nextDiscard = drawn.discardPile;
+
+  // Check if taking damage filled Awakening Gauge to 100%
+  const ultResult = tryGrantUltimate(nextPlayer, nextHand, events, nextStats);
+  nextPlayer = ultResult.player;
+  nextHand = ultResult.hand;
+  events = ultResult.events;
+  nextStats = ultResult.stats;
+
+  nextStats = recordTurn(nextStats);
+
+  return {
+    battle: {
+      ...battle,
+      turn: battle.turn + 1,
+      player: nextPlayer,
+      enemy: nextEnemy,
+      drawPile: nextDraw,
+      hand: nextHand,
+      discardPile: nextDiscard,
+      events,
+    },
+    stats: nextStats,
+  };
+}

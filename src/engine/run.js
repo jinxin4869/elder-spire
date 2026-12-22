@@ -1,0 +1,169 @@
+import { CLASSES } from '../data/classes.js';
+import { getFloorType, getStageForFloor, TOTAL_FLOORS } from '../data/stages.js';
+import { createBattleState } from './combat.js';
+import {
+  createCardInstance,
+  createStarterDeck,
+  generateDraftChoices,
+  upgradeDeckCard,
+} from './deck.js';
+import { createRng, pickRandom } from './rng.js';
+import { createRunStats } from './stats.js';
+
+export function selectEnemyForFloor(floor, rng = Math.random) {
+  const stage = getStageForFloor(floor);
+  if (getFloorType(floor) === 'boss') {
+    return stage.bossId;
+  }
+  return pickRandom(stage.enemyPool, rng);
+}
+
+export function createRun({ playerName, classId, seed = Date.now() }) {
+  const cls = CLASSES[classId];
+  if (!cls) {
+    throw new Error(`Unknown classId: ${classId}`);
+  }
+
+  const rng = createRng(seed);
+  const deck = createStarterDeck(classId);
+  const player = {
+    name: playerName?.trim() || '',
+    classId,
+    sprite: cls.sprite,
+    hp: cls.maxHp,
+    maxHp: cls.maxHp,
+    maxEnergy: cls.baseEnergy,
+    handSize: cls.handSize,
+    awakening: 0,
+  };
+
+  const enemyId = selectEnemyForFloor(1, rng);
+  const battle = createBattleState({ player, deck, enemyId, rng });
+
+  return {
+    seed,
+    screen: 'battle',
+    outcome: null,
+    floor: 1,
+    player,
+    deck,
+    battle,
+    stats: createRunStats(),
+    rewardChoices: [],
+    stageClearHeal: 0,
+  };
+}
+
+export function syncPlayerFromBattle(run, battle) {
+  return {
+    ...run.player,
+    hp: battle.player.hp,
+    awakening: battle.player.awakening,
+  };
+}
+
+export function handleBattleVictory(run, battle, stats, rng = Math.random) {
+  const updatedPlayer = syncPlayerFromBattle(run, battle);
+
+  // Final boss on 15F defeated
+  if (run.floor >= TOTAL_FLOORS) {
+    return {
+      ...run,
+      screen: 'result',
+      outcome: 'victory',
+      player: updatedPlayer,
+      battle,
+      stats,
+      rewardChoices: [],
+      stageClearHeal: 0,
+    };
+  }
+
+  let stageClearHeal = 0;
+  let healedPlayer = updatedPlayer;
+
+  // Stage Boss clear restores 25% max HP before entering next stage
+  if (getFloorType(run.floor) === 'boss') {
+    const healAmount = Math.round(updatedPlayer.maxHp * 0.25);
+    const nextHp = Math.min(updatedPlayer.maxHp, updatedPlayer.hp + healAmount);
+    stageClearHeal = nextHp - updatedPlayer.hp;
+    healedPlayer = { ...updatedPlayer, hp: nextHp };
+  }
+
+  const rewardChoices = generateDraftChoices(updatedPlayer.classId, rng, 3);
+
+  return {
+    ...run,
+    screen: 'reward',
+    player: healedPlayer,
+    battle,
+    stats,
+    rewardChoices,
+    stageClearHeal,
+  };
+}
+
+export function handleBattleDefeat(run, battle, stats) {
+  return {
+    ...run,
+    screen: 'result',
+    outcome: 'defeat',
+    player: syncPlayerFromBattle(run, battle),
+    battle,
+    stats,
+  };
+}
+
+function advanceToFloor(run, nextFloor, rng = Math.random) {
+  const floorType = getFloorType(nextFloor);
+
+  if (floorType === 'camp') {
+    return {
+      ...run,
+      floor: nextFloor,
+      screen: 'camp',
+      battle: null,
+      rewardChoices: [],
+      stageClearHeal: 0,
+    };
+  }
+
+  const enemyId = selectEnemyForFloor(nextFloor, rng);
+  const battle = createBattleState({
+    player: run.player,
+    deck: run.deck,
+    enemyId,
+    rng,
+  });
+
+  return {
+    ...run,
+    floor: nextFloor,
+    screen: 'battle',
+    battle,
+    rewardChoices: [],
+    stageClearHeal: 0,
+  };
+}
+
+export function pickRewardCard(run, cardIdOrNull, rng = Math.random) {
+  const nextDeck = cardIdOrNull
+    ? [...run.deck, createCardInstance(cardIdOrNull, false)]
+    : run.deck;
+
+  return advanceToFloor({ ...run, deck: nextDeck }, run.floor + 1, rng);
+}
+
+export function applyCampRest(run, rng = Math.random) {
+  const healAmount = Math.round(run.player.maxHp * 0.35);
+  const nextPlayer = {
+    ...run.player,
+    hp: Math.min(run.player.maxHp, run.player.hp + healAmount),
+  };
+  return advanceToFloor({ ...run, player: nextPlayer }, run.floor + 1, rng);
+}
+
+export function applyCampUpgrade(run, cardUid, rng = Math.random) {
+  const nextDeck = upgradeDeckCard(run.deck, cardUid);
+  return advanceToFloor({ ...run, deck: nextDeck }, run.floor + 1, rng);
+}
