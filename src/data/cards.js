@@ -1,0 +1,306 @@
+/**
+ * Card catalog for Elder Spire.
+ * Supports base stats and '+' upgraded overrides, plus class pools and Ultimate cards.
+ */
+
+export const CARDS = {
+  // === Starter & Shared Cards ===
+  strike: {
+    id: 'strike',
+    type: 'attack',
+    rarity: 'starter',
+    classPool: 'shared',
+    cost: 1,
+    effects: { damage: 6 },
+    upgraded: { effects: { damage: 9 } },
+  },
+  guard: {
+    id: 'guard',
+    type: 'defense',
+    rarity: 'starter',
+    classPool: 'shared',
+    cost: 1,
+    effects: { block: 5 },
+    upgraded: { effects: { block: 8 } },
+  },
+  ward: {
+    id: 'ward',
+    type: 'defense',
+    rarity: 'starter',
+    classPool: 'occultist',
+    cost: 1,
+    effects: { block: 4 },
+    upgraded: { effects: { block: 7 } },
+  },
+  elder_ward: {
+    id: 'elder_ward',
+    type: 'defense',
+    rarity: 'starter',
+    classPool: 'warden',
+    cost: 1,
+    effects: { block: 6 },
+    upgraded: { effects: { block: 9 } },
+  },
+  eldritch_bolt: {
+    id: 'eldritch_bolt',
+    type: 'attack',
+    rarity: 'starter',
+    classPool: 'occultist',
+    cost: 1,
+    effects: { damage: 7 },
+    upgraded: { effects: { damage: 10 } },
+  },
+
+  // === Warrior Pool ===
+  heavy_slash: {
+    id: 'heavy_slash',
+    type: 'attack',
+    rarity: 'common',
+    classPool: 'warrior',
+    cost: 2,
+    effects: { damage: 14 },
+    upgraded: { effects: { damage: 19 } },
+  },
+  twin_strike: {
+    id: 'twin_strike',
+    type: 'attack',
+    rarity: 'common',
+    classPool: 'warrior',
+    cost: 1,
+    effects: { damage: 4, hits: 2 },
+    upgraded: { effects: { damage: 6, hits: 2 } },
+  },
+  pommel_blow: {
+    id: 'pommel_blow',
+    type: 'attack',
+    rarity: 'common',
+    classPool: 'warrior',
+    cost: 1,
+    effects: { damage: 6, draw: 1 },
+    upgraded: { effects: { damage: 8, draw: 2 } },
+  },
+  battle_stance: {
+    id: 'battle_stance',
+    type: 'skill',
+    rarity: 'rare',
+    classPool: 'warrior',
+    cost: 1,
+    effects: { strength: 2, block: 4 },
+    upgraded: { effects: { strength: 3, block: 6 } },
+  },
+  iron_cleave: {
+    id: 'iron_cleave',
+    type: 'attack',
+    rarity: 'rare',
+    classPool: 'warrior',
+    cost: 2,
+    effects: { damage: 12, block: 8 },
+    upgraded: { effects: { damage: 16, block: 11 } },
+  },
+
+  // === Occultist (Mage) Pool ===
+  miasma_curse: {
+    id: 'miasma_curse',
+    type: 'skill',
+    rarity: 'common',
+    classPool: 'occultist',
+    cost: 1,
+    effects: { poison: 4 },
+    upgraded: { effects: { poison: 6 } },
+  },
+  forbidden_page: {
+    id: 'forbidden_page',
+    type: 'skill',
+    rarity: 'common',
+    classPool: 'occultist',
+    cost: 1,
+    effects: { draw: 2, energy: 1 },
+    upgraded: { effects: { draw: 3, energy: 1 } },
+  },
+  void_spark: {
+    id: 'void_spark',
+    type: 'attack',
+    rarity: 'common',
+    classPool: 'occultist',
+    cost: 0,
+    effects: { damage: 4, weak: 1 },
+    upgraded: { effects: { damage: 7, weak: 1 } },
+  },
+  abyssal_flame: {
+    id: 'abyssal_flame',
+    type: 'attack',
+    rarity: 'rare',
+    classPool: 'occultist',
+    cost: 2,
+    effects: { damage: 16, poison: 3 },
+    upgraded: { effects: { damage: 21, poison: 5 } },
+  },
+  eldritch_surge: {
+    id: 'eldritch_surge',
+    type: 'skill',
+    rarity: 'rare',
+    classPool: 'occultist',
+    cost: 1,
+    effects: { strength: 3, draw: 1 },
+    upgraded: { effects: { strength: 4, draw: 2 } },
+  },
+
+  // === Warden (Guardian) Pool ===
+  shield_bash: {
+    id: 'shield_bash',
+    type: 'attack',
+    rarity: 'common',
+    classPool: 'warden',
+    cost: 1,
+    effects: { damageFromBlock: true, damage: 2 },
+    upgraded: { cost: 0, effects: { damageFromBlock: true, damage: 4 } },
+  },
+  iron_resolve: {
+    id: 'iron_resolve',
+    type: 'defense',
+    rarity: 'common',
+    classPool: 'warden',
+    cost: 1,
+    effects: { block: 7, draw: 1 },
+    upgraded: { effects: { block: 10, draw: 1 } },
+  },
+  fortress_seal: {
+    id: 'fortress_seal',
+    type: 'defense',
+    rarity: 'common',
+    classPool: 'warden',
+    cost: 2,
+    effects: { block: 15 },
+    upgraded: { effects: { block: 20 } },
+  },
+  elder_sign: {
+    id: 'elder_sign',
+    type: 'defense',
+    rarity: 'rare',
+    classPool: 'warden',
+    cost: 1,
+    effects: { block: 9, weak: 2 },
+    upgraded: { effects: { block: 13, weak: 2 } },
+  },
+  bastion_counter: {
+    id: 'bastion_counter',
+    type: 'attack',
+    rarity: 'rare',
+    classPool: 'warden',
+    cost: 2,
+    effects: { block: 10, damageFromBlock: true },
+    upgraded: { effects: { block: 14, damageFromBlock: true } },
+  },
+
+  // === Shared Draft Pool ===
+  focus_breath: {
+    id: 'focus_breath',
+    type: 'skill',
+    rarity: 'common',
+    classPool: 'shared',
+    cost: 0,
+    effects: { draw: 1, block: 3 },
+    upgraded: { effects: { draw: 2, block: 5 } },
+  },
+  silver_dagger: {
+    id: 'silver_dagger',
+    type: 'attack',
+    rarity: 'common',
+    classPool: 'shared',
+    cost: 0,
+    effects: { damage: 5 },
+    upgraded: { effects: { damage: 8 } },
+  },
+  sanity_tonic: {
+    id: 'sanity_tonic',
+    type: 'skill',
+    rarity: 'rare',
+    classPool: 'shared',
+    cost: 1,
+    exhaust: true,
+    effects: { heal: 8, block: 5 },
+    upgraded: { effects: { heal: 12, block: 7 } },
+  },
+  lunar_ritual: {
+    id: 'lunar_ritual',
+    type: 'skill',
+    rarity: 'common',
+    classPool: 'shared',
+    cost: 1,
+    effects: { energy: 2, draw: 1 },
+    upgraded: { cost: 0, effects: { energy: 2, draw: 1 } },
+  },
+  curse_bind: {
+    id: 'curse_bind',
+    type: 'attack',
+    rarity: 'common',
+    classPool: 'shared',
+    cost: 1,
+    effects: { damage: 7, weak: 2 },
+    upgraded: { effects: { damage: 10, weak: 3 } },
+  },
+
+  // === Class Ultimate Cards (Granted at 100% Awakening Gauge) ===
+  ult_eldritch_cleave: {
+    id: 'ult_eldritch_cleave',
+    type: 'ultimate',
+    rarity: 'ultimate',
+    classPool: 'warrior',
+    cost: 0,
+    exhaust: true,
+    effects: { damage: 20, block: 10, strength: 1 },
+  },
+  ult_starfall_rite: {
+    id: 'ult_starfall_rite',
+    type: 'ultimate',
+    rarity: 'ultimate',
+    classPool: 'occultist',
+    cost: 0,
+    exhaust: true,
+    effects: { damage: 24, poison: 4, weak: 2 },
+  },
+  ult_elder_aegis: {
+    id: 'ult_elder_aegis',
+    type: 'ultimate',
+    rarity: 'ultimate',
+    classPool: 'warden',
+    cost: 0,
+    exhaust: true,
+    effects: { block: 18, damageFromBlock: true },
+  },
+};
+
+/**
+ * Resolves effective cost and effects for a card instance (base or '+' upgraded).
+ */
+export function resolveCard(cardInstance) {
+  const def = CARDS[cardInstance.cardId];
+  if (!def) {
+    throw new Error(`Unknown cardId: ${cardInstance.cardId}`);
+  }
+  const isUpgraded = Boolean(cardInstance.upgraded && def.upgraded);
+  return {
+    ...def,
+    uid: cardInstance.uid,
+    cardId: def.id,
+    upgraded: isUpgraded,
+    cost: isUpgraded && def.upgraded.cost !== undefined ? def.upgraded.cost : def.cost,
+    effects: isUpgraded
+      ? { ...def.effects, ...def.upgraded.effects }
+      : { ...def.effects },
+  };
+}
+
+/**
+ * Returns draftable card IDs for a given class (class-specific + shared non-starter cards).
+ */
+export function getDraftPoolForClass(classId) {
+  return Object.values(CARDS)
+    .filter(
+      (card) =>
+        card.rarity !== 'starter' &&
+        card.rarity !== 'ultimate' &&
+        (card.classPool === classId || card.classPool === 'shared')
+    )
+    .map((card) => card.id);
+}
