@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isMuted, setMuted, sfx } from './audio/sfx.js';
+import AnalyticsModal from './components/AnalyticsModal.jsx';
 import BattleScreen from './components/BattleScreen.jsx';
 import CampScreen from './components/CampScreen.jsx';
 import DeckModal from './components/DeckModal.jsx';
@@ -46,6 +47,7 @@ export default function App() {
   const [run, setRun] = useState(null);
   const [savedRun, setSavedRun] = useState(() => loadActiveRun());
   const [showDeck, setShowDeck] = useState(false);
+  const [showAnalytics, setShowAnalytics] = useState(false);
   const [lifetimeStats, setLifetimeStats] = useState(loadLifetimeStats);
   const [animState, setAnimState] = useState(IDLE_ANIM);
   const [ultimateNotice, setUltimateNotice] = useState(null);
@@ -93,6 +95,9 @@ export default function App() {
       victory: finishedRun.outcome === 'victory',
       floorReached: finishedRun.floor,
       totalDamageDealt: finishedRun.stats.totalDamageDealt,
+      ultimatesTriggered: finishedRun.stats.ultimatesTriggered,
+      maxBlockInBattle: finishedRun.stats.maxBlockInBattle,
+      byCard: finishedRun.stats.byCard,
       topCardId: breakdown[0]?.cardId || null,
       deckCardIds: finishedRun.deck.map((c) => c.cardId),
     });
@@ -354,6 +359,10 @@ export default function App() {
             onStart={handleStartRun}
             onResume={handleResumeRun}
             onDiscardSave={handleDiscardSave}
+            onOpenAnalytics={() => {
+              sfx.click();
+              setShowAnalytics(true);
+            }}
           />
         )}
 
@@ -409,6 +418,14 @@ export default function App() {
 
         {showDeck && run && (
           <DeckModal lang={lang} deck={run.deck} onClose={() => setShowDeck(false)} />
+        )}
+
+        {showAnalytics && (
+          <AnalyticsModal
+            lang={lang}
+            lifetimeStats={lifetimeStats}
+            onClose={() => setShowAnalytics(false)}
+          />
         )}
 
         <UltimateCutIn cutIn={cutIn} lang={lang} />
