@@ -1,84 +1,409 @@
 /**
- * Pure-JavaScript 2D pixel-art sprite matrices (12x12) and color palettes.
+ * Pure-JavaScript 2D pixel-art sprite matrices and color palettes.
+ * Playable hero classes use high-detail 16x16 multi-frame motions (idle, attack, defend, hit).
  * '.' denotes a transparent pixel.
  */
 
 export const SPRITES = {
   warrior: {
     palette: {
-      H: '#d9e2ec', // steel helmet
+      H: '#d9e2ec', // steel helmet highlight
       S: '#829ab1', // steel shadow
-      F: '#f5cfa0', // face
-      A: '#486581', // armor
-      G: '#e8a848', // gold trim
-      B: '#f0f4f8', // sword blade
-      C: '#a63a3a', // cloak
-      E: '#1f2933', // eyes / boots
+      F: '#f5cfa0', // skin
+      A: '#486581', // plate armor
+      D: '#243b53', // dark armor
+      G: '#f0b44c', // gold trim
+      B: '#f8fafc', // sword blade
+      K: '#9fb3c8', // blade edge
+      C: '#b83232', // crimson cloak
+      R: '#7a1c1c', // cloak shadow
+      E: '#102a43', // eyes / boots
+      W: '#fef08a', // slash / parry glint
     },
-    grid: [
-      '....HHHH....',
-      '...HGGGGH...',
-      '...HFFFFH..B',
-      '...HFEFEH..B',
-      '..CCAAAACC.B',
-      '.CCAGGGGACB.',
-      '.CCAAAAAAG..',
-      '..C.AAAA....',
-      '....A..A....',
-      '...SS..SS...',
-      '...EE..EE...',
-      '............',
-    ],
+    motions: {
+      idle: [
+        [
+          '.....HHHHHH.....',
+          '....HGGGGGGH....',
+          '....HSSSSSSH..B.',
+          '....HFFFFFFH..B.',
+          '....HFEFFEFH..BK',
+          '...CCHHHHHHCC.BK',
+          '..CRAAAAAAAAACBK',
+          '..CRAGGGGGGAACBK',
+          '..CRAAAAAAAADG..',
+          '..C.ADDDDDDA.G..',
+          '....ADAAAADA....',
+          '....AAA..AAA....',
+          '....SSS..SSS....',
+          '....DDD..DDD....',
+          '...EEEE..EEEE...',
+          '................',
+        ],
+        [
+          '................',
+          '.....HHHHHH.....',
+          '....HGGGGGGH..B.',
+          '....HSSSSSSH..B.',
+          '....HFFFFFFH..BK',
+          '....HFEFFEFH..BK',
+          '..CCCHHHHHHCCC.K',
+          '.CRAAAAAAAAAACBK',
+          '.CRAGGGGGGAACG..',
+          '..CRAAAAAAAADG..',
+          '..C.ADDDDDDA....',
+          '....ADAAAADA....',
+          '....AAA..AAA....',
+          '....SSS..SSS....',
+          '...EEEE..EEEE...',
+          '................',
+        ],
+      ],
+      attack: [
+        [
+          '.........B......',
+          '....HHHHHHB.....',
+          '...HGGGGGGHB....',
+          '...HSSSSSSH.K...',
+          '...HFFFFFFHG....',
+          '...HFEFFEFH.....',
+          '..CCHHHHHHCC....',
+          '.CRAAAAAAAAAC...',
+          '.CRAGGGGGGAAC...',
+          '..CRAAAAAAAAD...',
+          '...ADDDDDDA.....',
+          '....AAA.AAA.....',
+          '...SSS...SSS....',
+          '...DDD...DDD....',
+          '..EEEE...EEEE...',
+          '................',
+        ],
+        [
+          '............WW..',
+          '......HHHHHH.WW.',
+          '.....HGGGGGGH.WW',
+          '.....HSSSSSSH..W',
+          '.....HFFFFFFH.BW',
+          '.....HFEFFEFHBBW',
+          '...CCHHHHHHHGGBW',
+          '..CRAAAAAAAAAGBW',
+          '..CRAGGGGGGAABW.',
+          '...CRAAAAAAAAD..',
+          '....ADDDDDDA....',
+          '.....AAA..AAA...',
+          '....SSS....SSS..',
+          '....DDD....DDD..',
+          '...EEEE....EEEE.',
+          '................',
+        ],
+      ],
+      defend: [
+        [
+          '...........W....',
+          '.....HHHHHH.W...',
+          '....HGGGGGGH.B..',
+          '....HSSSSSSH.BK.',
+          '....HFFFFFFH.BK.',
+          '....HFEFFEFH.BK.',
+          '...CCHHHHHHCBK..',
+          '..CRAAAAAAAAGW..',
+          '..CRAGGGGGGGW...',
+          '..CRAAAAAAAAG...',
+          '...ADDDDDDDA....',
+          '...AAA...AAA....',
+          '...SSS...SSS....',
+          '...DDD...DDD....',
+          '..EEEE...EEEE...',
+          '................',
+        ],
+      ],
+      hit: [
+        [
+          '................',
+          '...HHHHHH.......',
+          '..HGGGGGGH......',
+          '..HSSSSSSH......',
+          '..HFFFFFFH......',
+          '..HFEFFEFH..B...',
+          '.CCHHHHHHCC..B..',
+          'CRAAAAAAAAAC..K.',
+          'CRAGGGGGGAAC.G..',
+          '.CRAAAAAAAAD....',
+          '..ADDDDDDA......',
+          '...AAA..AAA.....',
+          '..SSS....SSS....',
+          '..DDD....DDD....',
+          '.EEEE....EEEE...',
+          '................',
+        ],
+      ],
+    },
   },
 
   occultist: {
     palette: {
-      R: '#4c2a85', // robe
-      D: '#2c1654', // dark robe
-      G: '#c084fc', // arcane glow
+      R: '#5b34a8', // arcane robe
+      P: '#3b1d75', // robe mid shadow
+      D: '#1e0e42', // deep void hood
+      G: '#c084fc', // rune glow
       E: '#5eead4', // glowing eyes
-      S: '#8b5e3c', // staff wood
-      O: '#f472b6', // orb core
+      S: '#8b5e3c', // gnarled staff
+      T: '#5c3a21', // staff dark
+      O: '#f472b6', // eldritch orb
+      W: '#fdf2f8', // orb core sparkle
+      C: '#67e8f9', // arcane barrier cyan
     },
-    grid: [
-      '....RRRR....',
-      '...RRRRRR..O',
-      '..RRDDDDRRG.',
-      '..RDEEDDR.S.',
-      '...DDDDD..S.',
-      '..RRRRRRR.S.',
-      '.RRGGRRRRS..',
-      '.RRRRRRRR...',
-      '..RRDDRR....',
-      '..RR..RR....',
-      '..DD..DD....',
-      '............',
-    ],
+    motions: {
+      idle: [
+        [
+          '.....RRRRRR.....',
+          '....RRRRRRRR..O.',
+          '...RRDDDDDDRRGWO',
+          '...RDDDDDDDR..O.',
+          '...RDEEDDEER..S.',
+          '....DDDDDDD...S.',
+          '...RRRRRRRRR..T.',
+          '..RRGGGRRGGGR.S.',
+          '..RRPRRRRRPRRS..',
+          '..RRRRRRRRRRR...',
+          '...RRPPRRPPR....',
+          '...RRRRRRRRR....',
+          '...RRPP.PPRR....',
+          '...PPP...PPP....',
+          '...DDD...DDD....',
+          '................',
+        ],
+        [
+          '.............G..',
+          '.....RRRRRR.GOG.',
+          '....RRRRRRRR.WO.',
+          '...RRDDDDDDR.GO.',
+          '...RDDDDDDDR..S.',
+          '...RDEEDDEER..S.',
+          '....DDDDDDD...T.',
+          '..RRRRRRRRRRR.S.',
+          '..RRGGGRRGGGTS..',
+          '..RRPRRRRRPRR...',
+          '...RRRRRRRRR....',
+          '...RRPPRRPPR....',
+          '...RRPP.PPRR....',
+          '...PPP...PPP....',
+          '...DDD...DDD....',
+          '................',
+        ],
+      ],
+      attack: [
+        [
+          '............W...',
+          '...........GOG..',
+          '....RRRRRR.GWO..',
+          '...RRRRRRRR.G...',
+          '..RRDDDDDDRR.S..',
+          '..RDEEDDEER..S..',
+          '...DDDDDDD..T...',
+          '..RRRRRRRRRS....',
+          '..RRGGGRRGGR....',
+          '..RRPRRRRRPR....',
+          '...RRRRRRRR.....',
+          '...RRPPRRPP.....',
+          '...RRPP.PPR.....',
+          '...PPP...PP.....',
+          '...DDD...DD.....',
+          '................',
+        ],
+        [
+          '.............C..',
+          '.....RRRRRR.GOC.',
+          '....RRRRRRRRGWWC',
+          '...RRDDDDDDRGOWC',
+          '...RDEEDDEER.GC.',
+          '....DDDDDDD.S...',
+          '...RRRRRRRRS....',
+          '..RRGGGRRGGGR...',
+          '..RRPRRRRRPRR...',
+          '...RRRRRRRRR....',
+          '...RRPPRRPPR....',
+          '...RRPP.PPRR....',
+          '...PPP...PPP....',
+          '...DDD...DDD....',
+          '................',
+          '................',
+        ],
+      ],
+      defend: [
+        [
+          '...........CC...',
+          '.....RRRRRR..C..',
+          '....RRRRRRRR.GC.',
+          '...RRDDDDDDR..C.',
+          '...RDEEDDEER.WC.',
+          '....DDDDDDD..GC.',
+          '...RRRRRRRRR.CC.',
+          '..RRGGGRRGGRGC..',
+          '..RRPRRRRRPR.C..',
+          '...RRRRRRRRR.C..',
+          '...RRPPRRPPRGC..',
+          '...RRPP.PPRR.C..',
+          '...PPP...PPP....',
+          '...DDD...DDD....',
+          '................',
+          '................',
+        ],
+      ],
+      hit: [
+        [
+          '................',
+          '...RRRRRR.......',
+          '..RRRRRRRR......',
+          '.RRDDDDDDRR.....',
+          '.RDEEDDEER...O..',
+          '..DDDDDDD...G...',
+          '.RRRRRRRRR..S...',
+          'RRGGGRRGGGR.T...',
+          'RRPRRRRRPRR.....',
+          '.RRRRRRRRR......',
+          '..RRPPRRPPR.....',
+          '..RRPP.PPRR.....',
+          '..PPP...PPP.....',
+          '..DDD...DDD.....',
+          '................',
+          '................',
+        ],
+      ],
+    },
   },
 
   warden: {
     palette: {
-      A: '#3b8276', // teal armor
-      D: '#1d4d46', // dark armor
+      H: '#cbd5e1', // steel helm
+      M: '#94a3b8', // helm mid
+      E: '#0f172a', // visor dark
+      A: '#2f7a6e', // teal plate
+      D: '#19453f', // dark teal plate
       L: '#7be3ce', // elder sign glow
-      H: '#cbd5e1', // helm
-      E: '#102a43', // visor
-      S: '#e2e8f0', // shield rim
+      W: '#e6fffa', // bright sigil core
+      S: '#e2e8f0', // shield steel rim
+      B: '#1e3a44', // shield face
+      G: '#f6c453', // crest gold
     },
-    grid: [
-      '....HHHH....',
-      '...HLLLLH...',
-      '...HEEEEH...',
-      '..DDDDDDDD..',
-      '.SSSAAAAAD..',
-      '.SLLAAAAAD..',
-      '.SLSLAAAAD..',
-      '.SLLAAAAAD..',
-      '.SSS.AA.AA..',
-      '.....DD.DD..',
-      '....EEE.EE..',
-      '............',
-    ],
+    motions: {
+      idle: [
+        [
+          '.....HHHHHH.....',
+          '....HGGLLGGH....',
+          '....HMMMMMMH....',
+          '....HEEEEEHH....',
+          '...DDDDDDDDDD...',
+          '..DDAAAAAAAAAD..',
+          '.SSSSAAAAAAAAD..',
+          '.SBBBSAAALLAAD..',
+          '.SBWBSAAAAAAAD..',
+          '.SBLBSADDDDDDD..',
+          '.SBWBSAAA..AAA..',
+          '.SBBBSAAA..AAA..',
+          '.SSSS.DDD..DDD..',
+          '......MMM..MMM..',
+          '.....EEEE..EEEE.',
+          '................',
+        ],
+        [
+          '................',
+          '.....HHHHHH.....',
+          '....HGGWWGGH....',
+          '....HMMMMMMH....',
+          '....HEEEEEHH....',
+          '...DDDDDDDDDD...',
+          '.SSSSAAAAAAAAD..',
+          '.SBBBSAAAWWAAD..',
+          '.SBLBSAAAAAAAD..',
+          '.SBWBSADDDDDDD..',
+          '.SBLBSAAA..AAA..',
+          '.SBBBSAAA..AAA..',
+          '.SSSS.DDD..DDD..',
+          '......MMM..MMM..',
+          '.....EEEE..EEEE.',
+          '................',
+        ],
+      ],
+      attack: [
+        [
+          '....HHHHHH......',
+          '...HGGLLGGH.....',
+          '...HMMMMMMH.....',
+          '...HEEEEEHH.....',
+          '..DDDDDDDDDD....',
+          '.SSSSAAAAAAAD...',
+          '.SBBBSAAAAAAD...',
+          '.SBWBSAAAAAAD...',
+          '.SBLBSADDDDDD...',
+          '.SBWBSAAA..AAA..',
+          '.SSSS.AAA..AAA..',
+          '......DDD..DDD..',
+          '.....MMM....MMM.',
+          '....EEEE....EEEE',
+          '................',
+          '................',
+        ],
+        [
+          '......HHHHHH....',
+          '.....HGGWWGGH...',
+          '.....HMMMMMMH.W.',
+          '.....HEEEEEHH.LW',
+          '....DDDDDDDDD.LW',
+          '....AAAAAAAAASLW',
+          '....AAAALLAAASBW',
+          '....AAAAAAAAASLW',
+          '....ADDDDDDDASBW',
+          '....AAA..AAAASLW',
+          '....AAA..AAAASW.',
+          '....DDD...DDD...',
+          '....MMM....MMM..',
+          '...EEEE....EEEE.',
+          '................',
+          '................',
+        ],
+      ],
+      defend: [
+        [
+          '..........WW....',
+          '.....HHHHH.LL...',
+          '....HGGWWGH.L...',
+          '....HMMMMMH.SL..',
+          '....HEEEEEHSBL..',
+          '...DDDDDDDSBWL..',
+          '...AAAAAAASBLL..',
+          '...AAAAAAASBWL..',
+          '...ADDDDDDSBBL..',
+          '...AAA..AASSLL..',
+          '...AAA..AAA.L...',
+          '...DDD..DDD.....',
+          '...MMM..MMM.....',
+          '..EEEE..EEEE....',
+          '................',
+          '................',
+        ],
+      ],
+      hit: [
+        [
+          '................',
+          '...HHHHHH.......',
+          '..HGGLLGGH......',
+          '..HMMMMMMH......',
+          '..HEEEEEHH......',
+          '.DDDDDDDDDD.....',
+          'SSSSAAAAAAAD....',
+          'SBBBSAAAAAAD....',
+          'SBWBSAAAAAAD....',
+          'SBLBSADDDDDD....',
+          'SBBBSAAA..AAA...',
+          'SSSS.AAA..AAA...',
+          '.....DDD..DDD...',
+          '....MMM....MMM..',
+          '...EEEE....EEEE.',
+          '................',
+        ],
+      ],
+    },
   },
 
   deep_one: {
@@ -386,3 +711,23 @@ export const SPRITES = {
     ],
   },
 };
+
+/**
+ * Resolves the array of pixel grids for a given sprite and motion key.
+ * Falls back gracefully from motion -> idle -> single grid.
+ */
+export function getSpriteFrames(name, motion = 'idle') {
+  const sprite = SPRITES[name];
+  if (!sprite) return [];
+
+  if (sprite.motions) {
+    if (sprite.motions[motion]?.length) {
+      return sprite.motions[motion];
+    }
+    if (sprite.motions.idle?.length) {
+      return sprite.motions.idle;
+    }
+  }
+
+  return sprite.grid ? [sprite.grid] : [];
+}

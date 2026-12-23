@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CLASS_LIST } from '../data/classes.js';
 import { t } from '../i18n/index.js';
 import PixelSprite from './PixelSprite.jsx';
@@ -16,6 +16,24 @@ function StatBars({ value }) {
 export default function TitleScreen({ lang, lifetimeStats, onStart }) {
   const [playerName, setPlayerName] = useState('');
   const [selectedClass, setSelectedClass] = useState('warrior');
+  const [previewAnim, setPreviewAnim] = useState('idle');
+  const previewTimerRef = useRef(null);
+
+  useEffect(
+    () => () => {
+      if (previewTimerRef.current) clearTimeout(previewTimerRef.current);
+    },
+    []
+  );
+
+  const handleSelectClass = (classId) => {
+    setSelectedClass(classId);
+    setPreviewAnim('attack');
+    if (previewTimerRef.current) clearTimeout(previewTimerRef.current);
+    previewTimerRef.current = setTimeout(() => {
+      setPreviewAnim('idle');
+    }, 460);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -59,12 +77,16 @@ export default function TitleScreen({ lang, lifetimeStats, onStart }) {
                 <button
                   key={cls.id}
                   type="button"
-                  onClick={() => setSelectedClass(cls.id)}
+                  onClick={() => handleSelectClass(cls.id)}
                   className={`class-card ${active ? 'is-selected' : ''}`}
                   style={{ '--class-accent': cls.accent }}
                 >
                   <div className="class-card-head">
-                    <PixelSprite name={cls.sprite} size={72} anim={active ? 'idle' : 'still'} />
+                    <PixelSprite
+                      name={cls.sprite}
+                      size={80}
+                      anim={active ? previewAnim : 'still'}
+                    />
                     <div className="class-card-titles">
                       <span className="class-name">{t(lang, `classes.${cls.id}.name`)}</span>
                       <span className="class-role">{t(lang, `classes.${cls.id}.role`)}</span>

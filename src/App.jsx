@@ -135,7 +135,7 @@ export default function App() {
       const ultEvent = nextBattle.events.find((e) => e.type === 'ultimate_granted');
 
       flashAnim({
-        playerAnim: totalDmg > 0 ? 'attack' : 'idle',
+        playerAnim: totalDmg > 0 ? 'attack' : blockEvent || resolved.type === 'skill' ? 'defend' : 'idle',
         enemyAnim: totalDmg > 0 ? 'hit' : 'idle',
         enemyPopup: totalDmg > 0 ? { text: `-${totalDmg}`, tone: 'dmg' } : null,
         playerPopup: healEvent
@@ -192,7 +192,7 @@ export default function App() {
     }
 
     flashAnim({
-      playerAnim: hpLost > 0 ? 'hit' : 'idle',
+      playerAnim: hpLost > 0 ? 'hit' : totalIncoming > 0 ? 'defend' : 'idle',
       enemyAnim: totalIncoming > 0 ? 'attack' : 'idle',
       playerPopup:
         hpLost > 0
