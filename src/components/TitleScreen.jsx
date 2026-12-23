@@ -14,7 +14,14 @@ function StatBars({ value }) {
   );
 }
 
-export default function TitleScreen({ lang, lifetimeStats, onStart }) {
+export default function TitleScreen({
+  lang,
+  lifetimeStats,
+  savedRun = null,
+  onStart,
+  onResume,
+  onDiscardSave,
+}) {
   const [playerName, setPlayerName] = useState('');
   const [selectedClass, setSelectedClass] = useState('warrior');
   const [colorTheme, setColorTheme] = useState(DEFAULT_PALETTE_ID);
@@ -56,6 +63,36 @@ export default function TitleScreen({ lang, lifetimeStats, onStart }) {
         <p className="game-subtitle">{t(lang, 'app.subtitle')}</p>
         <p className="game-prologue">{t(lang, 'app.prologue')}</p>
       </section>
+
+      {savedRun && (
+        <section className="resume-banner">
+          <div className="resume-info">
+            <PixelSprite
+              name={savedRun.player.sprite}
+              size={48}
+              anim="still"
+              colorTheme={savedRun.player.colorTheme}
+            />
+            <div>
+              <strong>{t(lang, 'title.resumeTitle')}</strong>
+              <p>
+                {savedRun.player.name || t(lang, 'title.defaultName')} ·{' '}
+                {t(lang, `classes.${savedRun.player.classId}.name`)} · {savedRun.floor}F (HP{' '}
+                {savedRun.battle ? savedRun.battle.player.hp : savedRun.player.hp}/
+                {savedRun.player.maxHp})
+              </p>
+            </div>
+          </div>
+          <div className="resume-actions">
+            <button type="button" className="pixel-btn btn-primary" onClick={onResume}>
+              {t(lang, 'title.resumeBtn')}
+            </button>
+            <button type="button" className="pixel-btn btn-sm btn-ghost" onClick={onDiscardSave}>
+              {t(lang, 'title.discardSave')}
+            </button>
+          </div>
+        </section>
+      )}
 
       <form className="setup-panel" onSubmit={handleSubmit}>
         <div className="name-field">
