@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { resolveCard } from '../data/cards.js';
 import { AWAKENING_MAX, calculateAttackDamage } from '../engine/combat.js';
 import { t } from '../i18n/index.js';
+import BattleVfx from './BattleVfx.jsx';
 import CardView from './CardView.jsx';
 import PixelSprite from './PixelSprite.jsx';
 
@@ -136,6 +137,7 @@ export default function BattleScreen({
       )}
 
       <section className="arena">
+        <BattleVfx effects={animState.vfx} />
         {/* Player Fighter */}
         <div className="combatant combatant-player">
           <div className="combatant-name">

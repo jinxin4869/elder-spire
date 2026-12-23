@@ -12,6 +12,7 @@ import { resolveCard } from './data/cards.js';
 import { getStageForFloor, STAGES } from './data/stages.js';
 import { endPlayerTurn, playCard } from './engine/combat.js';
 import { createRng } from './engine/rng.js';
+import { resolveCardVfx } from './engine/vfx.js';
 import {
   applyCampRest,
   applyCampUpgrade,
@@ -32,6 +33,7 @@ const IDLE_ANIM = {
   enemyAnim: 'idle',
   playerPopup: null,
   enemyPopup: null,
+  vfx: [],
 };
 
 export default function App() {
@@ -134,6 +136,12 @@ export default function App() {
       const healEvent = nextBattle.events.find((e) => e.type === 'player_heal');
       const ultEvent = nextBattle.events.find((e) => e.type === 'ultimate_granted');
 
+      const vfx = resolveCardVfx({
+        card: resolved,
+        classId: run.player.classId,
+        events: nextBattle.events,
+      });
+
       flashAnim({
         playerAnim: totalDmg > 0 ? 'attack' : blockEvent || resolved.type === 'skill' ? 'defend' : 'idle',
         enemyAnim: totalDmg > 0 ? 'hit' : 'idle',
@@ -143,6 +151,7 @@ export default function App() {
           : blockEvent
             ? { text: `+${blockEvent.amount} 🛡️`, tone: 'block' }
             : null,
+        vfx,
       });
 
       if (ultEvent) {
