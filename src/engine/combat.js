@@ -1,6 +1,7 @@
 import { resolveCard } from '../data/cards.js';
 import { ENEMIES } from '../data/enemies.js';
 import { CLASSES } from '../data/classes.js';
+import { RELICS } from '../data/relics.js';
 import { createCardInstance, drawCards } from './deck.js';
 import { shuffle } from './rng.js';
 import {
@@ -13,6 +14,20 @@ import {
 export const AWAKENING_MAX = 100;
 export const AWAKENING_ON_PLAY = 15;
 export const AWAKENING_ON_HIT = 20;
+export const MAX_SANITY = 100;
+
+export function getSanityTier(sanity = MAX_SANITY) {
+  if (sanity < 30) return 'madness';
+  if (sanity < 60) return 'frayed';
+  return 'lucid';
+}
+
+export function getAwakeningPlayBonus(sanity = MAX_SANITY) {
+  const tier = getSanityTier(sanity);
+  if (tier === 'madness') return 10;
+  if (tier === 'frayed') return 5;
+  return 0;
+}
 
 export function calculateAttackDamage(baseDamage, attacker, _defender) {
   const withStrength = Math.max(0, baseDamage + (attacker.strength || 0));
@@ -97,10 +112,30 @@ export function createBattleState({ player, deck, enemyId, rng = Math.random }) 
     throw new Error(`Unknown enemyId: ${enemyId}`);
   }
 
+  const relics = player.relics || [];
+  let startBlock = 0;
+  let startDraw = 0;
+  let startAwakening = 0;
+  let startStrength = 0;
+
+  for (const relicId of relics) {
+    const relic = RELICS[relicId];
+    if (!relic) continue;
+    startBlock += relic.startBlock || 0;
+    startDraw += relic.startDraw || 0;
+    startAwakening += relic.startAwakening || 0;
+    startStrength += relic.startStrength || 0;
+  }
+
+  const sanity = player.sanity ?? MAX_SANITY;
+  if (getSanityTier(sanity) === 'madness') {
+    startStrength += 1;
+  }
+
   const initialDraw = shuffle(deck, rng);
   const piles = drawCards(
     { drawPile: initialDraw, hand: [], discardPile: [] },
-    player.handSize,
+    player.handSize + startDraw,
     rng
   );
 
@@ -109,12 +144,14 @@ export function createBattleState({ player, deck, enemyId, rng = Math.random }) 
     status: 'ongoing',
     player: {
       ...player,
-      block: 0,
+      relics,
+      sanity,
+      block: startBlock,
       energy: player.maxEnergy,
-      strength: 0,
+      strength: startStrength,
       weak: 0,
       poison: 0,
-      awakening: player.awakening ?? 0,
+      awakening: Math.min(AWAKENING_MAX, (player.awakening ?? 0) + startAwakening),
     },
     enemy: {
       id: enemyDef.id,
@@ -220,6 +257,9 @@ export function playCard(battle, cardUid, runStats, rng = Math.random) {
     const before = nextPlayer.hp;
     nextPlayer.hp = Math.min(nextPlayer.maxHp, nextPlayer.hp + effects.heal);
     totalHealDone = nextPlayer.hp - before;
+    if (card.id === 'sanity_tonic') {
+      nextPlayer.sanity = Math.min(MAX_SANITY, (nextPlayer.sanity ?? MAX_SANITY) + 15);
+    }
     if (totalHealDone > 0) {
       events.push({ type: 'player_heal', amount: totalHealDone });
     }
@@ -263,11 +303,12 @@ export function playCard(battle, cardUid, runStats, rng = Math.random) {
     };
   }
 
-  // 5. Charge Awakening Gauge on non-ultimate plays
+  // 5. Charge Awakening Gauge on non-ultimate plays (accelerated at low SAN)
   if (card.type !== 'ultimate') {
+    const gain = AWAKENING_ON_PLAY + getAwakeningPlayBonus(nextPlayer.sanity);
     nextPlayer = {
       ...nextPlayer,
-      awakening: Math.min(AWAKENING_MAX, nextPlayer.awakening + AWAKENING_ON_PLAY),
+      awakening: Math.min(AWAKENING_MAX, nextPlayer.awakening + gain),
     };
     const ultResult = tryGrantUltimate(nextPlayer, nextHand, events, nextStats);
     nextPlayer = ultResult.player;
@@ -359,6 +400,12 @@ export function endPlayerTurn(battle, runStats, rng = Math.random) {
       if (outcome.hpDamage > 0) {
         nextStats = recordDamageTaken(nextStats, outcome.hpDamage);
         nextPlayer.awakening = Math.min(AWAKENING_MAX, nextPlayer.awakening + AWAKENING_ON_HIT);
+        const sanLoss = nextEnemy.isBoss ? 6 : 4;
+        nextPlayer.sanity = Math.max(0, (nextPlayer.sanity ?? MAX_SANITY) - sanLoss);
+        if (getSanityTier(nextPlayer.sanity) === 'madness' && nextPlayer.hp > 0) {
+          nextPlayer.hp = Math.max(0, nextPlayer.hp - 2);
+          nextStats = recordDamageTaken(nextStats, 2);
+        }
       }
       events.push({
         type: 'player_damaged',

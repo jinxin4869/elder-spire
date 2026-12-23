@@ -1,8 +1,9 @@
 import { CLASSES } from '../data/classes.js';
 import { getEventForStage } from '../data/events.js';
 import { DEFAULT_PALETTE_ID } from '../data/palettes.js';
+import { RELIC_IDS, RELICS } from '../data/relics.js';
 import { getFloorType, getStageForFloor, TOTAL_FLOORS } from '../data/stages.js';
-import { createBattleState } from './combat.js';
+import { createBattleState, MAX_SANITY } from './combat.js';
 import {
   createCardInstance,
   createStarterDeck,
@@ -46,6 +47,8 @@ export function createRun({
     maxEnergy: cls.baseEnergy,
     handSize: cls.handSize,
     awakening: 0,
+    sanity: MAX_SANITY,
+    relics: [],
   };
 
   const enemyId = selectEnemyForFloor(1, rng);
@@ -72,11 +75,31 @@ export function syncPlayerFromBattle(run, battle) {
     ...run.player,
     hp: battle.player.hp,
     awakening: battle.player.awakening,
+    sanity: battle.player.sanity ?? run.player.sanity ?? MAX_SANITY,
+    relics: battle.player.relics || run.player.relics || [],
   };
 }
 
 export function handleBattleVictory(run, battle, stats, rng = Math.random) {
-  const updatedPlayer = syncPlayerFromBattle(run, battle);
+  let updatedPlayer = syncPlayerFromBattle(run, battle);
+
+  // Apply post-battle victory relics (e.g., Miskatonic Lantern)
+  for (const relicId of updatedPlayer.relics || []) {
+    const relic = RELICS[relicId];
+    if (!relic) continue;
+    if (relic.victoryHeal) {
+      updatedPlayer = {
+        ...updatedPlayer,
+        hp: Math.min(updatedPlayer.maxHp, updatedPlayer.hp + relic.victoryHeal),
+      };
+    }
+    if (relic.victorySanity) {
+      updatedPlayer = {
+        ...updatedPlayer,
+        sanity: Math.min(MAX_SANITY, (updatedPlayer.sanity ?? MAX_SANITY) + relic.victorySanity),
+      };
+    }
+  }
 
   // Final boss on 15F defeated
   if (run.floor >= TOTAL_FLOORS) {
@@ -89,18 +112,29 @@ export function handleBattleVictory(run, battle, stats, rng = Math.random) {
       stats,
       rewardChoices: [],
       stageClearHeal: 0,
+      newRelicId: null,
     };
   }
 
   let stageClearHeal = 0;
+  let newRelicId = null;
   let healedPlayer = updatedPlayer;
 
-  // Stage Boss clear restores 25% max HP before entering next stage
+  // Stage Boss clear restores 25% max HP and grants a new Mythos Relic
   if (getFloorType(run.floor) === 'boss') {
     const healAmount = Math.round(updatedPlayer.maxHp * 0.25);
     const nextHp = Math.min(updatedPlayer.maxHp, updatedPlayer.hp + healAmount);
     stageClearHeal = nextHp - updatedPlayer.hp;
-    healedPlayer = { ...updatedPlayer, hp: nextHp };
+
+    const owned = new Set(updatedPlayer.relics || []);
+    const availableRelics = RELIC_IDS.filter((id) => !owned.has(id));
+    newRelicId = pickRandom(availableRelics, rng) || null;
+
+    healedPlayer = {
+      ...updatedPlayer,
+      hp: nextHp,
+      relics: newRelicId ? [...(updatedPlayer.relics || []), newRelicId] : updatedPlayer.relics || [],
+    };
   }
 
   const rewardChoices = generateDraftChoices(updatedPlayer.classId, rng, 3);
@@ -113,6 +147,7 @@ export function handleBattleVictory(run, battle, stats, rng = Math.random) {
     stats,
     rewardChoices,
     stageClearHeal,
+    newRelicId,
   };
 }
 
@@ -204,6 +239,7 @@ export function applyCampRest(run, rng = Math.random) {
   const nextPlayer = {
     ...run.player,
     hp: Math.min(run.player.maxHp, run.player.hp + healAmount),
+    sanity: Math.min(MAX_SANITY, (run.player.sanity ?? MAX_SANITY) + 25),
   };
   return advanceToFloor({ ...run, player: nextPlayer }, run.floor + 1, rng);
 }
