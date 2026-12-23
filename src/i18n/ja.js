@@ -73,6 +73,7 @@ export const ja = {
     label: 'タワー進捗マップ',
     combat: '戦闘',
     camp: '休憩キャンプ',
+    event: '異界イベント',
     boss: 'ステージボス',
   },
   battle: {
@@ -173,6 +174,38 @@ export const ja = {
     pickUpgrade: '強化するカードを選択',
     cancel: '戻る',
     noUpgradable: '強化できるカードがありません',
+    altarTitle: '濡れた祭壇を調べる',
+    altarDesc: '休息の代わりにインスマスの神話イベントへ挑む',
+  },
+  events: {
+    kicker: 'クトゥルフ神話イベント · {floor}F',
+    drowned_altar: {
+      title: 'インスマスの濡れた祭壇',
+      body: '潮風に濡れた石段の脇に、深海の神へ捧げられた古い祭壇が佇んでいる。黒曜石の器からは青白い燐光が立ち上っている。',
+      choices: {
+        pray: { label: '血を捧げて祈る', effect: 'HP -6 / クラス別レアカード1枚獲得' },
+        meditate: { label: '潮騒に耳を澄ます', effect: '覚醒ゲージ +40 で次の戦いへ' },
+        leave: { label: '静かに立ち去る', effect: 'HP +6 回復' },
+      },
+    },
+    necronomicon_fragment: {
+      title: 'ネクロノミコンの断片',
+      body: '禁断の古文書庫の奥で、革装丁から千切れた数頁が宙に浮かびながら囁いている。読む者の理性を削る代わりに強大な秘術を授けるという。',
+      choices: {
+        decipher: { label: '禁書を解読する', effect: 'HP -8 / ランダム1枚強化 + レアカード1枚獲得' },
+        seal: { label: '旧き印で封印する', effect: 'HP +12 回復' },
+        burn: { label: '異端の頁を焼き払う', effect: '初期カード1枚を削除（デッキ圧縮）' },
+      },
+    },
+    whispering_stars: {
+      title: '囁く星辰の祭壇',
+      body: 'ルルイエの歪んだ回廊に星々の軌道が投影されている。深淵の鼓動と共鳴すれば、秘めた覚醒の力が一気に溢れ出しそうだ。',
+      choices: {
+        embrace: { label: '星辰の声を受け入れる', effect: 'HP -6 / 覚醒ゲージ +60' },
+        purge: { label: '雑念を祓う', effect: '初期カード1枚削除 + HP +8 回復' },
+        fortify: { label: 'ルーンを練り上げる', effect: 'デッキのランダム1枚を「+」強化' },
+      },
+    },
   },
   deckModal: {
     title: '現在のデッキ（{count}枚）',

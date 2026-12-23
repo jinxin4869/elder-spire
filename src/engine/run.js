@@ -1,4 +1,5 @@
 import { CLASSES } from '../data/classes.js';
+import { getEventForStage } from '../data/events.js';
 import { DEFAULT_PALETTE_ID } from '../data/palettes.js';
 import { getFloorType, getStageForFloor, TOTAL_FLOORS } from '../data/stages.js';
 import { createBattleState } from './combat.js';
@@ -8,6 +9,7 @@ import {
   generateDraftChoices,
   upgradeDeckCard,
 } from './deck.js';
+import { resolveStoryEventChoice } from './events.js';
 import { createRng, pickRandom } from './rng.js';
 import { createRunStats } from './stats.js';
 
@@ -134,6 +136,21 @@ function advanceToFloor(run, nextFloor, rng = Math.random) {
       floor: nextFloor,
       screen: 'camp',
       battle: null,
+      activeEventId: null,
+      rewardChoices: [],
+      stageClearHeal: 0,
+    };
+  }
+
+  if (floorType === 'event') {
+    const stage = getStageForFloor(nextFloor);
+    const eventDef = getEventForStage(stage.id);
+    return {
+      ...run,
+      floor: nextFloor,
+      screen: 'event',
+      battle: null,
+      activeEventId: eventDef.id,
       rewardChoices: [],
       stageClearHeal: 0,
     };
@@ -152,8 +169,25 @@ function advanceToFloor(run, nextFloor, rng = Math.random) {
     floor: nextFloor,
     screen: 'battle',
     battle,
+    activeEventId: null,
     rewardChoices: [],
     stageClearHeal: 0,
+  };
+}
+
+export function applyEventChoice(run, choiceId, rng = Math.random) {
+  const eventId = run.activeEventId || getEventForStage(getStageForFloor(run.floor).id).id;
+  const { run: updatedRun } = resolveStoryEventChoice(run, eventId, choiceId, rng);
+  return advanceToFloor(updatedRun, run.floor + 1, rng);
+}
+
+export function openStageEvent(run) {
+  const stage = getStageForFloor(run.floor);
+  const eventDef = getEventForStage(stage.id);
+  return {
+    ...run,
+    screen: 'event',
+    activeEventId: eventDef.id,
   };
 }
 

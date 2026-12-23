@@ -4,7 +4,7 @@ import { t } from '../i18n/index.js';
 import CardView from './CardView.jsx';
 import PixelSprite from './PixelSprite.jsx';
 
-export default function CampScreen({ lang, run, onRest, onUpgrade }) {
+export default function CampScreen({ lang, run, onRest, onUpgrade, onExploreEvent }) {
   const [mode, setMode] = useState('choose');
   const healAmount = Math.round(run.player.maxHp * 0.35);
   const upgradable = getUpgradableCards(run.deck);
@@ -38,6 +38,13 @@ export default function CampScreen({ lang, run, onRest, onUpgrade }) {
                   : t(lang, 'camp.noUpgradable')}
               </span>
             </button>
+
+            {onExploreEvent && run.floor === 3 && (
+              <button type="button" className="camp-option camp-option-mythos" onClick={onExploreEvent}>
+                <strong>🌊 {t(lang, 'camp.altarTitle')}</strong>
+                <span>{t(lang, 'camp.altarDesc')}</span>
+              </button>
+            )}
           </div>
         ) : (
           <div className="camp-upgrade-picker">

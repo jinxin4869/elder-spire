@@ -4,6 +4,7 @@ import { t } from '../i18n/index.js';
 const FLOOR_ICON = {
   combat: '⚔️',
   camp: '🔥',
+  event: '❓',
   boss: '💀',
 };
 
