@@ -52,6 +52,7 @@ export default function App() {
   const animTimerRef = useRef(null);
   const ultTimerRef = useRef(null);
   const cutInTimerRef = useRef(null);
+  const victoryTimerRef = useRef(null);
 
   const flashAnim = useCallback((nextAnim) => {
     if (animTimerRef.current) clearTimeout(animTimerRef.current);
@@ -84,6 +85,29 @@ export default function App() {
     setLifetimeStats(updated);
   }, []);
 
+  const transitionVictory = useCallback(
+    (sourceRun, nextBattle, nextStats) => {
+      sfx.victory();
+      const finish = () => {
+        const nextRun = handleBattleVictory(sourceRun, nextBattle, nextStats, rngRef.current);
+        if (nextRun.screen === 'result') {
+          finalizeRunRecord(nextRun);
+        }
+        setAnimState(IDLE_ANIM);
+        setRun(nextRun);
+      };
+
+      if (nextBattle.enemy.isBoss) {
+        if (victoryTimerRef.current) clearTimeout(victoryTimerRef.current);
+        setRun({ ...sourceRun, battle: nextBattle, stats: nextStats });
+        setAnimState((prev) => ({ ...prev, enemyAnim: 'dissolve', shake: true }));
+        victoryTimerRef.current = setTimeout(finish, 560);
+      } else {
+        finish();
+      }
+    },
+    [finalizeRunRecord]
+  );
   const handleToggleLang = () => {
     sfx.click();
     const next = lang === 'ja' ? 'en' : 'ja';
@@ -176,12 +200,7 @@ export default function App() {
       }
 
       if (nextBattle.status === 'victory') {
-        sfx.victory();
-        const nextRun = handleBattleVictory(run, nextBattle, nextStats, rngRef.current);
-        if (nextRun.screen === 'result') {
-          finalizeRunRecord(nextRun);
-        }
-        setRun(nextRun);
+        transitionVictory(run, nextBattle, nextStats);
         return;
       }
 
@@ -191,7 +210,7 @@ export default function App() {
         stats: nextStats,
       });
     },
-    [run, flashAnim, flashUltimateBanner, finalizeRunRecord]
+    [run, flashAnim, flashUltimateBanner, transitionVictory]
   );
 
   const handleEndTurn = useCallback(() => {
@@ -234,12 +253,7 @@ export default function App() {
     }
 
     if (nextBattle.status === 'victory') {
-      sfx.victory();
-      const nextRun = handleBattleVictory(run, nextBattle, nextStats, rngRef.current);
-      if (nextRun.screen === 'result') {
-        finalizeRunRecord(nextRun);
-      }
-      setRun(nextRun);
+      transitionVictory(run, nextBattle, nextStats);
       return;
     }
 
@@ -256,7 +270,7 @@ export default function App() {
       battle: nextBattle,
       stats: nextStats,
     });
-  }, [run, flashAnim, flashUltimateBanner, finalizeRunRecord]);
+  }, [run, flashAnim, flashUltimateBanner, finalizeRunRecord, transitionVictory]);
 
   const handlePickReward = (cardId) => {
     sfx.click();

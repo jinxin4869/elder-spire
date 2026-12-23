@@ -167,10 +167,10 @@ export default function BattleScreen({
             {enemy.isBoss && <span className="boss-chip">{t(lang, 'battle.bossTag')}</span>}
             {t(lang, `enemies.${enemy.id}`)}
           </div>
-          <div className="sprite-stage">
+          <div className={`sprite-stage ${enemy.isBoss ? 'is-boss-stage' : ''}`}>
             <PixelSprite
               name={enemy.sprite}
-              size={enemy.isBoss ? 128 : 112}
+              size={enemy.isBoss ? 148 : 112}
               anim={animState.enemyAnim}
             />
             {animState.enemyPopup && (
