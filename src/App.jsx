@@ -8,6 +8,7 @@ import ResultScreen from './components/ResultScreen.jsx';
 import RewardScreen from './components/RewardScreen.jsx';
 import StageBackdrop from './components/StageBackdrop.jsx';
 import TitleScreen from './components/TitleScreen.jsx';
+import UltimateCutIn from './components/UltimateCutIn.jsx';
 import { resolveCard } from './data/cards.js';
 import { getStageForFloor, STAGES } from './data/stages.js';
 import { endPlayerTurn, playCard } from './engine/combat.js';
@@ -34,6 +35,7 @@ const IDLE_ANIM = {
   playerPopup: null,
   enemyPopup: null,
   vfx: [],
+  shake: false,
 };
 
 export default function App() {
@@ -44,10 +46,12 @@ export default function App() {
   const [lifetimeStats, setLifetimeStats] = useState(loadLifetimeStats);
   const [animState, setAnimState] = useState(IDLE_ANIM);
   const [ultimateNotice, setUltimateNotice] = useState(null);
+  const [cutIn, setCutIn] = useState(null);
 
   const rngRef = useRef(createRng(Date.now()));
   const animTimerRef = useRef(null);
   const ultTimerRef = useRef(null);
+  const cutInTimerRef = useRef(null);
 
   const flashAnim = useCallback((nextAnim) => {
     if (animTimerRef.current) clearTimeout(animTimerRef.current);
@@ -120,8 +124,20 @@ export default function App() {
       );
 
       // SFX & animations
-      if (resolved.type === 'ultimate') {
+      const isUltimate = resolved.type === 'ultimate';
+      if (isUltimate) {
         sfx.ultimateCast();
+        if (cutInTimerRef.current) clearTimeout(cutInTimerRef.current);
+        setCutIn({
+          classId: run.player.classId,
+          sprite: run.player.sprite,
+          colorTheme: run.player.colorTheme,
+          cardId: resolved.id,
+          playerName: run.player.name,
+        });
+        cutInTimerRef.current = setTimeout(() => {
+          setCutIn(null);
+        }, 720);
       } else if (resolved.effects.damage || resolved.effects.damageFromBlock) {
         sfx.attack();
       } else if (resolved.effects.block) {
@@ -152,6 +168,7 @@ export default function App() {
             ? { text: `+${blockEvent.amount} 🛡️`, tone: 'block' }
             : null,
         vfx,
+        shake: isUltimate || totalDmg >= 15,
       });
 
       if (ultEvent) {
@@ -342,6 +359,8 @@ export default function App() {
         {showDeck && run && (
           <DeckModal lang={lang} deck={run.deck} onClose={() => setShowDeck(false)} />
         )}
+
+        <UltimateCutIn cutIn={cutIn} lang={lang} />
       </div>
     </div>
   );

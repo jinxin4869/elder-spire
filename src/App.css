@@ -567,6 +567,113 @@ body,
   overflow: hidden;
 }
 
+.arena-shake {
+  animation: screen-shake 0.42s ease;
+}
+
+@keyframes screen-shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  15% {
+    transform: translate(-8px, 4px);
+  }
+  30% {
+    transform: translate(8px, -4px);
+  }
+  45% {
+    transform: translate(-6px, -3px);
+  }
+  60% {
+    transform: translate(6px, 3px);
+  }
+  80% {
+    transform: translate(-3px, 2px);
+  }
+}
+
+/* Ultimate Cut-In Overlay */
+.ultimate-cutin-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: rgba(5, 8, 14, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: cutin-fade 0.72s ease forwards;
+}
+
+.ultimate-cutin-band {
+  width: 100%;
+  max-width: 820px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 16px 24px;
+  background: linear-gradient(90deg, transparent, rgba(14, 22, 30, 0.96) 16%, rgba(14, 22, 30, 0.96) 84%, transparent);
+  border-top: 3px solid var(--cutin-accent);
+  border-bottom: 3px solid var(--cutin-accent);
+  box-shadow: 0 0 28px rgba(0, 0, 0, 0.75);
+  animation: cutin-slide 0.72s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+}
+
+.ultimate-cutin-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ultimate-cutin-kicker {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: var(--cutin-accent);
+  letter-spacing: 2px;
+}
+
+.ultimate-cutin-title {
+  font-size: clamp(18px, 3.6vw, 28px);
+  color: #fff;
+  text-shadow: 0 3px 0 #000;
+}
+
+.ultimate-cutin-caster {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@keyframes cutin-slide {
+  0% {
+    opacity: 0;
+    transform: translateX(-48px) scaleY(0.85);
+  }
+  20%,
+  75% {
+    opacity: 1;
+    transform: translateX(0) scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(40px) scaleY(0.9);
+  }
+}
+
+@keyframes cutin-fade {
+  0% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 .battle-vfx-layer {
   position: absolute;
   inset: 0;
