@@ -242,6 +242,7 @@ export function playCard(battle, cardUid, runStats, rng = Math.random) {
     damageDealt: totalDamageDealt,
     blockGained: totalBlockGained,
     healDone: totalHealDone,
+    currentBlock: nextPlayer.block,
   });
 
   // 4. Victory check

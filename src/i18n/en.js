@@ -178,6 +178,16 @@ export const en = {
     title: 'Current Deck ({count} cards)',
     close: 'Close',
   },
+  analytics: {
+    openBtn: 'Stats & Logs',
+    title: 'Run History & Damage Analytics',
+    classBreakdown: 'Class Performance',
+    damageRanking: 'Lifetime Damage Source Ranking',
+    recentRuns: 'Recent Expeditions (Last 10)',
+    noRuns: 'No completed runs recorded yet',
+    win: 'CLEAR',
+    loss: 'FALL',
+  },
   result: {
     victoryTitle: 'ELDER SPIRE CONQUERED!',
     victorySub: '{name} banished the dreaming shadow at the summit.',

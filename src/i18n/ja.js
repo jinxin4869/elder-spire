@@ -178,6 +178,16 @@ export const ja = {
     title: '現在のデッキ（{count}枚）',
     close: '閉じる',
   },
+  analytics: {
+    openBtn: '戦績・分析',
+    title: '戦績 & ダメージソース分析',
+    classBreakdown: 'クラス別戦績',
+    damageRanking: '全ラン累計 ダメージソースランキング',
+    recentRuns: '直近の探索履歴（最大10件）',
+    noRuns: 'まだ探索履歴がありません',
+    win: '制覇',
+    loss: '敗北',
+  },
   result: {
     victoryTitle: 'ELDER SPIRE 制覇！',
     victorySub: '{name} は古き影を退け、尖塔の頂へ到達した。',

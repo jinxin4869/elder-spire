@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   commitRunToLifetime,
   createRunStats,
+  getClassWinRate,
   getDamageBreakdown,
+  getLifetimeDamageRanking,
   loadLifetimeStats,
   recordCardPlay,
 } from '../src/engine/stats.js';
@@ -13,10 +15,11 @@ describe('stats & damage source tracker', () => {
     stats = recordCardPlay(stats, 'strike', { damageDealt: 6 });
     stats = recordCardPlay(stats, 'heavy_slash', { damageDealt: 14 });
     stats = recordCardPlay(stats, 'strike', { damageDealt: 6 });
-    stats = recordCardPlay(stats, 'guard', { blockGained: 5 });
+    stats = recordCardPlay(stats, 'guard', { blockGained: 5, currentBlock: 5 });
 
     expect(stats.totalDamageDealt).toBe(26);
     expect(stats.totalBlockGained).toBe(5);
+    expect(stats.maxBlockInBattle).toBe(5);
     expect(stats.cardsPlayed).toBe(4);
 
     const breakdown = getDamageBreakdown(stats);
@@ -50,5 +53,40 @@ describe('stats & damage source tracker', () => {
     expect(saved.discoveredCards).toEqual(['strike', 'guard']);
     expect(saved.recentRuns).toHaveLength(10);
     expect(saved.recentRuns[0].playerName).toBe('Player12');
+  });
+
+  it('merges lifetime per-card damage rankings and computes class win rates', () => {
+    commitRunToLifetime({
+      playerName: 'A',
+      classId: 'warrior',
+      victory: true,
+      floorReached: 15,
+      totalDamageDealt: 120,
+      byCard: {
+        strike: { plays: 5, damageDealt: 30, blockGained: 0, healDone: 0 },
+        heavy_slash: { plays: 4, damageDealt: 90, blockGained: 0, healDone: 0 },
+      },
+    });
+    commitRunToLifetime({
+      playerName: 'B',
+      classId: 'warrior',
+      victory: false,
+      floorReached: 6,
+      totalDamageDealt: 40,
+      byCard: {
+        strike: { plays: 6, damageDealt: 40, blockGained: 0, healDone: 0 },
+      },
+    });
+
+    const stats = loadLifetimeStats();
+    expect(getClassWinRate(stats.classStats.warrior)).toBe(50);
+    expect(getClassWinRate(stats.classStats.warden)).toBe(0);
+
+    const ranking = getLifetimeDamageRanking(stats);
+    expect(ranking[0].cardId).toBe('heavy_slash');
+    expect(ranking[0].damageDealt).toBe(90);
+    expect(ranking[1].cardId).toBe('strike');
+    expect(ranking[1].damageDealt).toBe(70);
+    expect(ranking[1].plays).toBe(11);
   });
 });

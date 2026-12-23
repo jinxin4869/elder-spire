@@ -1,7 +1,7 @@
 /**
  * Run and lifetime telemetry tracker.
- * Records per-card damage sources, block gained, usage counts, and run history
- * to power both the MVP result screen and future Card Compendium / Titles features.
+ * Records per-card damage sources, block gained, usage counts, class win-rates,
+ * and run history to power result breakdowns, analytics, and compendium features.
  */
 
 const STATS_STORAGE_KEY = 'elder_spire_stats_v1';
@@ -14,11 +14,16 @@ export function createRunStats() {
     totalBlockGained: 0,
     cardsPlayed: 0,
     ultimatesTriggered: 0,
+    maxBlockInBattle: 0,
     byCard: {},
   };
 }
 
-export function recordCardPlay(stats, cardId, { damageDealt = 0, blockGained = 0, healDone = 0 } = {}) {
+export function recordCardPlay(
+  stats,
+  cardId,
+  { damageDealt = 0, blockGained = 0, healDone = 0, currentBlock = 0 } = {}
+) {
   const prevCard = stats.byCard[cardId] || {
     plays: 0,
     damageDealt: 0,
@@ -31,6 +36,7 @@ export function recordCardPlay(stats, cardId, { damageDealt = 0, blockGained = 0
     cardsPlayed: stats.cardsPlayed + 1,
     totalDamageDealt: stats.totalDamageDealt + damageDealt,
     totalBlockGained: stats.totalBlockGained + blockGained,
+    maxBlockInBattle: Math.max(stats.maxBlockInBattle || 0, currentBlock),
     byCard: {
       ...stats.byCard,
       [cardId]: {
@@ -66,6 +72,7 @@ export function getDamageBreakdown(stats) {
       cardId,
       damageDealt: entry.damageDealt,
       plays: entry.plays,
+      blockGained: entry.blockGained || 0,
       share:
         stats.totalDamageDealt > 0
           ? Math.round((entry.damageDealt / stats.totalDamageDealt) * 100)
@@ -76,13 +83,52 @@ export function getDamageBreakdown(stats) {
   return entries;
 }
 
+export function getLifetimeDamageRanking(lifetimeStats) {
+  const byCard = lifetimeStats?.lifetimeByCard || {};
+  const totalDamage = Object.values(byCard).reduce(
+    (sum, item) => sum + (item.damageDealt || 0),
+    0
+  );
+
+  return Object.entries(byCard)
+    .filter(([, item]) => (item.damageDealt || 0) > 0)
+    .map(([cardId, item]) => ({
+      cardId,
+      damageDealt: item.damageDealt || 0,
+      plays: item.plays || 0,
+      blockGained: item.blockGained || 0,
+      share: totalDamage > 0 ? Math.round(((item.damageDealt || 0) / totalDamage) * 100) : 0,
+    }))
+    .sort((a, b) => b.damageDealt - a.damageDealt);
+}
+
+export function getClassWinRate(classStat) {
+  if (!classStat || !classStat.runs) return 0;
+  return Math.round((classStat.clears / classStat.runs) * 100);
+}
+
+function emptyClassStat() {
+  return { runs: 0, clears: 0, totalDamage: 0 };
+}
+
 export function createEmptyLifetimeStats() {
   return {
     totalRuns: 0,
     totalClears: 0,
     bestFloor: 0,
+    totalUltimates: 0,
+    maxBlockEver: 0,
     classClears: { warrior: 0, occultist: 0, warden: 0 },
+    classStats: {
+      warrior: emptyClassStat(),
+      occultist: emptyClassStat(),
+      warden: emptyClassStat(),
+    },
+    lifetimeByCard: {},
     discoveredCards: [],
+    unlockedTitles: [],
+    equippedTitle: null,
+    dailyScores: {},
     recentRuns: [],
   };
 }
@@ -93,32 +139,95 @@ export function loadLifetimeStats() {
     const raw = window.localStorage.getItem(STATS_STORAGE_KEY);
     if (!raw) return createEmptyLifetimeStats();
     const parsed = JSON.parse(raw);
+    const empty = createEmptyLifetimeStats();
     return {
-      ...createEmptyLifetimeStats(),
+      ...empty,
       ...parsed,
       classClears: {
-        ...createEmptyLifetimeStats().classClears,
+        ...empty.classClears,
         ...(parsed.classClears || {}),
       },
+      classStats: {
+        warrior: { ...emptyClassStat(), ...(parsed.classStats?.warrior || {}) },
+        occultist: { ...emptyClassStat(), ...(parsed.classStats?.occultist || {}) },
+        warden: { ...emptyClassStat(), ...(parsed.classStats?.warden || {}) },
+      },
+      lifetimeByCard: parsed.lifetimeByCard || {},
+      discoveredCards: parsed.discoveredCards || [],
+      unlockedTitles: parsed.unlockedTitles || [],
+      dailyScores: parsed.dailyScores || {},
+      recentRuns: parsed.recentRuns || [],
     };
   } catch {
     return createEmptyLifetimeStats();
   }
 }
 
-export function commitRunToLifetime(summary, storage = typeof window !== 'undefined' ? window.localStorage : null) {
+export function saveLifetimeStats(
+  next,
+  storage = typeof window !== 'undefined' ? window.localStorage : null
+) {
+  if (storage) {
+    try {
+      storage.setItem(STATS_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota issues
+    }
+  }
+  return next;
+}
+
+export function commitRunToLifetime(
+  summary,
+  storage = typeof window !== 'undefined' ? window.localStorage : null
+) {
   const current = loadLifetimeStats();
-  const discoveredSet = new Set([...current.discoveredCards, ...(summary.deckCardIds || [])]);
+  const discoveredSet = new Set([
+    ...current.discoveredCards,
+    ...(summary.deckCardIds || []),
+    ...Object.keys(summary.byCard || {}),
+  ]);
+
+  const mergedByCard = { ...current.lifetimeByCard };
+  for (const [cardId, entry] of Object.entries(summary.byCard || {})) {
+    const prev = mergedByCard[cardId] || {
+      plays: 0,
+      damageDealt: 0,
+      blockGained: 0,
+      healDone: 0,
+    };
+    mergedByCard[cardId] = {
+      plays: prev.plays + (entry.plays || 0),
+      damageDealt: prev.damageDealt + (entry.damageDealt || 0),
+      blockGained: prev.blockGained + (entry.blockGained || 0),
+      healDone: prev.healDone + (entry.healDone || 0),
+    };
+  }
+
+  const prevCls = current.classStats[summary.classId] || emptyClassStat();
+  const nextClassStats = {
+    ...current.classStats,
+    [summary.classId]: {
+      runs: prevCls.runs + 1,
+      clears: prevCls.clears + (summary.victory ? 1 : 0),
+      totalDamage: prevCls.totalDamage + (summary.totalDamageDealt || 0),
+    },
+  };
 
   const next = {
+    ...current,
     totalRuns: current.totalRuns + 1,
     totalClears: current.totalClears + (summary.victory ? 1 : 0),
     bestFloor: Math.max(current.bestFloor, summary.floorReached || 1),
+    totalUltimates: (current.totalUltimates || 0) + (summary.ultimatesTriggered || 0),
+    maxBlockEver: Math.max(current.maxBlockEver || 0, summary.maxBlockInBattle || 0),
     classClears: {
       ...current.classClears,
       [summary.classId]:
         (current.classClears[summary.classId] || 0) + (summary.victory ? 1 : 0),
     },
+    classStats: nextClassStats,
+    lifetimeByCard: mergedByCard,
     discoveredCards: [...discoveredSet],
     recentRuns: [
       {
@@ -128,19 +237,13 @@ export function commitRunToLifetime(summary, storage = typeof window !== 'undefi
         floorReached: summary.floorReached,
         totalDamageDealt: summary.totalDamageDealt,
         topCardId: summary.topCardId || null,
+        mode: summary.mode || 'normal',
+        score: summary.score ?? null,
         timestamp: Date.now(),
       },
       ...current.recentRuns,
     ].slice(0, 10),
   };
 
-  if (storage) {
-    try {
-      storage.setItem(STATS_STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // Ignore storage quota issues
-    }
-  }
-
-  return next;
+  return saveLifetimeStats(next, storage);
 }

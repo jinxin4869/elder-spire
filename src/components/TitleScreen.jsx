@@ -21,6 +21,7 @@ export default function TitleScreen({
   onStart,
   onResume,
   onDiscardSave,
+  onOpenAnalytics,
 }) {
   const [playerName, setPlayerName] = useState('');
   const [selectedClass, setSelectedClass] = useState('warrior');
@@ -191,22 +192,25 @@ export default function TitleScreen({
         </div>
       </form>
 
-      {lifetimeStats.totalRuns > 0 && (
-        <section className="lifetime-strip">
-          <span className="lifetime-label">{t(lang, 'title.bestRecord')}</span>
-          <div className="lifetime-metrics">
-            <span>
-              {t(lang, 'title.runs')}: <strong>{lifetimeStats.totalRuns}</strong>
-            </span>
-            <span>
-              {t(lang, 'title.clears')}: <strong>{lifetimeStats.totalClears}</strong>
-            </span>
-            <span>
-              {t(lang, 'title.bestFloor')}: <strong>{lifetimeStats.bestFloor}F</strong>
-            </span>
-          </div>
-        </section>
-      )}
+      <section className="lifetime-strip">
+        <span className="lifetime-label">{t(lang, 'title.bestRecord')}</span>
+        <div className="lifetime-metrics">
+          <span>
+            {t(lang, 'title.runs')}: <strong>{lifetimeStats.totalRuns}</strong>
+          </span>
+          <span>
+            {t(lang, 'title.clears')}: <strong>{lifetimeStats.totalClears}</strong>
+          </span>
+          <span>
+            {t(lang, 'title.bestFloor')}: <strong>{lifetimeStats.bestFloor}F</strong>
+          </span>
+          {onOpenAnalytics && (
+            <button type="button" className="pixel-btn btn-sm" onClick={onOpenAnalytics}>
+              📊 {t(lang, 'analytics.openBtn')}
+            </button>
+          )}
+        </div>
+      </section>
     </main>
   );
 }
