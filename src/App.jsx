@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { isMuted, setMuted, sfx } from './audio/sfx.js';
 import BattleScreen from './components/BattleScreen.jsx';
 import CampScreen from './components/CampScreen.jsx';
@@ -13,6 +13,7 @@ import UltimateCutIn from './components/UltimateCutIn.jsx';
 import { resolveCard } from './data/cards.js';
 import { getStageForFloor, STAGES } from './data/stages.js';
 import { endPlayerTurn, playCard } from './engine/combat.js';
+import { clearActiveRun, loadActiveRun, saveActiveRun } from './engine/persistence.js';
 import { createRng } from './engine/rng.js';
 import { resolveCardVfx } from './engine/vfx.js';
 import {
@@ -43,6 +44,7 @@ export default function App() {
   const [lang, setLang] = useState(loadInitialLang);
   const [muted, setMutedState] = useState(isMuted);
   const [run, setRun] = useState(null);
+  const [savedRun, setSavedRun] = useState(() => loadActiveRun());
   const [showDeck, setShowDeck] = useState(false);
   const [lifetimeStats, setLifetimeStats] = useState(loadLifetimeStats);
   const [animState, setAnimState] = useState(IDLE_ANIM);
@@ -54,6 +56,17 @@ export default function App() {
   const ultTimerRef = useRef(null);
   const cutInTimerRef = useRef(null);
   const victoryTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (!run) return;
+    if (run.screen === 'result') {
+      clearActiveRun();
+      setSavedRun(null);
+    } else {
+      saveActiveRun(run);
+      setSavedRun(run);
+    }
+  }, [run]);
 
   const flashAnim = useCallback((nextAnim) => {
     if (animTimerRef.current) clearTimeout(animTimerRef.current);
@@ -125,11 +138,27 @@ export default function App() {
 
   const handleStartRun = ({ playerName, classId, colorTheme }) => {
     sfx.click();
+    clearActiveRun();
     const seed = Date.now();
     rngRef.current = createRng(seed + 1);
     setUltimateNotice(null);
     setAnimState(IDLE_ANIM);
     setRun(createRun({ playerName, classId, colorTheme, seed }));
+  };
+
+  const handleResumeRun = () => {
+    if (!savedRun) return;
+    sfx.click();
+    rngRef.current = createRng((savedRun.seed || Date.now()) + savedRun.floor);
+    setUltimateNotice(null);
+    setAnimState(IDLE_ANIM);
+    setRun(savedRun);
+  };
+
+  const handleDiscardSave = () => {
+    sfx.click();
+    clearActiveRun();
+    setSavedRun(null);
   };
 
   const handlePlayCard = useCallback(
@@ -321,7 +350,10 @@ export default function App() {
           <TitleScreen
             lang={lang}
             lifetimeStats={lifetimeStats}
+            savedRun={savedRun}
             onStart={handleStartRun}
+            onResume={handleResumeRun}
+            onDiscardSave={handleDiscardSave}
           />
         )}
 
