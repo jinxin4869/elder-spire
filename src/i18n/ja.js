@@ -208,6 +208,22 @@ export const ja = {
       ultimate: '必殺',
     },
   },
+  titlesModal: {
+    openBtn: '称号',
+    title: '探索者の称号 & 実績',
+    equip: '装備する',
+    equipped: '装備中',
+    newlyUnlocked: '新しい称号を獲得！',
+  },
+  titles: {
+    abyss_witness: { name: '深淵の目撃者', desc: '5F（Stage 1 ボス）に到達する' },
+    archive_scholar: { name: '禁書庫の踏破者', desc: '10F（Stage 2 ボス）に到達する' },
+    elder_banisher: { name: '旧支配者を退けし者', desc: '15F 尖塔を初制覇する' },
+    three_faces: { name: '三つの顔を持つ探索者', desc: '戦士・魔導士・ガーディアン全3クラスで制覇する' },
+    iron_bastion: { name: '鉄壁の封印者', desc: '1バトル中にシールドを 30 以上蓄積する' },
+    awakened_herald: { name: '覚醒の導き手', desc: '必殺カードを累計 5 回発動する' },
+    rune_collector: { name: 'ルーン収集家', desc: 'ルーンカードを 15 種類以上発見する' },
+  },
   result: {
     victoryTitle: 'ELDER SPIRE 制覇！',
     victorySub: '{name} は古き影を退け、尖塔の頂へ到達した。',

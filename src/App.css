@@ -1571,6 +1571,83 @@ body,
   font-size: 18px;
 }
 
+.equipped-title-prefix {
+  color: var(--gold);
+}
+
+.titles-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.34);
+}
+
+.title-row.is-locked {
+  opacity: 0.55;
+}
+
+.title-row.is-equipped {
+  border-color: var(--gold);
+  background: rgba(66, 52, 18, 0.45);
+}
+
+.title-icon {
+  font-size: 20px;
+}
+
+.title-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title-info strong {
+  color: var(--gold);
+  font-size: 14px;
+}
+
+.title-info span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.unlocked-titles-banner {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  text-align: center;
+  background: rgba(66, 52, 18, 0.55);
+  border: 2px solid var(--gold);
+  color: var(--gold);
+}
+
+.unlocked-titles-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.unlocked-title-chip {
+  padding: 2px 8px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--gold);
+  color: #fff;
+  font-size: 13px;
+}
+
 .compendium-toolbar {
   display: flex;
   flex-wrap: wrap;
