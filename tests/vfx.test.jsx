@@ -1,8 +1,10 @@
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import BattleVfx from '../src/components/BattleVfx.jsx';
 import { CARDS } from '../src/data/cards.js';
 import { resolveCardVfx } from '../src/engine/vfx.js';
 
-describe('battle action VFX resolver', () => {
+describe('battle action VFX resolver & renderer', () => {
   it('maps Warrior physical attacks to slash and preserves multi-hit counts', () => {
     const vfx = resolveCardVfx({
       card: CARDS.twin_strike,
@@ -41,5 +43,20 @@ describe('battle action VFX resolver', () => {
 
     const buffFx = resolveCardVfx({ card: CARDS.battle_stance, classId: 'warrior' });
     expect(buffFx.map((x) => x.kind)).toEqual(['barrier', 'buff']);
+  });
+
+  it('resolves dedicated oversized VFX for all 3 class Ultimate cards and renders them', () => {
+    const cleave = resolveCardVfx({ card: CARDS.ult_eldritch_cleave, classId: 'warrior' });
+    const starfall = resolveCardVfx({ card: CARDS.ult_starfall_rite, classId: 'occultist' });
+    const aegis = resolveCardVfx({ card: CARDS.ult_elder_aegis, classId: 'warden' });
+
+    expect(cleave[0].kind).toBe('ult_cleave');
+    expect(starfall[0].kind).toBe('ult_starfall');
+    expect(aegis[0].kind).toBe('ult_aegis');
+
+    render(<BattleVfx effects={[...cleave, ...starfall, ...aegis]} />);
+    expect(screen.getByTestId('vfx-ult-cleave')).toBeInTheDocument();
+    expect(screen.getByTestId('vfx-ult-starfall')).toBeInTheDocument();
+    expect(screen.getByTestId('vfx-ult-aegis')).toBeInTheDocument();
   });
 });

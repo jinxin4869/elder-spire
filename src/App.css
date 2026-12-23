@@ -1034,11 +1034,34 @@ body,
   inset: 0;
   z-index: 30;
   pointer-events: none;
-  background: rgba(5, 8, 14, 0.58);
+  background: rgba(5, 8, 14, 0.65);
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   animation: cutin-fade 0.72s ease forwards;
+}
+
+.ultimate-cutin-rays {
+  position: absolute;
+  inset: -40%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    transparent 0deg 14deg,
+    color-mix(in srgb, var(--cutin-accent) 26%, transparent) 14deg 18deg
+  );
+  animation: cutin-rays-spin 0.72s linear forwards;
+}
+
+@keyframes cutin-rays-spin {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.85) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25) rotate(24deg);
+  }
 }
 
 .ultimate-cutin-band {
@@ -1173,6 +1196,97 @@ body,
   width: 88px;
   height: 88px;
   animation: vfx-rise-fade 0.44s ease-out forwards;
+}
+
+/* Oversized Class Ultimate VFX */
+.vfx-ult-cleave {
+  right: 8%;
+  top: 6%;
+  width: 210px;
+  height: 210px;
+  animation: vfx-ult-cleave-pop 0.66s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.vfx-ult-meteor {
+  width: 92px;
+  height: 92px;
+  animation: vfx-ult-meteor-fall 0.62s ease-in forwards;
+}
+
+.vfx-meteor-0 {
+  right: 26%;
+  top: -12%;
+}
+
+.vfx-meteor-1 {
+  right: 12%;
+  top: -18%;
+  animation-delay: 0.1s;
+}
+
+.vfx-meteor-2 {
+  right: 19%;
+  top: -22%;
+  animation-delay: 0.2s;
+}
+
+.vfx-ult-aegis {
+  left: 22%;
+  top: 10%;
+  width: 200px;
+  height: 200px;
+  animation: vfx-ult-aegis-wave 0.68s ease-out forwards;
+}
+
+@keyframes vfx-ult-cleave-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-20deg);
+    filter: brightness(2.5) drop-shadow(0 0 22px #f6c453);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.22) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.48) rotate(10deg);
+  }
+}
+
+@keyframes vfx-ult-meteor-fall {
+  0% {
+    opacity: 0;
+    transform: translate(40px, -40px) scale(0.75);
+  }
+  25% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+    transform: translate(-36px, 125px) scale(1.18);
+    filter: drop-shadow(0 0 18px #c084fc);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-48px, 145px) scale(1.4);
+  }
+}
+
+@keyframes vfx-ult-aegis-wave {
+  0% {
+    opacity: 0.95;
+    transform: translateX(-40px) scale(0.5);
+    filter: drop-shadow(0 0 22px #4cd6b5);
+  }
+  55% {
+    opacity: 1;
+    transform: translateX(160px) scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(240px) scale(1.6);
+  }
 }
 
 @keyframes vfx-slash-pop {

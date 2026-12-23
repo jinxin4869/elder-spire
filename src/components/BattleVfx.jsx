@@ -123,6 +123,68 @@ function BuffEffect() {
   );
 }
 
+function UltCleaveEffect() {
+  return (
+    <svg
+      className="vfx-item vfx-ult-cleave"
+      data-testid="vfx-ult-cleave"
+      viewBox="0 0 24 24"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
+      <rect x="19" y="1" width="4" height="3" fill="#ffffff" />
+      <rect x="16" y="4" width="5" height="3" fill="#fef08a" />
+      <rect x="13" y="7" width="6" height="3" fill="#f6c453" />
+      <rect x="10" y="10" width="6" height="3" fill="#ffffff" />
+      <rect x="7" y="13" width="6" height="3" fill="#f97316" />
+      <rect x="4" y="16" width="5" height="3" fill="#ff5d73" />
+      <rect x="1" y="19" width="4" height="3" fill="#f6c453" />
+    </svg>
+  );
+}
+
+function UltStarfallEffect() {
+  return (
+    <div className="vfx-ult-starfall-group" data-testid="vfx-ult-starfall">
+      {[0, 1, 2].map((idx) => (
+        <svg
+          key={idx}
+          className={`vfx-item vfx-ult-meteor vfx-meteor-${idx}`}
+          viewBox="0 0 16 16"
+          shapeRendering="crispEdges"
+          aria-hidden="true"
+        >
+          <rect x="11" y="1" width="3" height="3" fill="#a78bfa" />
+          <rect x="8" y="4" width="4" height="4" fill="#c084fc" />
+          <rect x="5" y="7" width="5" height="5" fill="#f472b6" />
+          <rect x="3" y="10" width="5" height="5" fill="#ffffff" />
+          <rect x="2" y="12" width="3" height="3" fill="#5eead4" />
+        </svg>
+      ))}
+    </div>
+  );
+}
+
+function UltAegisEffect() {
+  return (
+    <svg
+      className="vfx-item vfx-ult-aegis"
+      data-testid="vfx-ult-aegis"
+      viewBox="0 0 24 24"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
+      <rect x="6" y="2" width="12" height="2" fill="#7be3ce" />
+      <rect x="2" y="6" width="2" height="12" fill="#4cd6b5" />
+      <rect x="20" y="6" width="2" height="12" fill="#4cd6b5" />
+      <rect x="6" y="20" width="12" height="2" fill="#7be3ce" />
+      <rect x="11" y="4" width="2" height="16" fill="#e6fffa" />
+      <rect x="5" y="11" width="14" height="2" fill="#e6fffa" />
+      <rect x="9" y="9" width="6" height="6" fill="#f6c453" />
+    </svg>
+  );
+}
+
 export default function BattleVfx({ effects = [] }) {
   if (!effects.length) return null;
 
@@ -139,6 +201,9 @@ export default function BattleVfx({ effects = [] }) {
           if (fx.kind === 'miasma') return <MiasmaEffect key={key} />;
           if (fx.kind === 'heal') return <HealEffect key={key} />;
           if (fx.kind === 'buff') return <BuffEffect key={key} />;
+          if (fx.kind === 'ult_cleave') return <UltCleaveEffect key={key} />;
+          if (fx.kind === 'ult_starfall') return <UltStarfallEffect key={key} />;
+          if (fx.kind === 'ult_aegis') return <UltAegisEffect key={key} />;
           return null;
         });
       })}
