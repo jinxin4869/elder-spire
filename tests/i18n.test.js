@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CARDS } from '../src/data/cards.js';
 import { CLASSES } from '../src/data/classes.js';
 import { ENEMIES } from '../src/data/enemies.js';
+import { AVATAR_PALETTES } from '../src/data/palettes.js';
 import { STAGES } from '../src/data/stages.js';
 import { t } from '../src/i18n/index.js';
 
@@ -32,6 +33,9 @@ describe('i18n completeness (JP & EN)', () => {
       }
       for (const stage of STAGES) {
         expect(t(lang, `stages.${stage.key}.name`)).not.toBe(`stages.${stage.key}.name`);
+      }
+      for (const palette of AVATAR_PALETTES) {
+        expect(t(lang, `palettes.${palette.id}`)).not.toBe(`palettes.${palette.id}`);
       }
     }
   });

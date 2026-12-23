@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { resolveSpritePalette } from '../data/palettes.js';
 import { getSpriteFrames, SPRITES } from '../data/sprites.js';
 
 const FRAME_INTERVAL_MS = {
@@ -18,6 +19,7 @@ export default function PixelSprite({
   flip = false,
   anim = 'idle',
   motion,
+  colorTheme,
   className = '',
 }) {
   const sprite = SPRITES[name];
@@ -42,6 +44,7 @@ export default function PixelSprite({
   if (!sprite || frames.length === 0) return null;
 
   const activeGrid = frames[frameIndex % frames.length];
+  const palette = resolveSpritePalette(name, colorTheme);
   const rows = activeGrid.length;
   const cols = activeGrid[0].length;
   const rects = [];
@@ -50,7 +53,7 @@ export default function PixelSprite({
     const row = activeGrid[y];
     for (let x = 0; x < cols; x += 1) {
       const ch = row[x];
-      if (ch === '.' || !sprite.palette[ch]) continue;
+      if (ch === '.' || !palette[ch]) continue;
       rects.push(
         <rect
           key={`${x}-${y}`}
@@ -58,7 +61,7 @@ export default function PixelSprite({
           y={y}
           width={1}
           height={1}
-          fill={sprite.palette[ch]}
+          fill={palette[ch]}
         />
       );
     }

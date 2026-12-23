@@ -16,6 +16,7 @@ export default function ResultScreen({ lang, run, onRetry, onBackToTitle }) {
             name={isVictory ? run.player.sprite : 'avatar_of_cthulhu'}
             size={96}
             anim="idle"
+            colorTheme={isVictory ? run.player.colorTheme : undefined}
           />
         </div>
 

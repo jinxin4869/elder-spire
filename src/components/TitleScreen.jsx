@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CLASS_LIST } from '../data/classes.js';
+import { AVATAR_PALETTES, DEFAULT_PALETTE_ID } from '../data/palettes.js';
 import { t } from '../i18n/index.js';
 import PixelSprite from './PixelSprite.jsx';
 
@@ -16,6 +17,7 @@ function StatBars({ value }) {
 export default function TitleScreen({ lang, lifetimeStats, onStart }) {
   const [playerName, setPlayerName] = useState('');
   const [selectedClass, setSelectedClass] = useState('warrior');
+  const [colorTheme, setColorTheme] = useState(DEFAULT_PALETTE_ID);
   const [previewAnim, setPreviewAnim] = useState('idle');
   const previewTimerRef = useRef(null);
 
@@ -40,6 +42,7 @@ export default function TitleScreen({ lang, lifetimeStats, onStart }) {
     onStart({
       playerName: playerName.trim() || t(lang, 'title.defaultName'),
       classId: selectedClass,
+      colorTheme,
     });
   };
 
@@ -86,6 +89,7 @@ export default function TitleScreen({ lang, lifetimeStats, onStart }) {
                       name={cls.sprite}
                       size={80}
                       anim={active ? previewAnim : 'still'}
+                      colorTheme={colorTheme}
                     />
                     <div className="class-card-titles">
                       <span className="class-name">{t(lang, `classes.${cls.id}.name`)}</span>
@@ -115,6 +119,28 @@ export default function TitleScreen({ lang, lifetimeStats, onStart }) {
                     <span>{t(lang, 'title.ultimateLabel')}:</span>{' '}
                     <strong>{t(lang, `cards.${cls.ultimateCardId}.name`)}</strong>
                   </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="palette-picker">
+          <span className="section-heading">{t(lang, 'title.selectPalette')}</span>
+          <div className="palette-swatches" role="radiogroup" aria-label={t(lang, 'title.selectPalette')}>
+            {AVATAR_PALETTES.map((item) => {
+              const selected = colorTheme === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  className={`palette-swatch ${selected ? 'is-selected' : ''}`}
+                  onClick={() => setColorTheme(item.id)}
+                >
+                  <span className="swatch-dot" style={{ background: item.swatch }} />
+                  <span>{t(lang, `palettes.${item.id}`)}</span>
                 </button>
               );
             })}

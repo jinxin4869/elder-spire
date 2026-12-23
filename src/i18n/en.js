@@ -10,6 +10,7 @@ export const en = {
     namePlaceholder: 'Enter name (e.g. Arthur)',
     defaultName: 'Nameless Seeker',
     selectClass: 'Choose Your Avatar (Class)',
+    selectPalette: 'Color Theme',
     startRun: 'Enter the Spire',
     statAttack: 'ATK',
     statDefense: 'DEF',
@@ -19,6 +20,13 @@ export const en = {
     runs: 'Runs',
     clears: 'Clears',
     bestFloor: 'Best Floor',
+  },
+  palettes: {
+    classic: 'Classic',
+    innsmouth: 'Innsmouth Teal',
+    crimson: 'Blood Moon',
+    yellow_sign: 'Yellow Sign',
+    abyss: 'Void Indigo',
   },
   classes: {
     warrior: {

@@ -92,13 +92,13 @@ export default function App() {
     if (!next) sfx.click();
   };
 
-  const handleStartRun = ({ playerName, classId }) => {
+  const handleStartRun = ({ playerName, classId, colorTheme }) => {
     sfx.click();
     const seed = Date.now();
     rngRef.current = createRng(seed + 1);
     setUltimateNotice(null);
     setAnimState(IDLE_ANIM);
-    setRun(createRun({ playerName, classId, seed }));
+    setRun(createRun({ playerName, classId, colorTheme, seed }));
   };
 
   const handlePlayCard = useCallback(
@@ -320,6 +320,7 @@ export default function App() {
               handleStartRun({
                 playerName: run.player.name,
                 classId: run.player.classId,
+                colorTheme: run.player.colorTheme,
               })
             }
             onBackToTitle={() => {

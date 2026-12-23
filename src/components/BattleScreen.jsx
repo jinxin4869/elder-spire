@@ -146,6 +146,7 @@ export default function BattleScreen({
               name={player.sprite}
               size={112}
               anim={animState.playerAnim}
+              colorTheme={player.colorTheme}
             />
             {animState.playerPopup && (
               <span className={`dmg-popup popup-${animState.playerPopup.tone}`}>
