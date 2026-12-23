@@ -194,6 +194,20 @@ export const en = {
     dailyMode: 'Daily Abyss',
     score: 'Score',
   },
+  compendium: {
+    openBtn: 'Compendium',
+    title: 'Rune Card Compendium',
+    upgradePreview: 'Preview "+"',
+    undiscovered: 'Undiscovered rune (acquire or play in a run to unlock)',
+    filter: {
+      all: 'All',
+      warrior: 'Warrior',
+      occultist: 'Occultist',
+      warden: 'Warden',
+      shared: 'Shared',
+      ultimate: 'Ultimate',
+    },
+  },
   result: {
     victoryTitle: 'ELDER SPIRE CONQUERED!',
     victorySub: '{name} banished the dreaming shadow at the summit.',

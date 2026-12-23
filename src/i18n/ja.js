@@ -194,6 +194,20 @@ export const ja = {
     dailyMode: 'デイリー・アビス',
     score: 'スコア',
   },
+  compendium: {
+    openBtn: 'カード図鑑',
+    title: 'ルーンカード図鑑',
+    upgradePreview: '+強化版表示',
+    undiscovered: '未発見のルーン（探索で入手・使用すると解放）',
+    filter: {
+      all: 'すべて',
+      warrior: '戦士',
+      occultist: '魔導士',
+      warden: 'ガーディアン',
+      shared: '共通',
+      ultimate: '必殺',
+    },
+  },
   result: {
     victoryTitle: 'ELDER SPIRE 制覇！',
     victorySub: '{name} は古き影を退け、尖塔の頂へ到達した。',
