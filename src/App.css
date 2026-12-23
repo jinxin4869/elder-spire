@@ -1442,9 +1442,32 @@ body,
   border-color: var(--danger);
 }
 
+.mode-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mode-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.daily-chip {
+  display: inline-block;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  padding: 3px 8px;
+  background: #2b1d4a;
+  border: 1px solid var(--arcane);
+  color: #e9d5ff;
+  vertical-align: middle;
+}
+
 .result-stats-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 10px;
   margin-bottom: 18px;
 }

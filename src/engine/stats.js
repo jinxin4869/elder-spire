@@ -214,6 +214,14 @@ export function commitRunToLifetime(
     },
   };
 
+  const nextDailyScores = { ...(current.dailyScores || {}) };
+  if (summary.mode === 'daily' && summary.dailyKey && typeof summary.score === 'number') {
+    nextDailyScores[summary.dailyKey] = Math.max(
+      nextDailyScores[summary.dailyKey] || 0,
+      summary.score
+    );
+  }
+
   const next = {
     ...current,
     totalRuns: current.totalRuns + 1,
@@ -229,6 +237,7 @@ export function commitRunToLifetime(
     classStats: nextClassStats,
     lifetimeByCard: mergedByCard,
     discoveredCards: [...discoveredSet],
+    dailyScores: nextDailyScores,
     recentRuns: [
       {
         playerName: summary.playerName,

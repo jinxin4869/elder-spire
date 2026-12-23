@@ -23,6 +23,8 @@ export function createRun({
   playerName,
   classId,
   colorTheme = DEFAULT_PALETTE_ID,
+  mode = 'normal',
+  dailyKey = null,
   seed = Date.now(),
 }) {
   const cls = CLASSES[classId];
@@ -49,6 +51,8 @@ export function createRun({
 
   return {
     seed,
+    mode,
+    dailyKey,
     screen: 'battle',
     outcome: null,
     floor: 1,
