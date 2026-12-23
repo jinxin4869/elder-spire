@@ -112,6 +112,61 @@ body,
   border-color: #7c6224;
 }
 
+.pill-san.san-lucid {
+  color: #a5f3fc;
+  border-color: #0e7490;
+}
+
+.pill-san.san-frayed {
+  color: #fde047;
+  border-color: #a16207;
+}
+
+.pill-san.san-madness {
+  color: #fda4af;
+  border-color: #be123c;
+  background: rgba(136, 19, 55, 0.45);
+}
+
+.relic-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.relic-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--gold);
+  background: rgba(66, 52, 18, 0.55);
+  font-size: 14px;
+  cursor: help;
+}
+
+.relic-reward-banner {
+  margin: 0 auto 14px;
+  max-width: 520px;
+  padding: 10px 14px;
+  background: rgba(66, 52, 18, 0.55);
+  border: 2px solid var(--gold);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+}
+
+.relic-reward-banner strong {
+  color: var(--gold);
+}
+
+.relic-reward-banner span {
+  font-size: 13px;
+  color: var(--ink);
+}
+
 /* Pixel Buttons & Inputs */
 .pixel-btn {
   font-family: var(--font-body);

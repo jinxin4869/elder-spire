@@ -177,6 +177,42 @@ export const en = {
     altarTitle: 'Inspect the Drowned Altar',
     altarDesc: 'Enter an Innsmouth Mythos story encounter instead',
   },
+  sanity: {
+    tier: {
+      lucid: 'Lucid',
+      frayed: 'Frayed',
+      madness: 'Madness',
+    },
+    tooltip: {
+      lucid: 'Mind is steady (normal state)',
+      frayed: 'Low SAN: +5 bonus Awakening gauge per card played',
+      madness: 'Madness: +10 Awakening & +1 start STR, but +2 dread damage when hit',
+    },
+  },
+  relics: {
+    label: 'Owned Relics',
+    acquired: 'Mythos Relic Acquired',
+    elder_pendant: {
+      name: 'Elder Sign Pendant',
+      desc: 'Start every battle with +5 Block.',
+    },
+    silver_key: {
+      name: 'The Silver Key',
+      desc: 'Draw 1 extra card on Turn 1 of every battle.',
+    },
+    shining_trapezohedron: {
+      name: 'Shining Trapezohedron',
+      desc: 'Start every battle with +20 Awakening gauge.',
+    },
+    innsmouth_tiara: {
+      name: 'Innsmouth Tiara',
+      desc: 'Start every battle with +1 Strength.',
+    },
+    miskatonic_lantern: {
+      name: 'Miskatonic Lantern',
+      desc: 'Restore +4 HP and +8 SAN after every victory.',
+    },
+  },
   events: {
     kicker: 'MYTHOS STORY EVENT · FL {floor}',
     drowned_altar: {

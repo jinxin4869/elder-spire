@@ -1,4 +1,6 @@
+import { RELICS } from '../data/relics.js';
 import { TOTAL_FLOORS } from '../data/stages.js';
+import { getSanityTier, MAX_SANITY } from '../engine/combat.js';
 import { t } from '../i18n/index.js';
 
 export default function HeaderBar({
@@ -32,6 +34,33 @@ export default function HeaderBar({
             <span className="pill pill-hp">
               HP {run.battle ? run.battle.player.hp : run.player.hp}/{run.player.maxHp}
             </span>
+            {(() => {
+              const san = run.battle
+                ? (run.battle.player.sanity ?? MAX_SANITY)
+                : (run.player.sanity ?? MAX_SANITY);
+              const tier = getSanityTier(san);
+              return (
+                <span
+                  className={`pill pill-san san-${tier}`}
+                  title={t(lang, `sanity.tooltip.${tier}`)}
+                >
+                  SAN {san} ({t(lang, `sanity.tier.${tier}`)})
+                </span>
+              );
+            })()}
+            {(run.player.relics || []).length > 0 && (
+              <span className="relic-strip" aria-label={t(lang, 'relics.label')}>
+                {run.player.relics.map((id) => (
+                  <span
+                    key={id}
+                    className="relic-chip"
+                    title={`${t(lang, `relics.${id}.name`)}: ${t(lang, `relics.${id}.desc`)}`}
+                  >
+                    {RELICS[id]?.icon}
+                  </span>
+                ))}
+              </span>
+            )}
           </div>
         )}
       </div>

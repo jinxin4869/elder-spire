@@ -1,3 +1,4 @@
+import { RELICS } from '../data/relics.js';
 import { createCardInstance } from '../engine/deck.js';
 import { t } from '../i18n/index.js';
 import CardView from './CardView.jsx';
@@ -7,6 +8,7 @@ export default function RewardScreen({
   floor,
   stageId,
   stageClearHeal,
+  newRelicId = null,
   rewardChoices,
   onPickCard,
 }) {
@@ -18,6 +20,15 @@ export default function RewardScreen({
           <p className="stage-clear-note">
             ✨ {t(lang, 'reward.stageClear', { stage: stageId, heal: stageClearHeal })}
           </p>
+        )}
+        {newRelicId && (
+          <div className="relic-reward-banner">
+            <strong>
+              {RELICS[newRelicId]?.icon} {t(lang, 'relics.acquired')}:{' '}
+              {t(lang, `relics.${newRelicId}.name`)}
+            </strong>
+            <span>{t(lang, `relics.${newRelicId}.desc`)}</span>
+          </div>
         )}
         <p className="panel-subtitle">{t(lang, 'reward.subtitle')}</p>
 

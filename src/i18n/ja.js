@@ -177,6 +177,42 @@ export const ja = {
     altarTitle: '濡れた祭壇を調べる',
     altarDesc: '休息の代わりにインスマスの神話イベントへ挑む',
   },
+  sanity: {
+    tier: {
+      lucid: '明晰',
+      frayed: '揺らぎ',
+      madness: '狂気',
+    },
+    tooltip: {
+      lucid: '正気度は安定している（通常状態）',
+      frayed: 'SAN低下：カード使用時の覚醒ゲージ +5 ボーナス',
+      madness: '狂気状態：覚醒 +10 & 戦闘開始時 筋力+1 / 被弾時追加 2 ダメージ',
+    },
+  },
+  relics: {
+    label: '所持レリック',
+    acquired: 'クトゥルフ遺物を獲得',
+    elder_pendant: {
+      name: '旧き印のペンダント',
+      desc: '毎戦闘の開始時にシールド +5 を得る。',
+    },
+    silver_key: {
+      name: '銀の鍵',
+      desc: '毎戦闘の1ターン目にカードを1枚多く引く。',
+    },
+    shining_trapezohedron: {
+      name: '輝くトラペゾヘドロン',
+      desc: '毎戦闘の開始時に覚醒ゲージ +20 を得る。',
+    },
+    innsmouth_tiara: {
+      name: 'インスマスの宝冠',
+      desc: '毎戦闘の開始時に筋力 +1 を得る。',
+    },
+    miskatonic_lantern: {
+      name: 'ミスカトニックの提灯',
+      desc: '戦闘勝利時に HP +4・SAN +8 を回復する。',
+    },
+  },
   events: {
     kicker: 'クトゥルフ神話イベント · {floor}F',
     drowned_altar: {
