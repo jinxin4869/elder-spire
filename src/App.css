@@ -224,6 +224,51 @@ body,
   animation: sprite-hit 0.35s ease;
 }
 
+.anim-dissolve {
+  animation: boss-dissolve 0.56s steps(6, end) forwards;
+}
+
+@keyframes boss-dissolve {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: brightness(2.4) drop-shadow(0 0 18px #ff5d73);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.12) translateY(-6px);
+    filter: brightness(3) contrast(1.8) blur(1px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.32) translateY(-18px);
+    filter: brightness(4) blur(3px);
+  }
+}
+
+.is-boss-stage::before {
+  content: '';
+  position: absolute;
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 93, 115, 0.24) 0%, rgba(167, 139, 250, 0.08) 55%, transparent 72%);
+  pointer-events: none;
+  animation: boss-aura 2.4s ease-in-out infinite;
+}
+
+@keyframes boss-aura {
+  0%,
+  100% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
 @keyframes sprite-defend {
   0% {
     transform: translateX(0) scale(1);

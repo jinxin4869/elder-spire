@@ -2,9 +2,21 @@ import { describe, expect, it } from 'vitest';
 import { getSpriteFrames, SPRITES } from '../src/data/sprites.js';
 
 const HERO_SPRITES = ['warrior', 'occultist', 'warden'];
+const BOSS_SPRITES = ['dagon_acolyte', 'formless_spawn', 'avatar_of_cthulhu'];
 const REQUIRED_MOTIONS = ['idle', 'attack', 'defend', 'hit'];
 
 describe('pixel sprites & motions', () => {
+  it('defines 20x20 large pixel sprites for all 3 stage bosses', () => {
+    for (const boss of BOSS_SPRITES) {
+      const frames = getSpriteFrames(boss, 'idle');
+      expect(frames).toHaveLength(1);
+      expect(frames[0].length, `${boss} height`).toBe(20);
+      for (const row of frames[0]) {
+        expect(row.length, `${boss} width`).toBe(20);
+      }
+    }
+  });
+
   it('defines 16x16 multi-frame motions for all 3 hero avatars', () => {
     for (const hero of HERO_SPRITES) {
       const sprite = SPRITES[hero];
