@@ -66,6 +66,12 @@ export const en = {
     muteOff: 'SFX ON',
     giveUp: 'Title',
   },
+  minimap: {
+    label: 'Tower Progress Map',
+    combat: 'Battle',
+    camp: 'Sanctuary Camp',
+    boss: 'Stage Boss',
+  },
   battle: {
     turn: 'TURN {turn}',
     energy: 'ENERGY',

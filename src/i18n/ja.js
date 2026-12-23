@@ -66,6 +66,12 @@ export const ja = {
     muteOff: '音ON',
     giveUp: 'タイトルへ',
   },
+  minimap: {
+    label: 'タワー進捗マップ',
+    combat: '戦闘',
+    camp: '休憩キャンプ',
+    boss: 'ステージボス',
+  },
   battle: {
     turn: 'TURN {turn}',
     energy: 'エナジー',

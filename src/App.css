@@ -563,6 +563,77 @@ body,
   gap: 16px;
 }
 
+/* Tower Progress Minimap */
+.tower-minimap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  background: var(--panel);
+  border: 2px solid var(--border);
+  overflow-x: auto;
+}
+
+.minimap-stage-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.minimap-stage-tag {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.minimap-nodes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.minimap-node {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  padding: 3px 2px;
+  border: 1px solid var(--border);
+  background: rgba(8, 16, 20, 0.78);
+  font-size: 11px;
+  line-height: 1.1;
+}
+
+.minimap-node.state-cleared {
+  border-color: #2f7d68;
+  color: #79f2d4;
+  background: rgba(24, 64, 55, 0.55);
+}
+
+.minimap-node.state-current {
+  border-color: var(--gold);
+  box-shadow: 0 0 8px rgba(246, 196, 83, 0.45);
+  background: rgba(66, 52, 18, 0.72);
+  color: #fff;
+}
+
+.minimap-node.type-boss.state-upcoming {
+  border-color: #8f2d41;
+}
+
+.minimap-floor-num {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.minimap-node.state-current .minimap-floor-num {
+  color: var(--gold);
+}
+
 /* Battle Screen */
 .battle-screen {
   display: flex;

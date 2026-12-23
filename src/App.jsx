@@ -8,6 +8,7 @@ import ResultScreen from './components/ResultScreen.jsx';
 import RewardScreen from './components/RewardScreen.jsx';
 import StageBackdrop from './components/StageBackdrop.jsx';
 import TitleScreen from './components/TitleScreen.jsx';
+import TowerProgressBar from './components/TowerProgressBar.jsx';
 import UltimateCutIn from './components/UltimateCutIn.jsx';
 import { resolveCard } from './data/cards.js';
 import { getStageForFloor, STAGES } from './data/stages.js';
@@ -311,6 +312,10 @@ export default function App() {
             setRun(null);
           }}
         />
+
+        {run && run.screen !== 'result' && (
+          <TowerProgressBar currentFloor={run.floor} lang={lang} />
+        )}
 
         {!run && (
           <TitleScreen
