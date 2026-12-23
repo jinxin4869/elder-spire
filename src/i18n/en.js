@@ -188,6 +188,12 @@ export const en = {
     win: 'CLEAR',
     loss: 'FALL',
   },
+  daily: {
+    modeLabel: 'Expedition Mode',
+    normalMode: 'Normal Run',
+    dailyMode: 'Daily Abyss',
+    score: 'Score',
+  },
   result: {
     victoryTitle: 'ELDER SPIRE CONQUERED!',
     victorySub: '{name} banished the dreaming shadow at the summit.',

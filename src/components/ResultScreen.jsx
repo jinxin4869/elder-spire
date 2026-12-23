@@ -1,4 +1,5 @@
 import { TOTAL_FLOORS } from '../data/stages.js';
+import { calculateRunScore } from '../engine/daily.js';
 import { getDamageBreakdown } from '../engine/stats.js';
 import { t } from '../i18n/index.js';
 import PixelSprite from './PixelSprite.jsx';
@@ -7,6 +8,13 @@ export default function ResultScreen({ lang, run, onRetry, onBackToTitle }) {
   const isVictory = run.outcome === 'victory';
   const breakdown = getDamageBreakdown(run.stats);
   const displayName = run.player.name || t(lang, 'title.defaultName');
+  const score = calculateRunScore({
+    floorReached: run.floor,
+    victory: isVictory,
+    remainingHp: run.player.hp,
+    totalTurns: run.stats.totalTurns,
+    totalDamageDealt: run.stats.totalDamageDealt,
+  });
 
   return (
     <main className="screen result-screen">
@@ -21,6 +29,7 @@ export default function ResultScreen({ lang, run, onRetry, onBackToTitle }) {
         </div>
 
         <h2 className="panel-title">
+          {run.mode === 'daily' && <span className="daily-chip">DAILY {run.dailyKey}</span>}{' '}
           {isVictory ? t(lang, 'result.victoryTitle') : t(lang, 'result.defeatTitle')}
         </h2>
         <p className="panel-subtitle">
@@ -47,6 +56,10 @@ export default function ResultScreen({ lang, run, onRetry, onBackToTitle }) {
           <div className="metric-card">
             <span>{t(lang, 'result.totalBlock')}</span>
             <strong>{run.stats.totalBlockGained}</strong>
+          </div>
+          <div className="metric-card">
+            <span>{t(lang, 'daily.score')}</span>
+            <strong>{score}</strong>
           </div>
         </div>
 

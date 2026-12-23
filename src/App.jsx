@@ -14,6 +14,7 @@ import UltimateCutIn from './components/UltimateCutIn.jsx';
 import { resolveCard } from './data/cards.js';
 import { getStageForFloor, STAGES } from './data/stages.js';
 import { endPlayerTurn, playCard } from './engine/combat.js';
+import { calculateRunScore, getDailyKey, getDailySeed } from './engine/daily.js';
 import { clearActiveRun, loadActiveRun, saveActiveRun } from './engine/persistence.js';
 import { createRng } from './engine/rng.js';
 import { resolveCardVfx } from './engine/vfx.js';
@@ -89,6 +90,13 @@ export default function App() {
 
   const finalizeRunRecord = useCallback((finishedRun) => {
     const breakdown = getDamageBreakdown(finishedRun.stats);
+    const score = calculateRunScore({
+      floorReached: finishedRun.floor,
+      victory: finishedRun.outcome === 'victory',
+      remainingHp: finishedRun.player.hp,
+      totalTurns: finishedRun.stats.totalTurns,
+      totalDamageDealt: finishedRun.stats.totalDamageDealt,
+    });
     const updated = commitRunToLifetime({
       playerName: finishedRun.player.name,
       classId: finishedRun.player.classId,
@@ -100,6 +108,9 @@ export default function App() {
       byCard: finishedRun.stats.byCard,
       topCardId: breakdown[0]?.cardId || null,
       deckCardIds: finishedRun.deck.map((c) => c.cardId),
+      mode: finishedRun.mode || 'normal',
+      dailyKey: finishedRun.dailyKey || null,
+      score,
     });
     setLifetimeStats(updated);
   }, []);
@@ -141,14 +152,16 @@ export default function App() {
     if (!next) sfx.click();
   };
 
-  const handleStartRun = ({ playerName, classId, colorTheme }) => {
+  const handleStartRun = ({ playerName, classId, colorTheme, mode = 'normal' }) => {
     sfx.click();
     clearActiveRun();
-    const seed = Date.now();
+    const isDaily = mode === 'daily';
+    const dailyKey = isDaily ? getDailyKey() : null;
+    const seed = isDaily ? getDailySeed() : Date.now();
     rngRef.current = createRng(seed + 1);
     setUltimateNotice(null);
     setAnimState(IDLE_ANIM);
-    setRun(createRun({ playerName, classId, colorTheme, seed }));
+    setRun(createRun({ playerName, classId, colorTheme, mode, dailyKey, seed }));
   };
 
   const handleResumeRun = () => {
@@ -407,6 +420,7 @@ export default function App() {
                 playerName: run.player.name,
                 classId: run.player.classId,
                 colorTheme: run.player.colorTheme,
+                mode: run.mode || 'normal',
               })
             }
             onBackToTitle={() => {

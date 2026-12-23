@@ -188,6 +188,12 @@ export const ja = {
     win: '制覇',
     loss: '敗北',
   },
+  daily: {
+    modeLabel: '挑戦モード',
+    normalMode: '通常探索',
+    dailyMode: 'デイリー・アビス',
+    score: 'スコア',
+  },
   result: {
     victoryTitle: 'ELDER SPIRE 制覇！',
     victorySub: '{name} は古き影を退け、尖塔の頂へ到達した。',

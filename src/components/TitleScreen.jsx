@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CLASS_LIST } from '../data/classes.js';
 import { AVATAR_PALETTES, DEFAULT_PALETTE_ID } from '../data/palettes.js';
+import { getDailyKey } from '../engine/daily.js';
 import { t } from '../i18n/index.js';
 import PixelSprite from './PixelSprite.jsx';
 
@@ -26,8 +27,11 @@ export default function TitleScreen({
   const [playerName, setPlayerName] = useState('');
   const [selectedClass, setSelectedClass] = useState('warrior');
   const [colorTheme, setColorTheme] = useState(DEFAULT_PALETTE_ID);
+  const [mode, setMode] = useState('normal');
   const [previewAnim, setPreviewAnim] = useState('idle');
   const previewTimerRef = useRef(null);
+  const todayKey = getDailyKey();
+  const todayBest = lifetimeStats.dailyScores?.[todayKey] || 0;
 
   useEffect(
     () => () => {
@@ -51,6 +55,7 @@ export default function TitleScreen({
       playerName: playerName.trim() || t(lang, 'title.defaultName'),
       classId: selectedClass,
       colorTheme,
+      mode,
     });
   };
 
@@ -182,6 +187,31 @@ export default function TitleScreen({
                 </button>
               );
             })}
+          </div>
+        </div>
+
+        <div className="mode-picker">
+          <span className="section-heading">{t(lang, 'daily.modeLabel')}</span>
+          <div className="mode-toggle" role="radiogroup" aria-label={t(lang, 'daily.modeLabel')}>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={mode === 'normal'}
+              className={`palette-swatch ${mode === 'normal' ? 'is-selected' : ''}`}
+              onClick={() => setMode('normal')}
+            >
+              ⚔️ {t(lang, 'daily.normalMode')}
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={mode === 'daily'}
+              className={`palette-swatch ${mode === 'daily' ? 'is-selected' : ''}`}
+              onClick={() => setMode('daily')}
+            >
+              🌙 {t(lang, 'daily.dailyMode')} ({todayKey})
+              {todayBest > 0 ? ` · BEST ${todayBest}` : ''}
+            </button>
           </div>
         </div>
 
