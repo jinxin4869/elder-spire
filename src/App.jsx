@@ -3,6 +3,7 @@ import { isMuted, setMuted, sfx } from './audio/sfx.js';
 import AnalyticsModal from './components/AnalyticsModal.jsx';
 import BattleScreen from './components/BattleScreen.jsx';
 import CampScreen from './components/CampScreen.jsx';
+import CompendiumModal from './components/CompendiumModal.jsx';
 import DeckModal from './components/DeckModal.jsx';
 import HeaderBar from './components/HeaderBar.jsx';
 import ResultScreen from './components/ResultScreen.jsx';
@@ -49,6 +50,7 @@ export default function App() {
   const [savedRun, setSavedRun] = useState(() => loadActiveRun());
   const [showDeck, setShowDeck] = useState(false);
   const [showAnalytics, setShowAnalytics] = useState(false);
+  const [showCompendium, setShowCompendium] = useState(false);
   const [lifetimeStats, setLifetimeStats] = useState(loadLifetimeStats);
   const [animState, setAnimState] = useState(IDLE_ANIM);
   const [ultimateNotice, setUltimateNotice] = useState(null);
@@ -376,6 +378,10 @@ export default function App() {
               sfx.click();
               setShowAnalytics(true);
             }}
+            onOpenCompendium={() => {
+              sfx.click();
+              setShowCompendium(true);
+            }}
           />
         )}
 
@@ -439,6 +445,14 @@ export default function App() {
             lang={lang}
             lifetimeStats={lifetimeStats}
             onClose={() => setShowAnalytics(false)}
+          />
+        )}
+
+        {showCompendium && (
+          <CompendiumModal
+            lang={lang}
+            lifetimeStats={lifetimeStats}
+            onClose={() => setShowCompendium(false)}
           />
         )}
 
