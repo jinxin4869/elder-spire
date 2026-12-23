@@ -158,6 +158,24 @@ export const en = {
     elder_thing: 'Elder Thing',
     avatar_of_cthulhu: 'Avatar of Cthulhu',
   },
+  bossIntro: {
+    warning: '⚠ WARNING · FLOOR {floor} BOSS ENCOUNTER ⚠',
+    skipHint: 'Click or press any key to skip',
+    bosses: {
+      dagon_acolyte: {
+        epithet: 'High Priest of the Deep',
+        quote: '"In Dagon’s name, the rising tide shall claim your soul..."',
+      },
+      formless_spawn: {
+        epithet: 'Crawling Void of the Archive',
+        quote: '"Shapeless darkness hungers for your fragile mind..."',
+      },
+      avatar_of_cthulhu: {
+        epithet: "Dreaming Sovereign of R'lyeh",
+        quote: '"Ph’nglui mglw’nafh... The ancient shadow awakens!"',
+      },
+    },
+  },
   reward: {
     victory: 'FLOOR {floor} CLEARED!',
     stageClear: 'STAGE {stage} CONQUERED! Restored {heal} HP.',

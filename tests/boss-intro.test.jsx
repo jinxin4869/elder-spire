@@ -1,0 +1,46 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import BossIntroOverlay from '../src/components/BossIntroOverlay.jsx';
+import { t } from '../src/i18n/index.js';
+
+describe('BossIntroOverlay', () => {
+  it('renders nothing when intro is null', () => {
+    const { container } = render(<BossIntroOverlay intro={null} lang="ja" onDone={vi.fn()} />);
+    expect(container.firstChild).toBeNull();
+  });
+
+  it('displays boss epithet, name, and quote and allows click/keyboard skip', () => {
+    const onDone = vi.fn();
+    render(
+      <BossIntroOverlay
+        lang="ja"
+        intro={{ enemyId: 'avatar_of_cthulhu', sprite: 'avatar_of_cthulhu', floor: 15 }}
+        onDone={onDone}
+      />
+    );
+
+    expect(screen.getByText('旧支配者の影')).toBeInTheDocument();
+    expect(screen.getByText('ルルイエの夢見る支配者')).toBeInTheDocument();
+    expect(screen.getByText(/永劫の眠りより古き影が目覚める/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('dialog'));
+    expect(onDone).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onDone).toHaveBeenCalledTimes(2);
+  });
+
+  it('has JP and EN epithets and quotes for all 3 stage bosses', () => {
+    const bosses = ['dagon_acolyte', 'formless_spawn', 'avatar_of_cthulhu'];
+    for (const id of bosses) {
+      for (const lang of ['ja', 'en']) {
+        expect(t(lang, `bossIntro.bosses.${id}.epithet`)).not.toBe(
+          `bossIntro.bosses.${id}.epithet`
+        );
+        expect(t(lang, `bossIntro.bosses.${id}.quote`)).not.toBe(
+          `bossIntro.bosses.${id}.quote`
+        );
+      }
+    }
+  });
+});

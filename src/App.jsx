@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { isMuted, setMuted, sfx } from './audio/sfx.js';
 import AnalyticsModal from './components/AnalyticsModal.jsx';
 import BattleScreen from './components/BattleScreen.jsx';
+import BossIntroOverlay from './components/BossIntroOverlay.jsx';
 import CampScreen from './components/CampScreen.jsx';
 import CompendiumModal from './components/CompendiumModal.jsx';
 import DeckModal from './components/DeckModal.jsx';
@@ -62,12 +63,14 @@ export default function App() {
   const [animState, setAnimState] = useState(IDLE_ANIM);
   const [ultimateNotice, setUltimateNotice] = useState(null);
   const [cutIn, setCutIn] = useState(null);
+  const [bossIntro, setBossIntro] = useState(null);
 
   const rngRef = useRef(createRng(Date.now()));
   const animTimerRef = useRef(null);
   const ultTimerRef = useRef(null);
   const cutInTimerRef = useRef(null);
   const victoryTimerRef = useRef(null);
+  const shownBossIntroRef = useRef(null);
 
   useEffect(() => {
     if (!run) return;
@@ -87,6 +90,24 @@ export default function App() {
       setAnimState(IDLE_ANIM);
     }, 480);
   }, []);
+
+  useEffect(() => {
+    if (!run || run.screen !== 'battle' || !run.battle?.enemy?.isBoss) return;
+    const encounterKey = `${run.seed}-${run.floor}-${run.battle.enemy.id}`;
+    if (shownBossIntroRef.current === encounterKey) return;
+    shownBossIntroRef.current = encounterKey;
+    sfx.bossIntro();
+    setBossIntro({
+      enemyId: run.battle.enemy.id,
+      sprite: run.battle.enemy.sprite,
+      floor: run.floor,
+    });
+  }, [run]);
+
+  const handleCloseBossIntro = useCallback(() => {
+    setBossIntro(null);
+    flashAnim({ shake: true });
+  }, [flashAnim]);
 
   const flashUltimateBanner = useCallback((cardId) => {
     if (ultTimerRef.current) clearTimeout(ultTimerRef.current);
@@ -507,6 +528,7 @@ export default function App() {
         )}
 
         <UltimateCutIn cutIn={cutIn} lang={lang} />
+        <BossIntroOverlay intro={bossIntro} lang={lang} onDone={handleCloseBossIntro} />
       </div>
     </div>
   );
