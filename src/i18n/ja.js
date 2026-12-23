@@ -158,6 +158,24 @@ export const ja = {
     elder_thing: '古のもの',
     avatar_of_cthulhu: '旧支配者の影',
   },
+  bossIntro: {
+    warning: '⚠ WARNING · {floor}F BOSS ENCOUNTER · 深淵より現る ⚠',
+    skipHint: 'クリックまたはキー入力でスキップ',
+    bosses: {
+      dagon_acolyte: {
+        epithet: '深海の狂信司祭',
+        quote: '「大いなるダゴンの名の下に、汝を海底へ沈めん……」',
+      },
+      formless_spawn: {
+        epithet: '禁書庫に蠢く漆黒',
+        quote: '「形なき闇が、お前の理性を喰らい尽くす……」',
+      },
+      avatar_of_cthulhu: {
+        epithet: 'ルルイエの夢見る支配者',
+        quote: '「Ph’nglui mglw’nafh... 永劫の眠りより古き影が目覚める！」',
+      },
+    },
+  },
   reward: {
     victory: '{floor}F 撃破！',
     stageClear: 'STAGE {stage} 制覇！HPが{heal}回復した。',

@@ -103,4 +103,9 @@ export const sfx = {
     playTone(277, 0.18, 'sawtooth', 0.07, 0.18);
     playTone(233, 0.32, 'sawtooth', 0.08, 0.36, 140);
   },
+  bossIntro() {
+    playTone(110, 0.28, 'sawtooth', 0.09, 0, 73);
+    playTone(146, 0.22, 'square', 0.07, 0.14, 98);
+    playTone(82, 0.42, 'sawtooth', 0.1, 0.32, 55);
+  },
 };
