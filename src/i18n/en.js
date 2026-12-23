@@ -73,6 +73,7 @@ export const en = {
     label: 'Tower Progress Map',
     combat: 'Battle',
     camp: 'Sanctuary Camp',
+    event: 'Mythos Event',
     boss: 'Stage Boss',
   },
   battle: {
@@ -173,6 +174,38 @@ export const en = {
     pickUpgrade: 'Select a card to upgrade',
     cancel: 'Back',
     noUpgradable: 'No upgradable cards in deck',
+    altarTitle: 'Inspect the Drowned Altar',
+    altarDesc: 'Enter an Innsmouth Mythos story encounter instead',
+  },
+  events: {
+    kicker: 'MYTHOS STORY EVENT · FL {floor}',
+    drowned_altar: {
+      title: 'Drowned Altar of Innsmouth',
+      body: 'Beside the salt-slick stairs stands a barnacled obsidian altar glowing with cold abyssal luminescence.',
+      choices: {
+        pray: { label: 'Offer Blood & Pray', effect: '-6 HP / Gain 1 Rare card' },
+        meditate: { label: 'Listen to the Tide', effect: '+40 Awakening gauge for next battle' },
+        leave: { label: 'Walk Away Quietly', effect: 'Restore +6 HP' },
+      },
+    },
+    necronomicon_fragment: {
+      title: 'Fragment of the Necronomicon',
+      body: 'Torn leather-bound pages hover in the archive aisle, whispering forbidden geometries that trade vitality for eldritch mastery.',
+      choices: {
+        decipher: { label: 'Decipher the Tome', effect: '-8 HP / Upgrade 1 card & Gain 1 Rare card' },
+        seal: { label: 'Bind with Elder Sign', effect: 'Restore +12 HP' },
+        burn: { label: 'Burn the Heresy', effect: 'Remove 1 starter card (deck thinning)' },
+      },
+    },
+    whispering_stars: {
+      title: 'Altar of Whispering Stars',
+      body: 'Warped constellations align across the R’lyeh corridor. Tuning your mind to their pulse could awaken dormant power.',
+      choices: {
+        embrace: { label: 'Embrace the Star-Pulse', effect: '-6 HP / +60 Awakening gauge' },
+        purge: { label: 'Purge Distractions', effect: 'Remove 1 starter card & Restore +8 HP' },
+        fortify: { label: 'Temper Your Runes', effect: 'Upgrade 1 random card to "+"' },
+      },
+    },
   },
   deckModal: {
     title: 'Current Deck ({count} cards)',

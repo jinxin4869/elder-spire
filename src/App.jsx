@@ -5,6 +5,7 @@ import BattleScreen from './components/BattleScreen.jsx';
 import CampScreen from './components/CampScreen.jsx';
 import CompendiumModal from './components/CompendiumModal.jsx';
 import DeckModal from './components/DeckModal.jsx';
+import EventScreen from './components/EventScreen.jsx';
 import HeaderBar from './components/HeaderBar.jsx';
 import ResultScreen from './components/ResultScreen.jsx';
 import RewardScreen from './components/RewardScreen.jsx';
@@ -23,9 +24,11 @@ import { resolveCardVfx } from './engine/vfx.js';
 import {
   applyCampRest,
   applyCampUpgrade,
+  applyEventChoice,
   createRun,
   handleBattleDefeat,
   handleBattleVictory,
+  openStageEvent,
   pickRewardCard,
 } from './engine/run.js';
 import {
@@ -346,6 +349,16 @@ export default function App() {
     setRun((prev) => applyCampUpgrade(prev, cardUid, rngRef.current));
   };
 
+  const handleEventChoice = (choiceId) => {
+    sfx.skill();
+    setRun((prev) => applyEventChoice(prev, choiceId, rngRef.current));
+  };
+
+  const handleOpenCampEvent = () => {
+    sfx.click();
+    setRun((prev) => openStageEvent(prev));
+  };
+
   const currentStage = run ? getStageForFloor(run.floor) : STAGES[0];
 
   return (
@@ -427,6 +440,16 @@ export default function App() {
             run={run}
             onRest={handleCampRest}
             onUpgrade={handleCampUpgrade}
+            onExploreEvent={handleOpenCampEvent}
+          />
+        )}
+
+        {run?.screen === 'event' && (
+          <EventScreen
+            lang={lang}
+            floor={run.floor}
+            eventId={run.activeEventId}
+            onChoose={handleEventChoice}
           />
         )}
 

@@ -1371,6 +1371,47 @@ body,
 }
 
 /* Camp */
+.event-panel {
+  max-width: 720px;
+  margin: 0 auto;
+  border-color: var(--arcane);
+}
+
+.event-icon {
+  text-align: center;
+  font-size: 44px;
+  margin-bottom: 6px;
+}
+
+.event-kicker {
+  display: block;
+  text-align: center;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--arcane);
+  margin-bottom: 6px;
+}
+
+.event-story {
+  margin: 0 auto 18px;
+  max-width: 600px;
+  line-height: 1.7;
+  color: #dce9e6;
+  text-align: center;
+  font-size: 15px;
+}
+
+.event-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.camp-option-mythos {
+  border-color: var(--arcane);
+  grid-column: 1 / -1;
+}
+
 .camp-sprite,
 .result-sprite {
   display: flex;

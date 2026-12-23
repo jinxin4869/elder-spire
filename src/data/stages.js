@@ -56,6 +56,7 @@ export function getStageForFloor(floor) {
 }
 
 export function getFloorType(floor) {
+  if (floor === 7 || floor === 12) return 'event';
   const posInStage = ((floor - 1) % 5) + 1;
   if (posInStage === 3) return 'camp';
   if (posInStage === 5) return 'boss';
