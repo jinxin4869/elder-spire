@@ -283,6 +283,136 @@ body,
   animation: boss-dissolve 0.56s steps(6, end) forwards;
 }
 
+.anim-dissolve-slow {
+  animation: boss-dissolve-slow 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes boss-dissolve-slow {
+  0% {
+    opacity: 1;
+    transform: scale(1.06) translateY(0);
+    filter: brightness(3.2) contrast(1.8) drop-shadow(0 0 26px #ffffff);
+  }
+  25% {
+    opacity: 0.92;
+    transform: scale(1.1) translateY(-4px);
+    filter: brightness(2.2) contrast(1.5) drop-shadow(0 0 22px #ff5d73);
+  }
+  70% {
+    opacity: 0.48;
+    transform: scale(1.22) translateY(-14px);
+    filter: brightness(2.6) blur(1.5px) drop-shadow(0 0 18px #f6c453);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.42) translateY(-28px);
+    filter: brightness(4) blur(4px);
+  }
+}
+
+.arena-slowmo {
+  transform: scale(1.04);
+  filter: contrast(1.18) saturate(1.2);
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), filter 0.6s ease;
+  box-shadow: 0 0 32px rgba(255, 93, 115, 0.45);
+}
+
+/* Boss Slow-Motion Finisher Overlay */
+.boss-finisher-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 36;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, rgba(16, 6, 14, 0.25) 0%, rgba(4, 6, 12, 0.72) 80%);
+}
+
+.finisher-hitstop-flash {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  pointer-events: none;
+  animation: hitstop-flash 0.26s ease-out forwards;
+}
+
+@keyframes hitstop-flash {
+  0% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.finisher-ribbon {
+  position: relative;
+  width: 100%;
+  max-width: 780px;
+  padding: 20px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(24, 8, 18, 0.92) 15%,
+    rgba(24, 8, 18, 0.92) 85%,
+    transparent
+  );
+  border-top: 3px solid var(--gold);
+  border-bottom: 3px solid var(--danger);
+  animation: finisher-slow-drift 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.finisher-kicker {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--danger);
+}
+
+.finisher-headline {
+  font-size: clamp(24px, 5vw, 38px);
+  color: var(--gold);
+  text-shadow: 0 0 20px rgba(246, 196, 83, 0.8), 0 4px 0 #000;
+  letter-spacing: 2px;
+}
+
+.finisher-damage {
+  font-family: var(--font-pixel);
+  font-size: clamp(22px, 4.5vw, 34px);
+  color: #ff6b81;
+  text-shadow: 0 3px 0 #000;
+}
+
+.finisher-target {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+@keyframes finisher-slow-drift {
+  0% {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  85% {
+    opacity: 1;
+    transform: scale(0.98) translateY(-6px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.95) translateY(-14px);
+  }
+}
+
 @keyframes boss-dissolve {
   0% {
     opacity: 1;

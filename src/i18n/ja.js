@@ -176,6 +176,12 @@ export const ja = {
       },
     },
   },
+  bossFinisher: {
+    kicker: 'SLOW-MOTION LAST BLOW',
+    title: 'FINISH!! ボス撃破！',
+    finalKicker: 'FINAL BLOW · 15F SUMMIT',
+    finalTitle: '深淵制覇！！',
+  },
   reward: {
     victory: '{floor}F 撃破！',
     stageClear: 'STAGE {stage} 制覇！HPが{heal}回復した。',

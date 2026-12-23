@@ -136,7 +136,11 @@ export default function BattleScreen({
         </div>
       )}
 
-      <section className={`arena ${animState.shake ? 'arena-shake' : ''}`}>
+      <section
+        className={`arena ${animState.shake ? 'arena-shake' : ''} ${
+          animState.slowMo ? 'arena-slowmo' : ''
+        }`}
+      >
         <BattleVfx effects={animState.vfx} />
         {/* Player Fighter */}
         <div className="combatant combatant-player">

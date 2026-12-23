@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { isMuted, setMuted, sfx } from './audio/sfx.js';
 import AnalyticsModal from './components/AnalyticsModal.jsx';
 import BattleScreen from './components/BattleScreen.jsx';
+import BossFinisherOverlay from './components/BossFinisherOverlay.jsx';
 import BossIntroOverlay from './components/BossIntroOverlay.jsx';
 import CampScreen from './components/CampScreen.jsx';
 import CompendiumModal from './components/CompendiumModal.jsx';
@@ -47,6 +48,7 @@ const IDLE_ANIM = {
   enemyPopup: null,
   vfx: [],
   shake: false,
+  slowMo: false,
 };
 
 export default function App() {
@@ -64,12 +66,14 @@ export default function App() {
   const [ultimateNotice, setUltimateNotice] = useState(null);
   const [cutIn, setCutIn] = useState(null);
   const [bossIntro, setBossIntro] = useState(null);
+  const [bossFinisher, setBossFinisher] = useState(null);
 
   const rngRef = useRef(createRng(Date.now()));
   const animTimerRef = useRef(null);
   const ultTimerRef = useRef(null);
   const cutInTimerRef = useRef(null);
   const victoryTimerRef = useRef(null);
+  const pendingVictoryRef = useRef(null);
   const shownBossIntroRef = useRef(null);
 
   useEffect(() => {
@@ -147,25 +151,64 @@ export default function App() {
     setNewlyUnlockedTitles(evaluated.newlyUnlocked);
   }, []);
 
+  const completePendingVictory = useCallback(() => {
+    const pending = pendingVictoryRef.current;
+    if (!pending) return;
+    pendingVictoryRef.current = null;
+    if (victoryTimerRef.current) clearTimeout(victoryTimerRef.current);
+    setBossFinisher(null);
+    setAnimState(IDLE_ANIM);
+
+    const nextRun = handleBattleVictory(
+      pending.sourceRun,
+      pending.nextBattle,
+      pending.nextStats,
+      rngRef.current
+    );
+    if (nextRun.screen === 'result') {
+      finalizeRunRecord(nextRun);
+    }
+    setRun(nextRun);
+  }, [finalizeRunRecord]);
+
   const transitionVictory = useCallback(
-    (sourceRun, nextBattle, nextStats) => {
-      sfx.victory();
-      const finish = () => {
+    (sourceRun, nextBattle, nextStats, { lastDamage = 0, delayMs = 0 } = {}) => {
+      if (!nextBattle.enemy.isBoss) {
+        sfx.victory();
         const nextRun = handleBattleVictory(sourceRun, nextBattle, nextStats, rngRef.current);
         if (nextRun.screen === 'result') {
           finalizeRunRecord(nextRun);
         }
         setAnimState(IDLE_ANIM);
         setRun(nextRun);
+        return;
+      }
+
+      if (victoryTimerRef.current) clearTimeout(victoryTimerRef.current);
+      if (animTimerRef.current) clearTimeout(animTimerRef.current);
+      pendingVictoryRef.current = { sourceRun, nextBattle, nextStats };
+      setRun({ ...sourceRun, battle: nextBattle, stats: nextStats });
+
+      const startSlowMoFinisher = () => {
+        sfx.bossFinisher();
+        setAnimState((prev) => ({
+          ...prev,
+          enemyAnim: 'dissolve-slow',
+          shake: true,
+          slowMo: true,
+        }));
+        setBossFinisher({
+          enemyId: nextBattle.enemy.id,
+          damage: lastDamage,
+          floor: sourceRun.floor,
+          isFinalBoss: sourceRun.floor >= 15,
+        });
       };
 
-      if (nextBattle.enemy.isBoss) {
-        if (victoryTimerRef.current) clearTimeout(victoryTimerRef.current);
-        setRun({ ...sourceRun, battle: nextBattle, stats: nextStats });
-        setAnimState((prev) => ({ ...prev, enemyAnim: 'dissolve', shake: true }));
-        victoryTimerRef.current = setTimeout(finish, 560);
+      if (delayMs > 0) {
+        victoryTimerRef.current = setTimeout(startSlowMoFinisher, delayMs);
       } else {
-        finish();
+        startSlowMoFinisher();
       }
     },
     [finalizeRunRecord]
@@ -282,7 +325,7 @@ export default function App() {
       }
 
       if (nextBattle.status === 'victory') {
-        transitionVictory(run, nextBattle, nextStats);
+        transitionVictory(run, nextBattle, nextStats, { lastDamage: totalDmg });
         return;
       }
 
@@ -335,7 +378,9 @@ export default function App() {
     }
 
     if (nextBattle.status === 'victory') {
-      transitionVictory(run, nextBattle, nextStats);
+      transitionVictory(run, nextBattle, nextStats, {
+        lastDamage: poisonEvent?.amount || 0,
+      });
       return;
     }
 
@@ -529,6 +574,11 @@ export default function App() {
 
         <UltimateCutIn cutIn={cutIn} lang={lang} />
         <BossIntroOverlay intro={bossIntro} lang={lang} onDone={handleCloseBossIntro} />
+        <BossFinisherOverlay
+          finisher={bossFinisher}
+          lang={lang}
+          onDone={completePendingVictory}
+        />
       </div>
     </div>
   );
