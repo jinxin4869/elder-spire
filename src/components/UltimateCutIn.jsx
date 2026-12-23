@@ -13,11 +13,12 @@ export default function UltimateCutIn({ cutIn, lang }) {
 
   return (
     <div
-      className="ultimate-cutin-overlay"
+      className={`ultimate-cutin-overlay class-${cutIn.classId}`}
       role="status"
       aria-live="polite"
       style={{ '--cutin-accent': cls.accent }}
     >
+      <div className="ultimate-cutin-rays" aria-hidden="true" />
       <div className="ultimate-cutin-band">
         <div className="ultimate-cutin-sprite">
           <PixelSprite

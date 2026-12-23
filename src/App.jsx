@@ -87,12 +87,12 @@ export default function App() {
     }
   }, [run]);
 
-  const flashAnim = useCallback((nextAnim) => {
+  const flashAnim = useCallback((nextAnim, durationMs = 480) => {
     if (animTimerRef.current) clearTimeout(animTimerRef.current);
     setAnimState({ ...IDLE_ANIM, ...nextAnim });
     animTimerRef.current = setTimeout(() => {
       setAnimState(IDLE_ANIM);
-    }, 480);
+    }, durationMs);
   }, []);
 
   useEffect(() => {
@@ -307,25 +307,32 @@ export default function App() {
         events: nextBattle.events,
       });
 
-      flashAnim({
-        playerAnim: totalDmg > 0 ? 'attack' : blockEvent || resolved.type === 'skill' ? 'defend' : 'idle',
-        enemyAnim: totalDmg > 0 ? 'hit' : 'idle',
-        enemyPopup: totalDmg > 0 ? { text: `-${totalDmg}`, tone: 'dmg' } : null,
-        playerPopup: healEvent
-          ? { text: `+${healEvent.amount} HP`, tone: 'heal' }
-          : blockEvent
-            ? { text: `+${blockEvent.amount} 🛡️`, tone: 'block' }
-            : null,
-        vfx,
-        shake: isUltimate || totalDmg >= 15,
-      });
+      flashAnim(
+        {
+          playerAnim:
+            totalDmg > 0 ? 'attack' : blockEvent || resolved.type === 'skill' ? 'defend' : 'idle',
+          enemyAnim: totalDmg > 0 ? 'hit' : 'idle',
+          enemyPopup: totalDmg > 0 ? { text: `-${totalDmg}`, tone: 'dmg' } : null,
+          playerPopup: healEvent
+            ? { text: `+${healEvent.amount} HP`, tone: 'heal' }
+            : blockEvent
+              ? { text: `+${blockEvent.amount} 🛡️`, tone: 'block' }
+              : null,
+          vfx,
+          shake: isUltimate || totalDmg >= 15,
+        },
+        isUltimate ? 760 : 480
+      );
 
       if (ultEvent) {
         flashUltimateBanner(ultEvent.cardId);
       }
 
       if (nextBattle.status === 'victory') {
-        transitionVictory(run, nextBattle, nextStats, { lastDamage: totalDmg });
+        transitionVictory(run, nextBattle, nextStats, {
+          lastDamage: totalDmg,
+          delayMs: isUltimate && nextBattle.enemy.isBoss ? 680 : 0,
+        });
         return;
       }
 
