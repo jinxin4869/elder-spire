@@ -7,6 +7,7 @@ import {
   createBattleState,
   endPlayerTurn,
   playCard,
+  previewCardDamage,
 } from '../src/engine/combat.js';
 import { createCardInstance, createStarterDeck } from '../src/engine/deck.js';
 import { createRng } from '../src/engine/rng.js';
@@ -173,6 +174,27 @@ describe('combat engine', () => {
     const { battle: next } = endPlayerTurn(battle, createRunStats(), createRng(41));
     expect(next.status).toBe('victory');
     expect(next.player.hp).toBe(50);
+  });
+
+  it('previews dynamic damage reflecting strength, weak, and current block', () => {
+    const strike = createCardInstance('strike');
+    const bash = createCardInstance('shield_bash');
+    const guard = createCardInstance('guard');
+
+    const buffed = previewCardDamage(strike, { strength: 3, weak: 0, block: 0 });
+    expect(buffed.previewDamage).toBe(9);
+    expect(buffed.trend).toBe('buffed');
+
+    const debuffed = previewCardDamage(strike, { strength: 0, weak: 2, block: 0 });
+    expect(debuffed.previewDamage).toBe(4);
+    expect(debuffed.trend).toBe('debuffed');
+
+    const blockScaled = previewCardDamage(bash, { strength: 0, weak: 0, block: 12 });
+    expect(blockScaled.previewDamage).toBe(14);
+    expect(blockScaled.trend).toBe('buffed');
+
+    const nonAttack = previewCardDamage(guard, { strength: 5, weak: 0, block: 10 });
+    expect(nonAttack.hasDamage).toBe(false);
   });
 
   it('triggers defeat when player HP drops to 0 on enemy turn', () => {

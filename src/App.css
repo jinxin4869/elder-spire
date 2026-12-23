@@ -1190,6 +1190,30 @@ body,
   color: #d0dfdc;
 }
 
+.card-dmg-preview {
+  margin-top: auto;
+  align-self: flex-end;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.card-dmg-preview.trend-buffed {
+  color: #86efac;
+  border-color: #22c55e;
+}
+
+.card-dmg-preview.trend-debuffed {
+  color: #fda4af;
+  border-color: #f43f5e;
+}
+
+.card-dmg-preview.trend-normal {
+  color: var(--muted);
+}
+
 .key-hint {
   margin: 2px 0 0;
   text-align: center;

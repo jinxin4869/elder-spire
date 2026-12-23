@@ -237,6 +237,7 @@ export default function BattleScreen({
               lang={lang}
               disabled={!playable}
               shortcut={idx < 6 ? idx + 1 : null}
+              battleContext={{ player, enemy }}
               onClick={() => onPlayCard(cardInst.uid)}
             />
           );
