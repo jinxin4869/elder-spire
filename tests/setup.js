@@ -9,6 +9,11 @@ afterEach(() => {
   }
 });
 
+if (typeof window !== 'undefined') {
+  window.requestAnimationFrame = vi.fn(() => 1);
+  window.cancelAnimationFrame = vi.fn();
+}
+
 if (typeof HTMLCanvasElement !== 'undefined') {
   HTMLCanvasElement.prototype.getContext = vi.fn(() => ({
     clearRect: vi.fn(),

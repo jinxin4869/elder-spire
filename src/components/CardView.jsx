@@ -1,4 +1,5 @@
 import { resolveCard } from '../data/cards.js';
+import { previewCardDamage } from '../engine/combat.js';
 import { t } from '../i18n/index.js';
 
 export default function CardView({
@@ -8,11 +9,21 @@ export default function CardView({
   shortcut = null,
   onClick,
   compact = false,
+  battleContext = null,
 }) {
   const card = resolveCard(cardInstance);
+  const preview = battleContext
+    ? previewCardDamage(cardInstance, battleContext.player, battleContext.enemy)
+    : null;
+
+  const displayDamage =
+    preview?.hasDamage && !card.effects.damageFromBlock
+      ? preview.previewDamage
+      : card.effects.damage ?? 0;
+
   const name = t(lang, `cards.${card.id}.name`) + (card.upgraded ? '+' : '');
   const desc = t(lang, `cards.${card.id}.desc`, {
-    damage: card.effects.damage ?? 0,
+    damage: displayDamage,
     hits: card.effects.hits ?? 1,
     block: card.effects.block ?? 0,
     draw: card.effects.draw ?? 0,
@@ -42,6 +53,12 @@ export default function CardView({
 
       <div className="card-name">{name}</div>
       <p className="card-desc">{desc}</p>
+
+      {preview?.hasDamage && (
+        <div className={`card-dmg-preview trend-${preview.trend}`}>
+          ⚔️ {preview.hits > 1 ? `${preview.previewDamage}×${preview.hits}` : preview.previewDamage}
+        </div>
+      )}
     </button>
   );
 }

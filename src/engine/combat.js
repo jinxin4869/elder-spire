@@ -22,6 +22,35 @@ export function calculateAttackDamage(baseDamage, attacker, _defender) {
   return withStrength;
 }
 
+/**
+ * Computes real-time damage preview for a card in hand given current player/enemy state.
+ */
+export function previewCardDamage(cardInstance, player, enemy = {}) {
+  const card = resolveCard(cardInstance);
+  const { effects } = card;
+  if (!effects.damage && !effects.damageFromBlock) {
+    return { hasDamage: false, baseDamage: 0, previewDamage: 0, hits: 0, trend: 'normal' };
+  }
+
+  const hits = effects.hits || 1;
+  const baseDamage = effects.damage || 0;
+  const projectedBlock = (player?.block || 0) + (effects.block || 0);
+  const rawBase = baseDamage + (effects.damageFromBlock ? projectedBlock : 0);
+  const previewDamage = calculateAttackDamage(rawBase, player || {}, enemy);
+
+  let trend = 'normal';
+  if (previewDamage > baseDamage) trend = 'buffed';
+  else if (previewDamage < baseDamage) trend = 'debuffed';
+
+  return {
+    hasDamage: true,
+    baseDamage,
+    previewDamage,
+    hits,
+    trend,
+  };
+}
+
 function applyDamageToTarget(target, amount) {
   const blocked = Math.min(target.block, amount);
   const hpDamage = Math.max(0, amount - blocked);
