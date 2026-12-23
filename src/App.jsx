@@ -10,6 +10,7 @@ import ResultScreen from './components/ResultScreen.jsx';
 import RewardScreen from './components/RewardScreen.jsx';
 import StageBackdrop from './components/StageBackdrop.jsx';
 import TitleScreen from './components/TitleScreen.jsx';
+import TitlesModal from './components/TitlesModal.jsx';
 import TowerProgressBar from './components/TowerProgressBar.jsx';
 import UltimateCutIn from './components/UltimateCutIn.jsx';
 import { resolveCard } from './data/cards.js';
@@ -32,6 +33,7 @@ import {
   getDamageBreakdown,
   loadLifetimeStats,
 } from './engine/stats.js';
+import { applyTitleEvaluation, equipTitle } from './engine/titles.js';
 import { loadInitialLang, saveLang } from './i18n/index.js';
 
 const IDLE_ANIM = {
@@ -51,6 +53,8 @@ export default function App() {
   const [showDeck, setShowDeck] = useState(false);
   const [showAnalytics, setShowAnalytics] = useState(false);
   const [showCompendium, setShowCompendium] = useState(false);
+  const [showTitles, setShowTitles] = useState(false);
+  const [newlyUnlockedTitles, setNewlyUnlockedTitles] = useState([]);
   const [lifetimeStats, setLifetimeStats] = useState(loadLifetimeStats);
   const [animState, setAnimState] = useState(IDLE_ANIM);
   const [ultimateNotice, setUltimateNotice] = useState(null);
@@ -114,7 +118,9 @@ export default function App() {
       dailyKey: finishedRun.dailyKey || null,
       score,
     });
-    setLifetimeStats(updated);
+    const evaluated = applyTitleEvaluation(updated);
+    setLifetimeStats(evaluated.stats);
+    setNewlyUnlockedTitles(evaluated.newlyUnlocked);
   }, []);
 
   const transitionVictory = useCallback(
@@ -162,6 +168,7 @@ export default function App() {
     const seed = isDaily ? getDailySeed() : Date.now();
     rngRef.current = createRng(seed + 1);
     setUltimateNotice(null);
+    setNewlyUnlockedTitles([]);
     setAnimState(IDLE_ANIM);
     setRun(createRun({ playerName, classId, colorTheme, mode, dailyKey, seed }));
   };
@@ -171,6 +178,7 @@ export default function App() {
     sfx.click();
     rngRef.current = createRng((savedRun.seed || Date.now()) + savedRun.floor);
     setUltimateNotice(null);
+    setNewlyUnlockedTitles([]);
     setAnimState(IDLE_ANIM);
     setRun(savedRun);
   };
@@ -351,6 +359,7 @@ export default function App() {
           muted={muted}
           onToggleMute={handleToggleMute}
           run={run}
+          equippedTitle={lifetimeStats.equippedTitle}
           onOpenDeck={() => {
             sfx.click();
             setShowDeck(true);
@@ -381,6 +390,10 @@ export default function App() {
             onOpenCompendium={() => {
               sfx.click();
               setShowCompendium(true);
+            }}
+            onOpenTitles={() => {
+              sfx.click();
+              setShowTitles(true);
             }}
           />
         )}
@@ -421,6 +434,7 @@ export default function App() {
           <ResultScreen
             lang={lang}
             run={run}
+            newlyUnlockedTitles={newlyUnlockedTitles}
             onRetry={() =>
               handleStartRun({
                 playerName: run.player.name,
@@ -453,6 +467,18 @@ export default function App() {
             lang={lang}
             lifetimeStats={lifetimeStats}
             onClose={() => setShowCompendium(false)}
+          />
+        )}
+
+        {showTitles && (
+          <TitlesModal
+            lang={lang}
+            lifetimeStats={lifetimeStats}
+            onEquip={(titleId) => {
+              sfx.click();
+              setLifetimeStats((prev) => equipTitle(prev, titleId));
+            }}
+            onClose={() => setShowTitles(false)}
           />
         )}
 

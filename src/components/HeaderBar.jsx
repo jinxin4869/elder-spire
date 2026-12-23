@@ -7,6 +7,7 @@ export default function HeaderBar({
   muted,
   onToggleMute,
   run,
+  equippedTitle = null,
   onOpenDeck,
   onReturnTitle,
 }) {
@@ -20,6 +21,11 @@ export default function HeaderBar({
               {t(lang, 'header.floor', { floor: run.floor, total: TOTAL_FLOORS })}
             </span>
             <span className="pill pill-player">
+              {equippedTitle && (
+                <span className="equipped-title-prefix">
+                  《{t(lang, `titles.${equippedTitle}.name`)}》{' '}
+                </span>
+              )}
               {run.player.name || t(lang, 'title.defaultName')} ·{' '}
               {t(lang, `classes.${run.player.classId}.name`)}
             </span>

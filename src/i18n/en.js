@@ -208,6 +208,22 @@ export const en = {
       ultimate: 'Ultimate',
     },
   },
+  titlesModal: {
+    openBtn: 'Titles',
+    title: 'Investigator Titles & Achievements',
+    equip: 'Equip',
+    equipped: 'Equipped',
+    newlyUnlocked: 'New Title Unlocked!',
+  },
+  titles: {
+    abyss_witness: { name: 'Witness of the Abyss', desc: 'Reach Floor 5 (Stage 1 Boss)' },
+    archive_scholar: { name: 'Archive Scholar', desc: 'Reach Floor 10 (Stage 2 Boss)' },
+    elder_banisher: { name: 'Banisher of the Elder', desc: 'Conquer Floor 15 for the first time' },
+    three_faces: { name: 'Seeker of Three Faces', desc: 'Clear the spire with all 3 classes' },
+    iron_bastion: { name: 'Iron Bastion', desc: 'Accumulate 30+ Block in a single battle' },
+    awakened_herald: { name: 'Herald of Awakening', desc: 'Trigger 5+ Ultimate cards lifetime' },
+    rune_collector: { name: 'Rune Archivist', desc: 'Discover 15+ unique rune cards' },
+  },
   result: {
     victoryTitle: 'ELDER SPIRE CONQUERED!',
     victorySub: '{name} banished the dreaming shadow at the summit.',

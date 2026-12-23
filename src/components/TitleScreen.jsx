@@ -24,6 +24,7 @@ export default function TitleScreen({
   onDiscardSave,
   onOpenAnalytics,
   onOpenCompendium,
+  onOpenTitles,
 }) {
   const [playerName, setPlayerName] = useState('');
   const [selectedClass, setSelectedClass] = useState('warrior');
@@ -243,6 +244,11 @@ export default function TitleScreen({
           {onOpenCompendium && (
             <button type="button" className="pixel-btn btn-sm" onClick={onOpenCompendium}>
               📖 {t(lang, 'compendium.openBtn')}
+            </button>
+          )}
+          {onOpenTitles && (
+            <button type="button" className="pixel-btn btn-sm" onClick={onOpenTitles}>
+              🏅 {t(lang, 'titlesModal.openBtn')}
             </button>
           )}
         </div>

@@ -4,7 +4,13 @@ import { getDamageBreakdown } from '../engine/stats.js';
 import { t } from '../i18n/index.js';
 import PixelSprite from './PixelSprite.jsx';
 
-export default function ResultScreen({ lang, run, onRetry, onBackToTitle }) {
+export default function ResultScreen({
+  lang,
+  run,
+  newlyUnlockedTitles = [],
+  onRetry,
+  onBackToTitle,
+}) {
   const isVictory = run.outcome === 'victory';
   const breakdown = getDamageBreakdown(run.stats);
   const displayName = run.player.name || t(lang, 'title.defaultName');
@@ -37,6 +43,19 @@ export default function ResultScreen({ lang, run, onRetry, onBackToTitle }) {
             ? t(lang, 'result.victorySub', { name: displayName })
             : t(lang, 'result.defeatSub', { name: displayName, floor: run.floor })}
         </p>
+
+        {newlyUnlockedTitles.length > 0 && (
+          <div className="unlocked-titles-banner" role="status">
+            <strong>🏅 {t(lang, 'titlesModal.newlyUnlocked')}</strong>
+            <div className="unlocked-titles-chips">
+              {newlyUnlockedTitles.map((titleId) => (
+                <span key={titleId} className="unlocked-title-chip">
+                  《{t(lang, `titles.${titleId}.name`)}》
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="result-stats-grid">
           <div className="metric-card">
