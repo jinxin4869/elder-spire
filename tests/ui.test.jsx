@@ -9,10 +9,11 @@ describe('App UI integration', () => {
     // Title screen renders in Japanese by default
     expect(screen.getByRole('heading', { name: 'ELDER SPIRE' })).toBeInTheDocument();
 
-    // Enter custom investigator name and select Occultist
+    // Enter custom investigator name, select Occultist, and choose Blood Moon palette
     const nameInput = screen.getByLabelText('探索者の名前');
     fireEvent.change(nameInput, { target: { value: 'カーター' } });
     fireEvent.click(screen.getByRole('button', { name: /魔導士/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /紅蓮クリムゾン/ }));
 
     // Launch tower run
     fireEvent.click(screen.getByRole('button', { name: '尖塔へ挑む' }));

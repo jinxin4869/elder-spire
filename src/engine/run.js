@@ -1,4 +1,5 @@
 import { CLASSES } from '../data/classes.js';
+import { DEFAULT_PALETTE_ID } from '../data/palettes.js';
 import { getFloorType, getStageForFloor, TOTAL_FLOORS } from '../data/stages.js';
 import { createBattleState } from './combat.js';
 import {
@@ -18,7 +19,12 @@ export function selectEnemyForFloor(floor, rng = Math.random) {
   return pickRandom(stage.enemyPool, rng);
 }
 
-export function createRun({ playerName, classId, seed = Date.now() }) {
+export function createRun({
+  playerName,
+  classId,
+  colorTheme = DEFAULT_PALETTE_ID,
+  seed = Date.now(),
+}) {
   const cls = CLASSES[classId];
   if (!cls) {
     throw new Error(`Unknown classId: ${classId}`);
@@ -30,6 +36,7 @@ export function createRun({ playerName, classId, seed = Date.now() }) {
     name: playerName?.trim() || '',
     classId,
     sprite: cls.sprite,
+    colorTheme,
     hp: cls.maxHp,
     maxHp: cls.maxHp,
     maxEnergy: cls.baseEnergy,

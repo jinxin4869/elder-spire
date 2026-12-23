@@ -455,6 +455,43 @@ body,
   color: var(--gold);
 }
 
+.palette-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.palette-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.palette-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink);
+  background: rgba(12, 22, 28, 0.9);
+  border: 2px solid var(--border);
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.palette-swatch.is-selected {
+  border-color: var(--gold);
+  background: rgba(24, 38, 46, 0.95);
+}
+
+.swatch-dot {
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  display: inline-block;
+}
+
 .start-action {
   display: flex;
   justify-content: center;

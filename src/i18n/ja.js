@@ -10,6 +10,7 @@ export const ja = {
     namePlaceholder: '名前を入力（例：アーサー）',
     defaultName: '名もなき探索者',
     selectClass: 'アバター（クラス）を選択',
+    selectPalette: 'カラーテーマ',
     startRun: '尖塔へ挑む',
     statAttack: '攻撃',
     statDefense: '防御',
@@ -19,6 +20,13 @@ export const ja = {
     runs: '挑戦回数',
     clears: '制覇回数',
     bestFloor: '最高到達',
+  },
+  palettes: {
+    classic: 'クラシック',
+    innsmouth: '深海エメラルド',
+    crimson: '紅蓮クリムゾン',
+    yellow_sign: '黄金アストラル',
+    abyss: '漆黒ヴォイド',
   },
   classes: {
     warrior: {
