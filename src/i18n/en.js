@@ -176,6 +176,12 @@ export const en = {
       },
     },
   },
+  bossFinisher: {
+    kicker: 'SLOW-MOTION LAST BLOW',
+    title: 'FINISH!! BOSS SLAIN!',
+    finalKicker: 'FINAL BLOW · FLOOR 15 SUMMIT',
+    finalTitle: 'ABYSS CONQUERED!!',
+  },
   reward: {
     victory: 'FLOOR {floor} CLEARED!',
     stageClear: 'STAGE {stage} CONQUERED! Restored {heal} HP.',

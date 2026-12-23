@@ -108,4 +108,12 @@ export const sfx = {
     playTone(146, 0.22, 'square', 0.07, 0.14, 98);
     playTone(82, 0.42, 'sawtooth', 0.1, 0.32, 55);
   },
+  bossFinisher() {
+    // Hitstop impact + slow-motion descending resonance + victory chord
+    playTone(180, 0.18, 'sawtooth', 0.12, 0, 48);
+    playTone(520, 0.28, 'square', 0.08, 0.06, 130);
+    playTone(392, 0.14, 'triangle', 0.08, 0.48);
+    playTone(523, 0.14, 'triangle', 0.08, 0.62);
+    playTone(784, 0.34, 'square', 0.09, 0.76);
+  },
 };
