@@ -64,7 +64,7 @@ export const ja = {
   },
   header: {
     floor: '{floor}F / {total}F',
-    deck: 'デッキ ({count})',
+    deck: 'デッキ ({count}/{max})',
     muteOn: '音OFF',
     muteOff: '音ON',
     giveUp: 'タイトルへ',
@@ -194,6 +194,12 @@ export const ja = {
     victory: '{floor}F 撃破！',
     stageClear: 'STAGE {stage} 制覇！HPが{heal}回復した。',
     subtitle: '抽選された3枚から1枚をデッキに加えよう',
+    deckCount: '現在のデッキ枚数: {count} / {max}枚',
+    deckFullNote: '上限（{max}枚）到達中：新カードを選ぶと既存カード1枚と入れ替えます',
+    swapTitle: '入れ替える既存カードを選択',
+    swapSubtitle: '「{card}」を加える代わりにデッキから外すカードを選んでください',
+    swapIncoming: '新しく加わるカード',
+    swapCancel: '報酬選択に戻る',
     skip: '追加せず次の階へ',
   },
   camp: {
@@ -293,7 +299,7 @@ export const ja = {
     },
   },
   deckModal: {
-    title: '現在のデッキ（{count}枚）',
+    title: '現在のデッキ（{count} / {max}枚）',
     close: '閉じる',
   },
   pileModal: {

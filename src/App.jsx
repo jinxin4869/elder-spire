@@ -119,6 +119,7 @@ export default function App() {
             stageId={currentStage.id}
             stageClearHeal={run.stageClearHeal}
             newRelicId={run.newRelicId}
+            deck={run.deck}
             rewardChoices={run.rewardChoices}
             onPickCard={handlePickReward}
           />

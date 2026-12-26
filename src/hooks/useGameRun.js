@@ -288,10 +288,10 @@ export function useGameRun() {
   }, [run, flashAnim, flashUltimateBanner, finalizeRunRecord, transitionVictory]);
 
   const handlePickReward = useCallback(
-    (cardId) => {
+    (cardId, replaceUid = null) => {
       sfx.click();
       clearUltimateNotice();
-      setRun((prev) => pickRewardCard(prev, cardId, rngRef.current));
+      setRun((prev) => pickRewardCard(prev, cardId, rngRef.current, replaceUid));
     },
     [clearUltimateNotice]
   );

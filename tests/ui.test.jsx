@@ -31,7 +31,7 @@ describe('App UI integration', () => {
     expect(screen.getByLabelText('Hand').querySelectorAll('button').length).toBeLessThanOrEqual(6);
 
     // Open and close Deck Modal
-    fireEvent.click(screen.getByRole('button', { name: /デッキ \(10\)/ }));
+    fireEvent.click(screen.getByRole('button', { name: /デッキ \(10\/18\)/ }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '閉じる' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
