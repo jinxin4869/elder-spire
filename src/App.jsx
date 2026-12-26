@@ -78,7 +78,8 @@ export default function App() {
     ? getStageForScenarioFloor(run.scenarioId, run.floor)
     : getScenario().stages[0];
   const currentSanity = run
-    ? (run.battle ? run.battle.player.sanity : run.player.sanity) ?? MAX_SANITY
+    ? (run.screen === 'battle' && run.battle ? run.battle.player.sanity : run.player.sanity) ??
+      MAX_SANITY
     : MAX_SANITY;
   const sanityTier = run ? getSanityTier(currentSanity) : 'lucid';
   const isTutorialActive =

@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import HeaderBar from '../src/components/HeaderBar.jsx';
 import ResultScreen from '../src/components/ResultScreen.jsx';
 import { STAGES } from '../src/data/stages.js';
 import { ENDING_IDS, isStageOpeningFloor, resolveEnding } from '../src/engine/ending.js';
@@ -116,5 +117,48 @@ describe('Mythos story chronicles & SAN-tier endings', () => {
     expect(screen.getByText('Watcher of the Abyss')).toBeInTheDocument();
     expect(screen.getByText(/Final SAN 15/)).toBeInTheDocument();
     expect(screen.getByText(/mortal geometry/)).toBeInTheDocument();
+  });
+
+  it('keeps HeaderBar and ResultScreen SAN/HP in sync even if a stale battle object exists on result screen', () => {
+    const victoryRun = {
+      ...makeVictoryRun(100, 'warrior'),
+      screen: 'result',
+      player: {
+        ...makeVictoryRun(100, 'warrior').player,
+        hp: 52,
+        maxHp: 56,
+        sanity: 100,
+      },
+      deck: [],
+      battle: {
+        player: { hp: 48, sanity: 95 },
+      },
+    };
+
+    render(
+      <>
+        <HeaderBar
+          lang="ja"
+          onToggleLang={vi.fn()}
+          muted={false}
+          onToggleMute={vi.fn()}
+          run={victoryRun}
+          onOpenDeck={vi.fn()}
+          onOpenSanity={vi.fn()}
+          onOpenGuide={vi.fn()}
+          onReturnTitle={vi.fn()}
+        />
+        <ResultScreen
+          lang="ja"
+          run={victoryRun}
+          onRetry={vi.fn()}
+          onBackToTitle={vi.fn()}
+        />
+      </>
+    );
+
+    expect(screen.getByText('HP 52/56')).toBeInTheDocument();
+    expect(screen.getByText('SAN 100 (明晰)')).toBeInTheDocument();
+    expect(screen.getByText(/残存SAN 100/)).toBeInTheDocument();
   });
 });

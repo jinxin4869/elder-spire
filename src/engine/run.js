@@ -117,7 +117,7 @@ export function handleBattleVictory(run, battle, stats, rng = Math.random) {
       screen: 'result',
       outcome: 'victory',
       player: updatedPlayer,
-      battle,
+      battle: null,
       stats,
       rewardChoices: [],
       stageClearHeal: 0,
@@ -152,7 +152,7 @@ export function handleBattleVictory(run, battle, stats, rng = Math.random) {
     ...run,
     screen: 'reward',
     player: healedPlayer,
-    battle,
+    battle: null,
     stats,
     rewardChoices,
     stageClearHeal,
@@ -166,7 +166,7 @@ export function handleBattleDefeat(run, battle, stats) {
     screen: 'result',
     outcome: 'defeat',
     player: syncPlayerFromBattle(run, battle),
-    battle,
+    battle: null,
     stats,
   };
 }
