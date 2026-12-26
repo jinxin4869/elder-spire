@@ -1,6 +1,7 @@
 import { RELICS } from '../data/relics.js';
 import { TOTAL_FLOORS } from '../data/stages.js';
 import { getSanityTier, MAX_SANITY } from '../engine/combat.js';
+import { MAX_DECK_SIZE } from '../engine/deck.js';
 import { t } from '../i18n/index.js';
 import PixelIcon from './PixelIcon.jsx';
 
@@ -70,7 +71,7 @@ export default function HeaderBar({
         {run && (
           <>
             <button type="button" className="pixel-btn btn-sm" onClick={onOpenDeck}>
-              {t(lang, 'header.deck', { count: run.deck.length })}
+              {t(lang, 'header.deck', { count: run.deck.length, max: MAX_DECK_SIZE })}
             </button>
             <button type="button" className="pixel-btn btn-sm btn-ghost" onClick={onReturnTitle}>
               {t(lang, 'header.giveUp')}

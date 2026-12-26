@@ -64,7 +64,7 @@ export const en = {
   },
   header: {
     floor: 'FL {floor}/{total}',
-    deck: 'Deck ({count})',
+    deck: 'Deck ({count}/{max})',
     muteOn: 'SFX OFF',
     muteOff: 'SFX ON',
     giveUp: 'Title',
@@ -194,6 +194,12 @@ export const en = {
     victory: 'FLOOR {floor} CLEARED!',
     stageClear: 'STAGE {stage} CONQUERED! Restored {heal} HP.',
     subtitle: 'Draft 1 of 3 cards to strengthen your deck',
+    deckCount: 'Current Deck: {count} / {max}',
+    deckFullNote: 'Deck cap ({max}) reached: picking a card swaps out 1 existing card',
+    swapTitle: 'Choose an Existing Card to Replace',
+    swapSubtitle: 'Select 1 card from your deck to swap out for "{card}"',
+    swapIncoming: 'Incoming Card',
+    swapCancel: 'Back to Rewards',
     skip: 'Skip & Ascend',
   },
   camp: {
@@ -293,7 +299,7 @@ export const en = {
     },
   },
   deckModal: {
-    title: 'Current Deck ({count} cards)',
+    title: 'Current Deck ({count} / {max})',
     close: 'Close',
   },
   pileModal: {

@@ -4,6 +4,33 @@ import { pickUnique, shuffle } from './rng.js';
 
 let uidSeq = 1;
 
+export const MAX_DECK_SIZE = 18;
+
+export function isDeckFull(deck, maxDeckSize = MAX_DECK_SIZE) {
+  return (deck?.length || 0) >= maxDeckSize;
+}
+
+export function addOrReplaceDeckCard(
+  deck,
+  newCardId,
+  replaceUid = null,
+  maxDeckSize = MAX_DECK_SIZE
+) {
+  const newInst = createCardInstance(newCardId, false);
+  if (replaceUid) {
+    const idx = deck.findIndex((c) => c.uid === replaceUid);
+    if (idx !== -1) {
+      const next = [...deck];
+      next[idx] = newInst;
+      return next;
+    }
+  }
+  if (deck.length < maxDeckSize) {
+    return [...deck, newInst];
+  }
+  return deck;
+}
+
 export function createCardInstance(cardId, upgraded = false) {
   if (!CARDS[cardId]) {
     throw new Error(`Cannot create instance for unknown cardId: ${cardId}`);

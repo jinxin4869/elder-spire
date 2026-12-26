@@ -1,7 +1,12 @@
 import { CARDS, getDraftPoolForClass } from '../data/cards.js';
 import { STORY_EVENTS } from '../data/events.js';
 import { AWAKENING_MAX } from './combat.js';
-import { createCardInstance, getUpgradableCards, upgradeDeckCard } from './deck.js';
+import {
+  addOrReplaceDeckCard,
+  getUpgradableCards,
+  isDeckFull,
+  upgradeDeckCard,
+} from './deck.js';
 import { pickRandom } from './rng.js';
 
 /**
@@ -51,7 +56,12 @@ export function resolveStoryEventChoice(run, eventId, choiceId, rng = Math.rando
     const rares = pool.filter((id) => CARDS[id]?.rarity === 'rare');
     const chosenId = pickRandom(rares.length ? rares : pool, rng);
     if (chosenId) {
-      nextDeck.push(createCardInstance(chosenId, false));
+      let replaceUid = null;
+      if (isDeckFull(nextDeck)) {
+        const starter = nextDeck.find((c) => CARDS[c.cardId]?.rarity === 'starter');
+        replaceUid = (starter || nextDeck[0])?.uid || null;
+      }
+      nextDeck = addOrReplaceDeckCard(nextDeck, chosenId, replaceUid);
       summary.addedCardId = chosenId;
     }
   }

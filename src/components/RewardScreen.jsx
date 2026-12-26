@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { RELICS } from '../data/relics.js';
-import { createCardInstance } from '../engine/deck.js';
+import { createCardInstance, isDeckFull, MAX_DECK_SIZE } from '../engine/deck.js';
 import { t } from '../i18n/index.js';
 import CardView from './CardView.jsx';
 import PixelIcon from './PixelIcon.jsx';
@@ -10,9 +11,21 @@ export default function RewardScreen({
   stageId,
   stageClearHeal,
   newRelicId = null,
+  deck = [],
   rewardChoices,
   onPickCard,
 }) {
+  const [pendingCardId, setPendingCardId] = useState(null);
+  const deckFull = isDeckFull(deck, MAX_DECK_SIZE);
+
+  const handleRewardClick = (cardId) => {
+    if (deckFull) {
+      setPendingCardId(cardId);
+      return;
+    }
+    onPickCard(cardId);
+  };
+
   return (
     <main className="screen reward-screen">
       <div className="panel-box reward-panel">
@@ -45,18 +58,69 @@ export default function RewardScreen({
             <span>{t(lang, `relics.${newRelicId}.desc`)}</span>
           </div>
         )}
-        <p className="panel-subtitle">{t(lang, 'reward.subtitle')}</p>
 
-        <div className="reward-cards">
-          {rewardChoices.map((cardId) => (
-            <CardView
-              key={cardId}
-              cardInstance={createCardInstance(cardId, false)}
-              lang={lang}
-              onClick={() => onPickCard(cardId)}
-            />
-          ))}
+        <div className={`reward-deck-status ${deckFull ? 'is-full' : ''}`}>
+          <span>
+            {t(lang, 'reward.deckCount', { count: deck.length, max: MAX_DECK_SIZE })}
+          </span>
+          {deckFull && <strong>{t(lang, 'reward.deckFullNote', { max: MAX_DECK_SIZE })}</strong>}
         </div>
+
+        {pendingCardId ? (
+          <section className="reward-swap-panel" aria-label={t(lang, 'reward.swapTitle')}>
+            <div className="upgrade-header">
+              <div>
+                <h3>{t(lang, 'reward.swapTitle')}</h3>
+                <p className="upgrade-count-meta">
+                  {t(lang, 'reward.swapSubtitle', {
+                    card: t(lang, `cards.${pendingCardId}.name`),
+                  })}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="pixel-btn btn-sm btn-ghost"
+                onClick={() => setPendingCardId(null)}
+              >
+                {t(lang, 'reward.swapCancel')}
+              </button>
+            </div>
+
+            <div className="swap-incoming-preview">
+              <span className="upgrade-preview-label is-after">
+                {t(lang, 'reward.swapIncoming')}
+              </span>
+              <CardView cardInstance={createCardInstance(pendingCardId, false)} lang={lang} compact />
+            </div>
+
+            <div className="deck-grid">
+              {deck.map((cardInst) => (
+                <CardView
+                  key={cardInst.uid}
+                  cardInstance={cardInst}
+                  lang={lang}
+                  compact
+                  onClick={() => onPickCard(pendingCardId, cardInst.uid)}
+                />
+              ))}
+            </div>
+          </section>
+        ) : (
+          <>
+            <p className="panel-subtitle">{t(lang, 'reward.subtitle')}</p>
+
+            <div className="reward-cards">
+              {rewardChoices.map((cardId) => (
+                <CardView
+                  key={cardId}
+                  cardInstance={createCardInstance(cardId, false)}
+                  lang={lang}
+                  onClick={() => handleRewardClick(cardId)}
+                />
+              ))}
+            </div>
+          </>
+        )}
 
         <div className="reward-actions">
           <button

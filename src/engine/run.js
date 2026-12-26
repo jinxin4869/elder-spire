@@ -7,7 +7,7 @@ import { createBattleState } from './combat.js';
 import { applyVictoryRelics } from './relics.js';
 import { MAX_SANITY, restoreSanity } from './sanity.js';
 import {
-  createCardInstance,
+  addOrReplaceDeckCard,
   createStarterDeck,
   generateDraftChoices,
   upgradeDeckCard,
@@ -210,9 +210,9 @@ export function openStageEvent(run) {
   };
 }
 
-export function pickRewardCard(run, cardIdOrNull, rng = Math.random) {
+export function pickRewardCard(run, cardIdOrNull, rng = Math.random, replaceUid = null) {
   const nextDeck = cardIdOrNull
-    ? [...run.deck, createCardInstance(cardIdOrNull, false)]
+    ? addOrReplaceDeckCard(run.deck, cardIdOrNull, replaceUid)
     : run.deck;
 
   return advanceToFloor({ ...run, deck: nextDeck }, run.floor + 1, rng);
