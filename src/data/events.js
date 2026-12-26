@@ -8,9 +8,9 @@ export const STORY_EVENTS = {
     stage: 1,
     icon: 'wave',
     choices: [
-      { id: 'pray', hpDelta: -6, grantRare: true },
-      { id: 'meditate', awakeningDelta: 40 },
-      { id: 'leave', hpDelta: 6 },
+      { id: 'pray', hpDelta: -6, sanDelta: -18, grantRare: true },
+      { id: 'meditate', sanDelta: -10, awakeningDelta: 40 },
+      { id: 'leave', hpDelta: 6, sanDelta: 10 },
     ],
   },
   necronomicon_fragment: {
@@ -18,8 +18,8 @@ export const STORY_EVENTS = {
     stage: 2,
     icon: 'scroll',
     choices: [
-      { id: 'decipher', hpDelta: -8, upgradeRandom: true, grantRare: true },
-      { id: 'seal', hpDelta: 12 },
+      { id: 'decipher', hpDelta: -8, sanDelta: -22, upgradeRandom: true, grantRare: true },
+      { id: 'seal', hpDelta: 12, sanDelta: 12 },
       { id: 'burn', removeStarter: true },
     ],
   },
@@ -28,8 +28,8 @@ export const STORY_EVENTS = {
     stage: 3,
     icon: 'stars',
     choices: [
-      { id: 'embrace', hpDelta: -6, awakeningDelta: 60 },
-      { id: 'purge', removeStarter: true, hpDelta: 8 },
+      { id: 'embrace', hpDelta: -6, sanDelta: -25, awakeningDelta: 60 },
+      { id: 'purge', removeStarter: true, hpDelta: 8, sanDelta: 12 },
       { id: 'fortify', upgradeRandom: true },
     ],
   },

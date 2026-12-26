@@ -139,6 +139,15 @@ export const en = {
     sanity_tonic: { name: 'Sanity Tonic', desc: 'Heal {heal} HP & gain {block} Block. (Exhaust)' },
     lunar_ritual: { name: 'Lunar Ritual', desc: 'Gain +{energy} Energy. Draw {draw}.' },
     curse_bind: { name: 'Curse Bind', desc: 'Deal {damage} damage. Apply {weak} Weak.' },
+    eldritch_pact: { name: 'Eldritch Pact', desc: 'Spend {sanCost} SAN to deal {damage} damage.' },
+    forbidden_vision: {
+      name: 'Forbidden Vision',
+      desc: '0 Energy. Spend {sanCost} SAN to draw {draw} & gain +{energy} Energy.',
+    },
+    madness_channel: {
+      name: 'Madness Channel',
+      desc: 'Spend {sanCost} SAN. Gain +{awakening} Awakening & +{strength} STR.',
+    },
     ult_eldritch_cleave: {
       name: '[ULT] Brave Cleave',
       desc: 'Deal {damage} dmg, +{block} Block, +{strength} STR. (Exhaust)',
@@ -227,6 +236,7 @@ export const en = {
     diffMultiplier: 'Poison Mult',
     diffHeal: 'Heal',
     diffEnergy: 'Energy',
+    diffAwakening: 'Awakening',
     cancel: 'Back',
     noUpgradable: 'No upgradable cards in deck',
     altarTitle: 'Inspect the Drowned Altar',
@@ -243,6 +253,17 @@ export const en = {
       frayed: 'Low SAN: +5 bonus Awakening gauge per card played',
       madness: 'Madness: +10 Awakening & +1 start STR, but +2 dread damage when hit',
     },
+  },
+  sanityModal: {
+    title: 'SAN (Sanity) & Ending Branches Guide',
+    currentRoute: 'Current Projected Ending',
+    tiersHeading: 'SAN Tiers: Combat Effects & 15F Ending Routes',
+    howToLowerTitle: 'How to Lower SAN (for Secret Madness Route)',
+    howToLowerBody:
+      'Play Forbidden cards (Eldritch Pact, Forbidden Vision, Madness Channel), pick risky Mythos event choices (-10 to -25 SAN), or take unblocked HP damage.',
+    howToRestoreTitle: 'How to Restore SAN (for Lucid Dawn Route)',
+    howToRestoreBody:
+      'Rest at camps (+25 SAN), play Sanity Tonic (+15 SAN), carry Miskatonic Lantern (+8 SAN on victory), or choose calm Mythos event options (+10 to +12 SAN).',
   },
   relics: {
     label: 'Owned Relics',
@@ -274,17 +295,17 @@ export const en = {
       title: 'Drowned Altar of Innsmouth',
       body: 'Beside the salt-slick stairs stands a barnacled obsidian altar glowing with cold abyssal luminescence.',
       choices: {
-        pray: { label: 'Offer Blood & Pray', effect: '-6 HP / Gain 1 Rare card' },
-        meditate: { label: 'Listen to the Tide', effect: '+40 Awakening gauge for next battle' },
-        leave: { label: 'Walk Away Quietly', effect: 'Restore +6 HP' },
+        pray: { label: 'Offer Blood & Pray', effect: '-6 HP / -18 SAN / Gain 1 Rare card' },
+        meditate: { label: 'Listen to the Tide', effect: '-10 SAN / +40 Awakening gauge for next battle' },
+        leave: { label: 'Walk Away Quietly', effect: 'Restore +6 HP & +10 SAN' },
       },
     },
     necronomicon_fragment: {
       title: 'Fragment of the Necronomicon',
       body: 'Torn leather-bound pages hover in the archive aisle, whispering forbidden geometries that trade vitality for eldritch mastery.',
       choices: {
-        decipher: { label: 'Decipher the Tome', effect: '-8 HP / Upgrade 1 card & Gain 1 Rare card' },
-        seal: { label: 'Bind with Elder Sign', effect: 'Restore +12 HP' },
+        decipher: { label: 'Decipher the Tome', effect: '-8 HP / -22 SAN / Upgrade 1 card & Gain 1 Rare card' },
+        seal: { label: 'Bind with Elder Sign', effect: 'Restore +12 HP & +12 SAN' },
         burn: { label: 'Burn the Heresy', effect: 'Remove 1 starter card (deck thinning)' },
       },
     },
@@ -292,8 +313,8 @@ export const en = {
       title: 'Altar of Whispering Stars',
       body: 'Warped constellations align across the R’lyeh corridor. Tuning your mind to their pulse could awaken dormant power.',
       choices: {
-        embrace: { label: 'Embrace the Star-Pulse', effect: '-6 HP / +60 Awakening gauge' },
-        purge: { label: 'Purge Distractions', effect: 'Remove 1 starter card & Restore +8 HP' },
+        embrace: { label: 'Embrace the Star-Pulse', effect: '-6 HP / -25 SAN / +60 Awakening gauge' },
+        purge: { label: 'Purge Distractions', effect: 'Remove 1 starter card & Restore +8 HP / +12 SAN' },
         fortify: { label: 'Temper Your Runes', effect: 'Upgrade 1 random card to "+"' },
       },
     },

@@ -13,6 +13,7 @@ export default function HeaderBar({
   run,
   equippedTitle = null,
   onOpenDeck,
+  onOpenSanity,
   onReturnTitle,
 }) {
   return (
@@ -42,12 +43,17 @@ export default function HeaderBar({
                 : (run.player.sanity ?? MAX_SANITY);
               const tier = getSanityTier(san);
               return (
-                <span
-                  className={`pill pill-san san-${tier}`}
+                <button
+                  type="button"
+                  className={`pill pill-san pill-san-btn san-${tier} icon-label`}
                   title={t(lang, `sanity.tooltip.${tier}`)}
+                  onClick={onOpenSanity}
                 >
-                  SAN {san} ({t(lang, `sanity.tier.${tier}`)})
-                </span>
+                  <PixelIcon name="eye" size={12} />
+                  <span>
+                    SAN {san} ({t(lang, `sanity.tier.${tier}`)})
+                  </span>
+                </button>
               );
             })()}
             {(run.player.relics || []).length > 0 && (

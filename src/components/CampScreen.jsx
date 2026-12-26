@@ -17,6 +17,7 @@ const DIFF_FIELDS = [
   { key: 'poisonMultiplier', i18nKey: 'camp.diffMultiplier' },
   { key: 'heal', i18nKey: 'camp.diffHeal' },
   { key: 'energy', i18nKey: 'camp.diffEnergy' },
+  { key: 'awakening', i18nKey: 'camp.diffAwakening' },
 ];
 
 function computeUpgradeDiffs(cardInst) {

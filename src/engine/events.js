@@ -8,6 +8,7 @@ import {
   upgradeDeckCard,
 } from './deck.js';
 import { pickRandom } from './rng.js';
+import { consumeSanity, MAX_SANITY, restoreSanity } from './sanity.js';
 
 /**
  * Pure-JS resolution engine for Cthulhu Mythos story events.
@@ -27,6 +28,7 @@ export function resolveStoryEventChoice(run, eventId, choiceId, rng = Math.rando
   let nextDeck = [...run.deck];
   const summary = {
     hpDelta: 0,
+    sanDelta: 0,
     addedCardId: null,
     upgradedCardId: null,
     removedCardId: null,
@@ -42,6 +44,16 @@ export function resolveStoryEventChoice(run, eventId, choiceId, rng = Math.rando
         : Math.min(nextPlayer.maxHp, nextPlayer.hp + choice.hpDelta);
     nextPlayer.hp = target;
     summary.hpDelta = target - before;
+  }
+
+  if (choice.sanDelta) {
+    const beforeSan = nextPlayer.sanity ?? MAX_SANITY;
+    const nextSan =
+      choice.sanDelta < 0
+        ? consumeSanity(beforeSan, Math.abs(choice.sanDelta))
+        : restoreSanity(beforeSan, choice.sanDelta);
+    nextPlayer.sanity = nextSan;
+    summary.sanDelta = nextSan - beforeSan;
   }
 
   if (choice.awakeningDelta) {

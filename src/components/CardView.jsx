@@ -35,6 +35,8 @@ export default function CardView({
     poison: card.effects.poison ?? 0,
     multiplier: card.effects.poisonMultiplier ?? 1,
     heal: card.effects.heal ?? 0,
+    sanCost: card.effects.sanCost ?? 0,
+    awakening: card.effects.awakening ?? 0,
   });
 
   const artIcon = resolveCardArtIcon(card);

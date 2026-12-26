@@ -294,6 +294,33 @@ export const CARDS = {
     effects: { damage: 7, weak: 2 },
     upgraded: { effects: { damage: 10, weak: 3 } },
   },
+  eldritch_pact: {
+    id: 'eldritch_pact',
+    type: 'attack',
+    rarity: 'rare',
+    classPool: 'shared',
+    cost: 1,
+    effects: { damage: 15, sanCost: 12 },
+    upgraded: { effects: { damage: 21, sanCost: 12 } },
+  },
+  forbidden_vision: {
+    id: 'forbidden_vision',
+    type: 'skill',
+    rarity: 'common',
+    classPool: 'shared',
+    cost: 0,
+    effects: { draw: 2, energy: 1, sanCost: 10 },
+    upgraded: { effects: { draw: 3, energy: 1, sanCost: 10 } },
+  },
+  madness_channel: {
+    id: 'madness_channel',
+    type: 'skill',
+    rarity: 'rare',
+    classPool: 'shared',
+    cost: 1,
+    effects: { awakening: 35, strength: 1, sanCost: 15 },
+    upgraded: { effects: { awakening: 50, strength: 2, sanCost: 15 } },
+  },
 
   // === Class Ultimate Cards (Granted at 100% Awakening Gauge) ===
   ult_eldritch_cleave: {

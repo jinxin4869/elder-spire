@@ -12,6 +12,8 @@ const KEYWORD_TONES = {
   回復: 'heal',
   廃棄: 'exhaust',
   毒: 'poison',
+  SAN: 'sanity',
+  覚醒: 'energy',
   // English keywords
   damage: 'damage',
   Block: 'block',
@@ -22,10 +24,11 @@ const KEYWORD_TONES = {
   HP: 'heal',
   Exhaust: 'exhaust',
   Poison: 'poison',
+  Awakening: 'energy',
 };
 
 const KEYWORD_REGEX =
-  /(ダメージ|シールド|エナジー|筋力|弱体|回復|廃棄|毒|\b(?:damage|Block|Energy|STR|Weak|Heal|HP|Exhaust|Poison)\b)/g;
+  /(ダメージ|シールド|エナジー|筋力|弱体|回復|廃棄|覚醒|毒|\b(?:damage|Block|Energy|STR|Weak|Heal|HP|Exhaust|Poison|SAN|Awakening)\b)/g;
 
 /**
  * Selects an 8x8 pixel-art icon key that visually represents a card's primary role.
@@ -35,6 +38,7 @@ export function resolveCardArtIcon(card) {
   const effects = card.effects || {};
 
   if (card.type === 'ultimate') return 'sparkle';
+  if (effects.sanCost) return effects.damage ? 'blood' : 'eye';
   if (effects.heal) return 'potion';
   if (effects.poisonMultiplier || (effects.poison && !effects.damage)) return 'skull';
   if (effects.poison && effects.damage) return 'flame';
