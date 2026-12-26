@@ -1,14 +1,53 @@
 import { useState } from 'react';
+import { CARDS, resolveCard } from '../data/cards.js';
 import { getUpgradableCards } from '../engine/deck.js';
 import { t } from '../i18n/index.js';
 import CardView from './CardView.jsx';
 import PixelIcon from './PixelIcon.jsx';
 import PixelSprite from './PixelSprite.jsx';
 
+const DIFF_FIELDS = [
+  { key: 'cost', fromRoot: true, i18nKey: 'camp.diffCost' },
+  { key: 'damage', i18nKey: 'camp.diffDamage' },
+  { key: 'block', i18nKey: 'camp.diffBlock' },
+  { key: 'draw', i18nKey: 'camp.diffDraw' },
+  { key: 'strength', i18nKey: 'camp.diffStrength' },
+  { key: 'weak', i18nKey: 'camp.diffWeak' },
+  { key: 'poison', i18nKey: 'camp.diffPoison' },
+  { key: 'poisonMultiplier', i18nKey: 'camp.diffMultiplier' },
+  { key: 'heal', i18nKey: 'camp.diffHeal' },
+  { key: 'energy', i18nKey: 'camp.diffEnergy' },
+];
+
+function computeUpgradeDiffs(cardInst) {
+  const before = resolveCard({ ...cardInst, upgraded: false });
+  const after = resolveCard({ ...cardInst, upgraded: true });
+  const diffs = [];
+
+  for (const field of DIFF_FIELDS) {
+    const prevVal = field.fromRoot ? before[field.key] : before.effects[field.key];
+    const nextVal = field.fromRoot ? after[field.key] : after.effects[field.key];
+    if (prevVal !== nextVal && (prevVal !== undefined || nextVal !== undefined)) {
+      diffs.push({
+        key: field.key,
+        i18nKey: field.i18nKey,
+        before: prevVal ?? 0,
+        after: nextVal ?? 0,
+      });
+    }
+  }
+  return diffs;
+}
+
 export default function CampScreen({ lang, run, onRest, onUpgrade, onExploreEvent }) {
   const [mode, setMode] = useState('choose');
+  const [selectedUid, setSelectedUid] = useState(null);
+
   const healAmount = Math.round(run.player.maxHp * 0.35);
   const upgradable = getUpgradableCards(run.deck);
+  const upgradedCount = run.deck.filter((c) => c.upgraded).length;
+  const selectedCard = run.deck.find((c) => c.uid === selectedUid) || null;
+  const selectedDiffs = selectedCard ? computeUpgradeDiffs(selectedCard) : [];
 
   return (
     <main className="screen camp-screen">
@@ -33,7 +72,10 @@ export default function CampScreen({ lang, run, onRest, onUpgrade, onExploreEven
               type="button"
               className="camp-option"
               disabled={upgradable.length === 0}
-              onClick={() => setMode('upgrade')}
+              onClick={() => {
+                setSelectedUid(null);
+                setMode('upgrade');
+              }}
             >
               <strong className="icon-label">
                 <PixelIcon name="anvil" size={15} />
@@ -47,7 +89,11 @@ export default function CampScreen({ lang, run, onRest, onUpgrade, onExploreEven
             </button>
 
             {onExploreEvent && run.floor === 3 && (
-              <button type="button" className="camp-option camp-option-mythos" onClick={onExploreEvent}>
+              <button
+                type="button"
+                className="camp-option camp-option-mythos"
+                onClick={onExploreEvent}
+              >
                 <strong className="icon-label">
                   <PixelIcon name="wave" size={15} />
                   <span>{t(lang, 'camp.altarTitle')}</span>
@@ -59,26 +105,106 @@ export default function CampScreen({ lang, run, onRest, onUpgrade, onExploreEven
         ) : (
           <div className="camp-upgrade-picker">
             <div className="upgrade-header">
-              <h3>{t(lang, 'camp.pickUpgrade')}</h3>
+              <div>
+                <h3>{t(lang, 'camp.pickUpgrade')}</h3>
+                <p className="upgrade-count-meta">
+                  {t(lang, 'camp.upgradeSummary', {
+                    upgradable: upgradable.length,
+                    upgraded: upgradedCount,
+                  })}
+                </p>
+              </div>
               <button
                 type="button"
                 className="pixel-btn btn-sm btn-ghost"
-                onClick={() => setMode('choose')}
+                onClick={() => {
+                  setSelectedUid(null);
+                  setMode('choose');
+                }}
               >
                 {t(lang, 'camp.cancel')}
               </button>
             </div>
 
+            {selectedCard && (
+              <section className="upgrade-preview-panel" aria-label={t(lang, 'camp.previewTitle')}>
+                <div className="upgrade-preview-cards">
+                  <div className="upgrade-preview-col">
+                    <span className="upgrade-preview-label">{t(lang, 'camp.beforeLabel')}</span>
+                    <CardView cardInstance={selectedCard} lang={lang} />
+                  </div>
+                  <span className="upgrade-arrow" aria-hidden="true">
+                    →
+                  </span>
+                  <div className="upgrade-preview-col">
+                    <span className="upgrade-preview-label is-after">
+                      {t(lang, 'camp.afterLabel')}
+                    </span>
+                    <CardView
+                      cardInstance={{ ...selectedCard, upgraded: true }}
+                      lang={lang}
+                    />
+                  </div>
+                </div>
+
+                {selectedDiffs.length > 0 && (
+                  <div className="upgrade-diff-chips">
+                    {selectedDiffs.map((diff) => (
+                      <span key={diff.key} className="upgrade-diff-chip">
+                        {t(lang, diff.i18nKey)}: {diff.before} → <strong>{diff.after}</strong>
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <div className="upgrade-preview-actions">
+                  <button
+                    type="button"
+                    className="pixel-btn btn-primary"
+                    onClick={() => onUpgrade(selectedCard.uid)}
+                  >
+                    {t(lang, 'camp.confirmUpgrade')}
+                  </button>
+                  <button
+                    type="button"
+                    className="pixel-btn btn-ghost"
+                    onClick={() => setSelectedUid(null)}
+                  >
+                    {t(lang, 'camp.reselect')}
+                  </button>
+                </div>
+              </section>
+            )}
+
             <div className="deck-grid">
-              {upgradable.map((cardInst) => (
-                <CardView
-                  key={cardInst.uid}
-                  cardInstance={cardInst}
-                  lang={lang}
-                  compact
-                  onClick={() => onUpgrade(cardInst.uid)}
-                />
-              ))}
+              {run.deck.map((cardInst) => {
+                const canUpgrade =
+                  !cardInst.upgraded && Boolean(CARDS[cardInst.cardId]?.upgraded);
+                const isSelected = selectedUid === cardInst.uid;
+
+                return (
+                  <div
+                    key={cardInst.uid}
+                    className={`upgrade-card-slot ${cardInst.upgraded ? 'is-maxed' : ''} ${
+                      isSelected ? 'is-selected' : ''
+                    }`}
+                  >
+                    {cardInst.upgraded && (
+                      <span className="upgraded-max-badge icon-label">
+                        <PixelIcon name="check" size={11} />
+                        <span>{t(lang, 'camp.upgradedBadge')}</span>
+                      </span>
+                    )}
+                    <CardView
+                      cardInstance={cardInst}
+                      lang={lang}
+                      compact
+                      disabled={!canUpgrade}
+                      onClick={() => canUpgrade && setSelectedUid(cardInst.uid)}
+                    />
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
