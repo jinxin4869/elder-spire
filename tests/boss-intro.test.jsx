@@ -9,9 +9,9 @@ describe('BossIntroOverlay', () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it('displays boss epithet, name, and quote and allows click/keyboard skip', () => {
+  it('displays boss epithet, name, quote, Canvas layer, and allows click/keyboard skip', () => {
     const onDone = vi.fn();
-    render(
+    const { container, unmount } = render(
       <BossIntroOverlay
         lang="ja"
         intro={{ enemyId: 'avatar_of_cthulhu', sprite: 'avatar_of_cthulhu', floor: 15 }}
@@ -19,6 +19,9 @@ describe('BossIntroOverlay', () => {
       />
     );
 
+    expect(container.querySelector('canvas.boss-intro-canvas')).toBeInTheDocument();
+    expect(container.querySelector('.boss-intro-flash')).toBeInTheDocument();
+    expect(container.querySelector('.boss-intro-glint')).toBeInTheDocument();
     expect(screen.getByText('旧支配者の影')).toBeInTheDocument();
     expect(screen.getByText('ルルイエの夢見る支配者')).toBeInTheDocument();
     expect(screen.getByText(/永劫の眠りより古き影が目覚める/)).toBeInTheDocument();
@@ -28,6 +31,8 @@ describe('BossIntroOverlay', () => {
 
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(onDone).toHaveBeenCalledTimes(2);
+
+    unmount();
   });
 
   it('has JP and EN epithets and quotes for all 3 stage bosses', () => {
