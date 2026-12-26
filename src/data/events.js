@@ -53,6 +53,26 @@ export const STORY_EVENTS = {
       { id: 'burn_pages', removeStarter: true, upgradeRandom: true },
     ],
   },
+  trapezohedron_spire: {
+    id: 'trapezohedron_spire',
+    stage: 1,
+    icon: 'eye',
+    choices: [
+      { id: 'gaze', hpDelta: -6, sanDelta: -24, upgradeRandom: true, grantRare: true },
+      { id: 'extinguish', hpDelta: 10, sanDelta: 12 },
+      { id: 'seal_box', removeStarter: true, awakeningDelta: 40 },
+    ],
+  },
+  kadath_gate: {
+    id: 'kadath_gate',
+    stage: 1,
+    icon: 'stars',
+    choices: [
+      { id: 'bargain', hpDelta: -6, sanDelta: -18, awakeningDelta: 55, grantRare: true },
+      { id: 'ulthar_rest', hpDelta: 12, sanDelta: 14 },
+      { id: 'shed_dream', removeStarter: true, upgradeRandom: true },
+    ],
+  },
 };
 
 export function getEventForStage(stageId) {

@@ -19,7 +19,7 @@ describe('Scenario selection architecture & story-integrated camp', () => {
   it('validates all registered scenarios, stages, enemies, events, camp scenes, and JP/EN translations', () => {
     expect(getScenario().id).toBe(DEFAULT_SCENARIO_ID);
     expect(getScenario('nonexistent').id).toBe(DEFAULT_SCENARIO_ID);
-    expect(SCENARIO_LIST.length).toBeGreaterThanOrEqual(3);
+    expect(SCENARIO_LIST).toHaveLength(5);
 
     for (const sc of SCENARIO_LIST) {
       expect(sc.stages).toHaveLength(3);
@@ -61,6 +61,8 @@ describe('Scenario selection architecture & story-integrated camp', () => {
     expect(mountainsRun.scenarioId).toBe('mountains_of_madness');
     expect(getStageForScenarioFloor('mountains_of_madness', 15).bossId).toBe('shoggoth_lord');
     expect(getStageForScenarioFloor('dunwich_horror', 15).bossId).toBe('dunwich_horror');
+    expect(getStageForScenarioFloor('haunter_of_the_dark', 15).bossId).toBe('haunter_of_the_dark');
+    expect(getStageForScenarioFloor('dream_quest_kadath', 15).bossId).toBe('nyarlathotep_chaos');
   });
 
   it('renders scenario- and chapter-specific story narrative scenes in CampScreen', () => {
