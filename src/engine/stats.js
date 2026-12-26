@@ -4,6 +4,8 @@
  * and run history to power result breakdowns, analytics, and compendium features.
  */
 
+import { calculateRunXp } from './progression.js';
+
 const STATS_STORAGE_KEY = 'elder_spire_stats_v1';
 
 export function createRunStats() {
@@ -111,6 +113,10 @@ function emptyClassStat() {
   return { runs: 0, clears: 0, totalDamage: 0 };
 }
 
+function emptyClassLoadout() {
+  return { starterSwapCardId: null, startingRelicId: null };
+}
+
 export function createEmptyLifetimeStats() {
   return {
     totalRuns: 0,
@@ -118,6 +124,14 @@ export function createEmptyLifetimeStats() {
     bestFloor: 0,
     totalUltimates: 0,
     maxBlockEver: 0,
+    profileName: '',
+    classXp: { warrior: 0, occultist: 0, warden: 0 },
+    classLoadouts: {
+      warrior: emptyClassLoadout(),
+      occultist: emptyClassLoadout(),
+      warden: emptyClassLoadout(),
+    },
+    unlockedEndings: [],
     classClears: { warrior: 0, occultist: 0, warden: 0 },
     classStats: {
       warrior: emptyClassStat(),
@@ -143,6 +157,17 @@ export function loadLifetimeStats() {
     return {
       ...empty,
       ...parsed,
+      profileName: typeof parsed.profileName === 'string' ? parsed.profileName : '',
+      classXp: {
+        ...empty.classXp,
+        ...(parsed.classXp || {}),
+      },
+      classLoadouts: {
+        warrior: { ...emptyClassLoadout(), ...(parsed.classLoadouts?.warrior || {}) },
+        occultist: { ...emptyClassLoadout(), ...(parsed.classLoadouts?.occultist || {}) },
+        warden: { ...emptyClassLoadout(), ...(parsed.classLoadouts?.warden || {}) },
+      },
+      unlockedEndings: Array.isArray(parsed.unlockedEndings) ? parsed.unlockedEndings : [],
       classClears: {
         ...empty.classClears,
         ...(parsed.classClears || {}),
@@ -161,6 +186,38 @@ export function loadLifetimeStats() {
   } catch {
     return createEmptyLifetimeStats();
   }
+}
+
+export function updateClassLoadout(
+  stats,
+  classId,
+  patch,
+  storage = typeof window !== 'undefined' ? window.localStorage : null
+) {
+  const prevLoadout = stats.classLoadouts?.[classId] || emptyClassLoadout();
+  const next = {
+    ...stats,
+    classLoadouts: {
+      ...stats.classLoadouts,
+      [classId]: {
+        ...prevLoadout,
+        ...patch,
+      },
+    },
+  };
+  return saveLifetimeStats(next, storage);
+}
+
+export function updateProfileName(
+  stats,
+  profileName,
+  storage = typeof window !== 'undefined' ? window.localStorage : null
+) {
+  const next = {
+    ...stats,
+    profileName: String(profileName || '').slice(0, 18),
+  };
+  return saveLifetimeStats(next, storage);
 }
 
 export function saveLifetimeStats(
@@ -222,6 +279,17 @@ export function commitRunToLifetime(
     );
   }
 
+  const xpGained = calculateRunXp(summary);
+  const nextClassXp = {
+    ...(current.classXp || { warrior: 0, occultist: 0, warden: 0 }),
+    [summary.classId]: (current.classXp?.[summary.classId] || 0) + xpGained,
+  };
+
+  const endingSet = new Set(current.unlockedEndings || []);
+  if (summary.victory && summary.endingId) {
+    endingSet.add(summary.endingId);
+  }
+
   const next = {
     ...current,
     totalRuns: current.totalRuns + 1,
@@ -229,6 +297,8 @@ export function commitRunToLifetime(
     bestFloor: Math.max(current.bestFloor, summary.floorReached || 1),
     totalUltimates: (current.totalUltimates || 0) + (summary.ultimatesTriggered || 0),
     maxBlockEver: Math.max(current.maxBlockEver || 0, summary.maxBlockInBattle || 0),
+    classXp: nextClassXp,
+    unlockedEndings: [...endingSet],
     classClears: {
       ...current.classClears,
       [summary.classId]:

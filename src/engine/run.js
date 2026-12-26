@@ -8,6 +8,7 @@ import { applyVictoryRelics } from './relics.js';
 import { MAX_SANITY, restoreSanity } from './sanity.js';
 import {
   addOrReplaceDeckCard,
+  createCardInstance,
   createStarterDeck,
   generateDraftChoices,
   upgradeDeckCard,
@@ -31,6 +32,7 @@ export function createRun({
   mode = 'normal',
   dailyKey = null,
   seed = Date.now(),
+  progression = null,
 }) {
   const cls = CLASSES[classId];
   if (!cls) {
@@ -38,19 +40,34 @@ export function createRun({
   }
 
   const rng = createRng(seed);
-  const deck = createStarterDeck(classId);
+  let deck = createStarterDeck(classId);
+
+  // Apply meta-progression loadout & rank perks in Normal mode (Daily Abyss stays standardized)
+  const activeProg = mode === 'daily' ? null : progression;
+  if (activeProg?.starterSwapCardId) {
+    const swapIdx = deck.findIndex((c) => c.cardId === activeProg.replaceTargetCardId);
+    if (swapIdx !== -1) {
+      deck = [...deck];
+      deck[swapIdx] = createCardInstance(activeProg.starterSwapCardId, false);
+    }
+  }
+
+  const maxHp = cls.maxHp + (activeProg?.bonusMaxHp || 0);
+  const startRelics = activeProg?.startingRelicId ? [activeProg.startingRelicId] : [];
+  const startAwakening = activeProg?.bonusAwakening || 0;
+
   const player = {
     name: playerName?.trim() || '',
     classId,
     sprite: cls.sprite,
     colorTheme,
-    hp: cls.maxHp,
-    maxHp: cls.maxHp,
+    hp: maxHp,
+    maxHp,
     maxEnergy: cls.baseEnergy,
     handSize: cls.handSize,
-    awakening: 0,
+    awakening: startAwakening,
     sanity: MAX_SANITY,
-    relics: [],
+    relics: startRelics,
   };
 
   const enemyId = selectEnemyForFloor(1, rng);
