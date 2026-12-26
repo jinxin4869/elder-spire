@@ -445,6 +445,134 @@
   box-shadow: 0 0 14px rgba(246, 196, 83, 0.35), 0 4px 0 rgba(0, 0, 0, 0.6);
 }
 
+/* Rarity Frame Decorations */
+.card-tile.rarity-starter {
+  background: #101b21;
+}
+
+.card-tile.rarity-common {
+  background: linear-gradient(180deg, #15262f 0%, #101c22 100%);
+}
+
+.card-tile.rarity-rare {
+  background: linear-gradient(165deg, #162b3b 0%, #111f28 65%, #1c1b36 100%);
+  box-shadow: inset 0 0 0 1px rgba(103, 232, 249, 0.38), 0 0 10px rgba(56, 189, 248, 0.22),
+    0 4px 0 rgba(0, 0, 0, 0.55);
+}
+
+.card-tile.rarity-rare:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px rgba(125, 243, 255, 0.65), 0 0 14px rgba(56, 189, 248, 0.38),
+    0 9px 0 rgba(0, 0, 0, 0.55);
+}
+
+.card-tile.rarity-ultimate {
+  box-shadow: inset 0 0 0 1px rgba(254, 240, 138, 0.55), 0 0 16px rgba(246, 196, 83, 0.42),
+    0 4px 0 rgba(0, 0, 0, 0.6);
+}
+
+.card-rarity-pip {
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+.card-rarity-pip.pip-starter {
+  background: #64748b;
+}
+
+.card-rarity-pip.pip-common {
+  background: #cbd5e1;
+}
+
+.card-rarity-pip.pip-rare {
+  background: #38bdf8;
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.8);
+}
+
+.card-rarity-pip.pip-ultimate {
+  background: #fde047;
+  box-shadow: 0 0 8px rgba(253, 224, 71, 0.9);
+}
+
+.card-header-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.card-art-frame {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  background: rgba(6, 12, 16, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.65);
+  flex-shrink: 0;
+}
+
+.card-tile.type-attack .card-art-frame {
+  border-color: rgba(224, 99, 119, 0.6);
+}
+
+.card-tile.type-defense .card-art-frame {
+  border-color: rgba(76, 214, 181, 0.6);
+}
+
+.card-tile.type-skill .card-art-frame {
+  border-color: rgba(180, 123, 255, 0.6);
+}
+
+.card-tile.type-ultimate .card-art-frame {
+  border-color: rgba(246, 196, 83, 0.85);
+  background: rgba(45, 26, 58, 0.85);
+}
+
+.card-tile.is-compact .card-art-frame {
+  width: 22px;
+  height: 22px;
+}
+
+/* Keyword Highlighting in Card Descriptions */
+.kw {
+  font-weight: 700;
+}
+
+.kw-damage {
+  color: #ff8fa3;
+}
+
+.kw-block {
+  color: #79f2d4;
+}
+
+.kw-poison {
+  color: #bef264;
+}
+
+.kw-weak {
+  color: #d8b4fe;
+}
+
+.kw-strength {
+  color: #fdba74;
+}
+
+.kw-heal {
+  color: #86efac;
+}
+
+.kw-energy {
+  color: #fde047;
+}
+
+.kw-exhaust {
+  color: #94a3b8;
+  font-style: italic;
+}
+
 .card-tile.is-upgraded .card-name {
   color: #7ef7c9;
 }
