@@ -385,6 +385,25 @@
   padding: 4px 8px;
   border: 1px solid var(--border);
   background: rgba(0, 0, 0, 0.3);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 12px;
+}
+
+.pile-chip-btn {
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.08s ease;
+}
+
+.pile-chip-btn:hover {
+  border-color: var(--accent);
+  background: rgba(31, 107, 91, 0.35);
+  transform: translateY(-1px);
+}
+
+.pile-chip-exhaust {
+  border-color: #64748b;
+  color: #cbd5e1;
 }
 
 .battle-hud .btn-end-turn {

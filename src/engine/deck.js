@@ -77,3 +77,18 @@ export function generateDraftChoices(classId, rng = Math.random, count = 3) {
   const rest = pickUnique(remainingPool, count - picked.length, rng);
   return shuffle([...picked, ...rest], rng);
 }
+
+/**
+ * Returns a spoiler-safe sorted copy of the draw pile (by cardId, upgraded, uid)
+ * so inspecting the draw pile does not leak upcoming draw order.
+ */
+export function sortDrawPileForView(cards = []) {
+  return [...cards].sort((a, b) => {
+    const idCmp = a.cardId.localeCompare(b.cardId);
+    if (idCmp !== 0) return idCmp;
+    if (Boolean(a.upgraded) !== Boolean(b.upgraded)) {
+      return a.upgraded ? -1 : 1;
+    }
+    return String(a.uid).localeCompare(String(b.uid));
+  });
+}
