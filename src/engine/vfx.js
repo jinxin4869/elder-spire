@@ -37,11 +37,11 @@ export function resolveCardVfx({ card, classId, events = [] }) {
     list.push({ id: nextId(), kind, target: 'enemy', hits: hitCount });
   }
 
-  if (effects.block) {
+  if (effects.block || effects.retainBlockHalf) {
     list.push({ id: nextId(), kind: 'barrier', target: 'player', hits: 1 });
   }
 
-  if (effects.poison || effects.weak) {
+  if (effects.poison || effects.poisonMultiplier || effects.weak) {
     list.push({ id: nextId(), kind: 'miasma', target: 'enemy', hits: 1 });
   }
 

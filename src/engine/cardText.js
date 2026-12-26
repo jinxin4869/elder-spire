@@ -36,7 +36,7 @@ export function resolveCardArtIcon(card) {
 
   if (card.type === 'ultimate') return 'sparkle';
   if (effects.heal) return 'potion';
-  if (effects.poison && !effects.damage) return 'skull';
+  if (effects.poisonMultiplier || (effects.poison && !effects.damage)) return 'skull';
   if (effects.poison && effects.damage) return 'flame';
   if (effects.strength) return 'flame';
   if (effects.weak && card.type !== 'defense') return 'eye';

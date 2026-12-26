@@ -305,6 +305,11 @@
   border-color: #ea580c;
 }
 
+.status-retain {
+  color: #79f2d4;
+  border-color: #0d9488;
+}
+
 /* Unified Tactical HUD */
 .battle-hud {
   display: grid;
