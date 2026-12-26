@@ -81,6 +81,7 @@ export const en = {
     energy: 'ENERGY',
     drawPile: 'DRAW',
     discardPile: 'DISCARD',
+    exhaustPile: 'EXHAUST',
     endTurn: 'End Turn [E]',
     awakening: 'AWAKENING',
     awakeningReady: 'MAX! ULTIMATE READY',
@@ -270,6 +271,16 @@ export const en = {
   deckModal: {
     title: 'Current Deck ({count} cards)',
     close: 'Close',
+  },
+  pileModal: {
+    titleDraw: 'Draw Pile ({count} cards)',
+    titleDiscard: 'Discard Pile ({count} cards)',
+    titleExhaust: 'Exhaust Pile ({count} cards)',
+    tabDraw: 'Draw ({count})',
+    tabDiscard: 'Discard ({count})',
+    tabExhaust: 'Exhaust ({count})',
+    drawOrderNote: '* Sorted by card ID so upcoming draw order remains hidden.',
+    empty: 'No cards in this pile.',
   },
   analytics: {
     openBtn: 'Stats & Logs',

@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { resolveCard } from '../data/cards.js';
 import { AWAKENING_MAX, calculateAttackDamage } from '../engine/combat.js';
 import { t } from '../i18n/index.js';
 import BattleVfx from './BattleVfx.jsx';
 import CardView from './CardView.jsx';
+import PileModal from './PileModal.jsx';
 import PixelIcon from './PixelIcon.jsx';
 import PixelSprite from './PixelSprite.jsx';
 
@@ -169,12 +170,14 @@ export default function BattleScreen({
   onPlayCard,
   onEndTurn,
 }) {
-  const { player, enemy, hand, drawPile, discardPile, turn } = battle;
+  const { player, enemy, hand, drawPile, discardPile, exhaustPile = [], turn } = battle;
+  const [activePile, setActivePile] = useState(null);
   const awakeningPct = Math.min(100, Math.round((player.awakening / AWAKENING_MAX) * 100));
   const hasUltimateInHand = hand.some((c) => resolveCard(c).type === 'ultimate');
 
   // Keyboard shortcuts for desktop: 1-6 to play hand card, E to end turn
   useEffect(() => {
+    if (activePile) return undefined;
     const onKeyDown = (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
       if (e.key === 'e' || e.key === 'E') {
@@ -194,7 +197,7 @@ export default function BattleScreen({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [hand, player.energy, onPlayCard, onEndTurn]);
+  }, [activePile, hand, player.energy, onPlayCard, onEndTurn]);
 
   return (
     <main className="screen battle-screen">
@@ -283,12 +286,29 @@ export default function BattleScreen({
           </div>
 
           <div className="pile-badges">
-            <span className="pile-chip">
+            <button
+              type="button"
+              className="pile-chip pile-chip-btn"
+              onClick={() => setActivePile('draw')}
+            >
               {t(lang, 'battle.drawPile')}: <strong>{drawPile.length}</strong>
-            </span>
-            <span className="pile-chip">
+            </button>
+            <button
+              type="button"
+              className="pile-chip pile-chip-btn"
+              onClick={() => setActivePile('discard')}
+            >
               {t(lang, 'battle.discardPile')}: <strong>{discardPile.length}</strong>
-            </span>
+            </button>
+            {exhaustPile.length > 0 && (
+              <button
+                type="button"
+                className="pile-chip pile-chip-btn pile-chip-exhaust"
+                onClick={() => setActivePile('exhaust')}
+              >
+                {t(lang, 'battle.exhaustPile')}: <strong>{exhaustPile.length}</strong>
+              </button>
+            )}
           </div>
         </div>
 
@@ -337,6 +357,18 @@ export default function BattleScreen({
       </section>
 
       <p className="key-hint">{t(lang, 'battle.keyHint')}</p>
+
+      {activePile && (
+        <PileModal
+          lang={lang}
+          pileType={activePile}
+          drawPile={drawPile}
+          discardPile={discardPile}
+          exhaustPile={exhaustPile}
+          onSelectPile={setActivePile}
+          onClose={() => setActivePile(null)}
+        />
+      )}
     </main>
   );
 }

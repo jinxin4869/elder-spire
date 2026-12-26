@@ -81,6 +81,7 @@ export const ja = {
     energy: 'エナジー',
     drawPile: '山札',
     discardPile: '捨て札',
+    exhaustPile: '廃棄',
     endTurn: 'ターン終了 [E]',
     awakening: '覚醒ゲージ',
     awakeningReady: 'MAX! 必殺カード出現',
@@ -270,6 +271,16 @@ export const ja = {
   deckModal: {
     title: '現在のデッキ（{count}枚）',
     close: '閉じる',
+  },
+  pileModal: {
+    titleDraw: '山札の内容（{count}枚）',
+    titleDiscard: '捨て札の内容（{count}枚）',
+    titleExhaust: '廃棄札の内容（{count}枚）',
+    tabDraw: '山札 ({count})',
+    tabDiscard: '捨て札 ({count})',
+    tabExhaust: '廃棄 ({count})',
+    drawOrderNote: '※ ネタバレ防止のためカード種別順で表示しています（実際のドロー順とは異なります）',
+    empty: 'この山にカードはありません。',
   },
   analytics: {
     openBtn: '戦績・分析',
