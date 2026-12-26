@@ -36,29 +36,33 @@ export default function HeaderBar({
               {run.player.name || t(lang, 'title.defaultName')} ·{' '}
               {t(lang, `classes.${run.player.classId}.name`)}
             </span>
-            <span className="pill pill-hp">
-              HP {run.battle ? run.battle.player.hp : run.player.hp}/{run.player.maxHp}
-            </span>
             {(() => {
-              const san = run.battle
-                ? (run.battle.player.sanity ?? MAX_SANITY)
+              const activeBattle = run.screen === 'battle' ? run.battle : null;
+              const hp = activeBattle ? activeBattle.player.hp : run.player.hp;
+              const san = activeBattle
+                ? (activeBattle.player.sanity ?? MAX_SANITY)
                 : (run.player.sanity ?? MAX_SANITY);
               const tier = getSanityTier(san);
               return (
-                <button
-                  type="button"
-                  data-tutorial-target="san-btn"
-                  className={`pill pill-san pill-san-btn san-${tier} icon-label`}
-                  title={t(lang, `sanity.tooltip.${tier}`)}
-                  onClick={() => {
-                    if (!tutorialLocked) onOpenSanity?.();
-                  }}
-                >
-                  <PixelIcon name="eye" size={12} />
-                  <span>
-                    SAN {san} ({t(lang, `sanity.tier.${tier}`)})
+                <>
+                  <span className="pill pill-hp">
+                    HP {hp}/{run.player.maxHp}
                   </span>
-                </button>
+                  <button
+                    type="button"
+                    data-tutorial-target="san-btn"
+                    className={`pill pill-san pill-san-btn san-${tier} icon-label`}
+                    title={t(lang, `sanity.tooltip.${tier}`)}
+                    onClick={() => {
+                      if (!tutorialLocked) onOpenSanity?.();
+                    }}
+                  >
+                    <PixelIcon name="eye" size={12} />
+                    <span>
+                      SAN {san} ({t(lang, `sanity.tier.${tier}`)})
+                    </span>
+                  </button>
+                </>
               );
             })()}
             {(run.player.relics || []).length > 0 && (

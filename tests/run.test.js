@@ -73,17 +73,29 @@ describe('tower run progression', () => {
     expect(afterUpgrade.deck[0].upgraded).toBe(true);
   });
 
-  it('triggers victory screen when clearing the final floor (15F)', () => {
+  it('triggers victory screen when clearing the final floor (15F) and clears stale battle state', () => {
     const rng = createRng(999);
     const run = createRun({ playerName: 'Hero', classId: 'warrior', seed: 999 });
+    const lanternBattle = {
+      ...run.battle,
+      player: {
+        ...run.battle.player,
+        hp: 44,
+        sanity: 95,
+        relics: ['miskatonic_lantern'],
+      },
+    };
     const finalWin = handleBattleVictory(
       { ...run, floor: TOTAL_FLOORS },
-      run.battle,
+      lanternBattle,
       run.stats,
       rng
     );
     expect(finalWin.screen).toBe('result');
     expect(finalWin.outcome).toBe('victory');
+    expect(finalWin.battle).toBeNull();
+    expect(finalWin.player.hp).toBe(48);
+    expect(finalWin.player.sanity).toBe(100);
   });
 
   it('transitions to defeat result screen on battle loss', () => {

@@ -92,8 +92,10 @@ export default function TitleScreen({
               <p>
                 {savedRun.player.name || t(lang, 'title.defaultName')} ·{' '}
                 {t(lang, `classes.${savedRun.player.classId}.name`)} · {savedRun.floor}F (HP{' '}
-                {savedRun.battle ? savedRun.battle.player.hp : savedRun.player.hp}/
-                {savedRun.player.maxHp})
+                {savedRun.screen === 'battle' && savedRun.battle
+                  ? savedRun.battle.player.hp
+                  : savedRun.player.hp}
+                /{savedRun.player.maxHp})
               </p>
             </div>
           </div>
