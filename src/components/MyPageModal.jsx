@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { resolveCard } from '../data/cards.js';
 import { CLASS_LIST } from '../data/classes.js';
 import { RELIC_IDS, RELICS } from '../data/relics.js';
+import { resolveCardArtIcon } from '../engine/cardText.js';
 import { ENDING_IDS } from '../engine/ending.js';
 import {
   CLASS_RANK_BONUSES,
@@ -9,6 +11,7 @@ import {
   getClassRank,
 } from '../engine/progression.js';
 import { t } from '../i18n/index.js';
+import HoverTooltip from './HoverTooltip.jsx';
 import PixelIcon from './PixelIcon.jsx';
 import PixelSprite from './PixelSprite.jsx';
 
@@ -30,6 +33,33 @@ export default function MyPageModal({
 }) {
   const [tab, setTab] = useState('classes');
   const [selectedClass, setSelectedClass] = useState('warrior');
+  const [tooltip, setTooltip] = useState(null);
+
+  const showRelicTooltip = (relicId, el) => {
+    setTooltip({
+      kind: 'relic',
+      id: relicId,
+      icon: RELICS[relicId]?.icon,
+      title: t(lang, `relics.${relicId}.name`),
+      desc: t(lang, `relics.${relicId}.desc`),
+      rect: el?.getBoundingClientRect?.() || null,
+    });
+  };
+
+  const showCardTooltip = (cardId, el) => {
+    const resolved = resolveCard({ cardId, upgraded: false });
+    setTooltip({
+      kind: 'card',
+      id: cardId,
+      icon: resolveCardArtIcon(resolved),
+      title: t(lang, `cards.${cardId}.name`),
+      badge: `${resolved.cost} ${t(lang, 'battle.energy')}`,
+      desc: t(lang, `cards.${cardId}.desc`, resolved.effects),
+      rect: el?.getBoundingClientRect?.() || null,
+    });
+  };
+
+  const hideTooltip = () => setTooltip(null);
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -183,6 +213,10 @@ export default function MyPageModal({
                         className={`pixel-btn btn-sm ${
                           mods.starterSwapCardId === cardId ? 'btn-primary' : 'btn-ghost'
                         }`}
+                        onMouseEnter={(e) => showCardTooltip(cardId, e.currentTarget)}
+                        onMouseLeave={hideTooltip}
+                        onFocus={(e) => showCardTooltip(cardId, e.currentTarget)}
+                        onBlur={hideTooltip}
                         onClick={() =>
                           onUpdateLoadout(selectedClass, { starterSwapCardId: cardId })
                         }
@@ -199,35 +233,50 @@ export default function MyPageModal({
                 {!mods.relicSlotUnlocked ? (
                   <p className="empty-note">{t(lang, 'mypage.loadoutRelicLocked')}</p>
                 ) : (
-                  <div className="loadout-choice-row">
-                    <button
-                      type="button"
-                      className={`pixel-btn btn-sm ${
-                        !mods.startingRelicId ? 'btn-primary' : 'btn-ghost'
-                      }`}
-                      onClick={() =>
-                        onUpdateLoadout(selectedClass, { startingRelicId: null })
-                      }
-                    >
-                      {t(lang, 'mypage.loadoutNone')}
-                    </button>
-                    {RELIC_IDS.map((relicId) => (
+                  <>
+                    <div className="loadout-choice-row">
                       <button
-                        key={relicId}
                         type="button"
-                        className={`pixel-btn btn-sm icon-label ${
-                          mods.startingRelicId === relicId ? 'btn-primary' : 'btn-ghost'
+                        className={`pixel-btn btn-sm ${
+                          !mods.startingRelicId ? 'btn-primary' : 'btn-ghost'
                         }`}
-                        title={t(lang, `relics.${relicId}.desc`)}
+                        onMouseEnter={hideTooltip}
                         onClick={() =>
-                          onUpdateLoadout(selectedClass, { startingRelicId: relicId })
+                          onUpdateLoadout(selectedClass, { startingRelicId: null })
                         }
                       >
-                        <PixelIcon name={RELICS[relicId].icon} size={13} />
-                        <span>{t(lang, `relics.${relicId}.name`)}</span>
+                        {t(lang, 'mypage.loadoutNone')}
                       </button>
-                    ))}
-                  </div>
+                      {RELIC_IDS.map((relicId) => (
+                        <button
+                          key={relicId}
+                          type="button"
+                          className={`pixel-btn btn-sm icon-label ${
+                            mods.startingRelicId === relicId ? 'btn-primary' : 'btn-ghost'
+                          }`}
+                          onMouseEnter={(e) => showRelicTooltip(relicId, e.currentTarget)}
+                          onMouseLeave={hideTooltip}
+                          onFocus={(e) => showRelicTooltip(relicId, e.currentTarget)}
+                          onBlur={hideTooltip}
+                          onClick={() =>
+                            onUpdateLoadout(selectedClass, { startingRelicId: relicId })
+                          }
+                        >
+                          <PixelIcon name={RELICS[relicId].icon} size={13} />
+                          <span>{t(lang, `relics.${relicId}.name`)}</span>
+                        </button>
+                      ))}
+                    </div>
+                    {mods.startingRelicId && (
+                      <p className="loadout-active-desc icon-label">
+                        <PixelIcon name={RELICS[mods.startingRelicId].icon} size={13} />
+                        <span>
+                          <strong>{t(lang, `relics.${mods.startingRelicId}.name`)}:</strong>{' '}
+                          {t(lang, `relics.${mods.startingRelicId}.desc`)}
+                        </span>
+                      </p>
+                    )}
+                  </>
                 )}
               </div>
             </div>
@@ -314,6 +363,7 @@ export default function MyPageModal({
           </section>
         )}
       </div>
+      <HoverTooltip tooltip={tooltip} />
     </div>
   );
 }

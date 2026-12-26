@@ -106,4 +106,36 @@ describe('My Page meta-progression, class ranks, loadouts & ending gallery', () 
     expect(screen.getByText('夜明けの水平線')).toBeInTheDocument();
     expect(screen.getAllByText('???')).toHaveLength(2);
   });
+
+  it('shows instant hover tooltip with relic and starter-card effects in MyPageModal', () => {
+    const stats = createEmptyLifetimeStats();
+    stats.classXp.warrior = 650; // Rank 5 -> both swap & relic unlocked
+
+    render(
+      <MyPageModal
+        lang="ja"
+        lifetimeStats={stats}
+        onUpdateLoadout={vi.fn()}
+        onUpdateProfileName={vi.fn()}
+        onOpenAnalytics={vi.fn()}
+        onOpenCompendium={vi.fn()}
+        onOpenTitles={vi.fn()}
+        onClose={vi.fn()}
+      />
+    );
+
+    const lanternBtn = screen.getByRole('button', { name: /ミスカトニックの提灯/ });
+    fireEvent.mouseEnter(lanternBtn);
+    const tooltip = screen.getByRole('tooltip');
+    expect(tooltip).toHaveTextContent('ミスカトニックの提灯');
+    expect(tooltip).toHaveTextContent('戦闘勝利時に HP +4・SAN +8 を回復する。');
+
+    fireEvent.mouseLeave(lanternBtn);
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+
+    // Starter swap card also shows formatted effect on hover
+    const twinBtn = screen.getByRole('button', { name: '二連斬り' });
+    fireEvent.mouseEnter(twinBtn);
+    expect(screen.getByRole('tooltip')).toHaveTextContent('4ダメージを2回与える。');
+  });
 });
