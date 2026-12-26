@@ -61,6 +61,30 @@ export const ja = {
       name: 'Stage 3: ルルイエの深淵',
       desc: '空間が歪む最上層。高火力と状態異常を潜り抜け、古き影を討て。',
     },
+    antarctic_base: {
+      name: 'Stage 1: 南極・レイク隊の氷原基地',
+      desc: '極寒の吹雪と未確認の化石。狂気の山脈への入口。',
+    },
+    elder_city: {
+      name: 'Stage 2: 旧きものの五芒星氷結都市',
+      desc: '数億年前の壁画が沈黙する氷の巨石都市。',
+    },
+    tekeli_abyss: {
+      name: 'Stage 3: 地下氷河・テケリ・リの深淵',
+      desc: '地底の暗黒に原生ショゴスの咆哮が響き渡る最深部。',
+    },
+    dunwich_village: {
+      name: 'Stage 1: 霧深いダニッチ村の街道',
+      desc: '寂れた谷と不気味な家畜の遠吠えが響く辺境の村。',
+    },
+    whateley_house: {
+      name: 'Stage 2: ウェイトリー家の朽ちた屋敷',
+      desc: '異臭と禁書の切れ端が散乱する呪われた農家。',
+    },
+    sentinel_hill: {
+      name: 'Stage 3: センチネル・ヒルの巨石祭壇',
+      desc: '雷鳴の下、見えざるヨグ＝ソトースの落とし子が姿を現す。',
+    },
   },
   header: {
     floor: '{floor}F / {total}F',
@@ -175,6 +199,10 @@ export const ja = {
     star_spawn: '星の子',
     elder_thing: '古のもの',
     avatar_of_cthulhu: '旧支配者の影',
+    giant_penguin: '盲目の巨大ペンギン',
+    whateley_acolyte: 'ウェイトリーの信奉者',
+    shoggoth_lord: '凍土の原生ショゴス王',
+    dunwich_horror: '見えざるダニッチの怪',
   },
   bossIntro: {
     warning: '⚠ WARNING · {floor}F BOSS ENCOUNTER · 深淵より現る ⚠',
@@ -191,6 +219,14 @@ export const ja = {
       avatar_of_cthulhu: {
         epithet: 'ルルイエの夢見る支配者',
         quote: '「Ph’nglui mglw’nafh... 永劫の眠りより古き影が目覚める！」',
+      },
+      shoggoth_lord: {
+        epithet: '南極地下に蠢く原生不定形',
+        quote: '「テケリ・リ！ テケリ・リ！ 氷結の底より万眼の濁流が迫る！」',
+      },
+      dunwich_horror: {
+        epithet: 'ヨグ＝ソトースの見えざる落とし子',
+        quote: '「父よ……門を開け……センチネル・ヒルの空が裂ける！」',
       },
     },
   },
@@ -373,6 +409,24 @@ export const ja = {
         fortify: { label: 'ルーンを練り上げる', effect: 'デッキのランダム1枚を「+」強化' },
       },
     },
+    elder_murals: {
+      title: '旧きものの古代壁画',
+      body: '氷結都市の壁面に、人類誕生以前の地球史とショゴス反乱の記録が精巧な星型浮彫りで刻まれている。直視すれば正気を削られるが、古代の知恵を得られそうだ。',
+      choices: {
+        study: { label: '壁画の真実を解読する', effect: 'HP -6 / SAN -20 / ランダム1枚強化 + レアカード獲得' },
+        sketch: { label: '距離を置いて記録する', effect: 'HP +8 / SAN +10 回復' },
+        shatter: { label: '不要な装備を氷隙へ捨てる', effect: '初期カード1枚を削除（デッキ圧縮）' },
+      },
+    },
+    whateley_diary: {
+      title: 'ウィルバー・ウェイトリーの日記',
+      body: '崩れた農家の床下から、奇妙な暗号文字で綴られた分厚い手帳が見つかった。センチネル・ヒルの儀式を解き明かす記述が震える筆致で並んでいる。',
+      choices: {
+        invoke: { label: '禁断の儀式文を唱える', effect: 'HP -8 / SAN -22 / 覚醒 +50 + レアカード獲得' },
+        bless: { label: 'アーミテイジの薬粉を撒く', effect: 'HP +10 / SAN +12 回復' },
+        burn_pages: { label: '呪われた頁を燃やし術式を練る', effect: '初期カード1枚削除 + ランダム1枚強化' },
+      },
+    },
   },
   deckModal: {
     title: '現在のデッキ（{count} / {max}枚）',
@@ -464,6 +518,30 @@ export const ja = {
         chapter: 'CHAPTER III · ルルイエ深淵',
         note: '探索手記: 柱の角度が視覚を拒む。星辰が正位置に近づくたび、頂上で眠る巨影の鼓動が胸を打つ。',
       },
+      antarctic_base: {
+        chapter: 'CHAPTER I · 南極ベースキャンプ',
+        note: '探索手記: 吹雪の向こうに黒くそびえる狂気の山脈。レイク隊との通信が途絶えた氷原へ足を踏み入れる。',
+      },
+      elder_city: {
+        chapter: 'CHAPTER II · 氷結都市',
+        note: '探索手記: 五芒星を模した巨大な石塔群。壁画はかつてこの地を支配した古のものたちの栄枯を語っている。',
+      },
+      tekeli_abyss: {
+        chapter: 'CHAPTER III · テケリ・リの深淵',
+        note: '探索手記: 地底洞窟の奥から「テケリ・リ」の異様な笛音が響く。氷塊を溶かすほどの巨大な原生体を目視した。',
+      },
+      dunwich_village: {
+        chapter: 'CHAPTER I · ダニッチ村',
+        note: '探索手記: ミスカトニック大学からの要請で霧深いダニッチへ到着。村人たちはウェイトリー家の丘を恐れている。',
+      },
+      whateley_house: {
+        chapter: 'CHAPTER II · ウェイトリー屋敷',
+        note: '探索手記: 家の二階部分が内側から拡張された跡がある。見えない巨体が何かを喰らい続けていた痕跡だ。',
+      },
+      sentinel_hill: {
+        chapter: 'CHAPTER III · センチネル・ヒル',
+        note: '探索手記: アーミテイジ博士の粉を握りしめ、雷鳴轟く巨石の頂へ登る。大気が歪み、見えざる怪物が咆えた。',
+      },
     },
     bossClear: {
       1: {
@@ -543,6 +621,14 @@ export const ja = {
       title: 'インスマスと深淵の尖塔',
       summary: '『インスマスの影』『クトゥルフの呼び声』を巡る基本 15F シナリオ。',
     },
+    mountains_of_madness: {
+      title: '狂気の山脈にて',
+      summary: '南極の吹雪と旧きものの氷結都市を踏み破り、原生ショゴス王に挑む。',
+    },
+    dunwich_horror: {
+      title: 'ダニッチの怪',
+      summary: '霧深いダニッチ村からセンチネル・ヒルへ。見えざる落とし子を追え。',
+    },
   },
   campScenes: {
     innsmouth_chapel: {
@@ -571,6 +657,60 @@ export const ja = {
       forgeStory: '石壁の星図から魔力を吸い上げ、切り札のルーンを研ぎ澄ます。',
       eventTitle: '星辰の異変を調べる',
       eventDesc: 'ルルイエ深淵の啓示に耳を傾ける',
+    },
+    antarctic_tent: {
+      location: '南極ベースキャンプの防風テント',
+      story:
+        '猛吹雪が帆布を叩く中、灯油ストーブのオレンジ色の炎がわずかな温もりを灯している。凍えた指を温めながら体勢を整えよう。',
+      restStory: '熱いスープと防寒毛布で凍傷と疲労を癒やし、理性を保ち直す。',
+      forgeStory: '発掘した星型鉱石を削り、ルーンカードの魔力を補強する。',
+      eventTitle: '古代壁画の石室を調べる',
+      eventDesc: '旧きものの壁画イベントへ進む',
+    },
+    mural_chamber: {
+      location: '氷結都市の壁画回廊',
+      story:
+        '風雪が途絶えた五芒星回廊の奥で、青白い燐光を放つ石卓を見つけた。ここなら束の間の休息か、ルーンの解読ができそうだ。',
+      restStory: '氷壁の陰に身を寄せ、深呼吸して凍てつく幻覚を振り払う。',
+      forgeStory: '壁画の幾何学紋様を写し取り、手持ちのルーンを強化する。',
+      eventTitle: '壁画の奥を調べる',
+      eventDesc: '古代都市の深部イベントへ進む',
+    },
+    glacial_fissure: {
+      location: '地下氷河の裂け目',
+      story:
+        '「テケリ・リ」の残響が遠ざかった静かな氷穴。最深部のショゴス王と対峙する前に、最後の一手を決めよう。',
+      restStory: '携帯食と鎮静剤を口にし、震える手と精神を立て直す。',
+      forgeStory: '氷結結晶のエネルギーを注ぎ込み、切り札を極限まで鍛える。',
+      eventTitle: '氷穴の奥を調べる',
+      eventDesc: '地下深淵の異変へ踏み込む',
+    },
+    armitage_camp: {
+      location: 'アーミテイジ博士の野営書斎',
+      story:
+        'ダニッチ村外れの小屋に、ミスカトニック大学のアーミテイジ博士が残した調査機材と秘薬が置かれている。霧が晴れる前に備えよう。',
+      restStory: '博士の鎮静薬を服用し、傷の手当てと休息を取る。',
+      forgeStory: 'ネクロノミコンの対抗術式をルーンカードへ書き加える。',
+      eventTitle: 'ウェイトリーの日記を調べる',
+      eventDesc: 'ダニッチの神話イベントへ進む',
+    },
+    whateley_attic: {
+      location: 'ウェイトリー家の屋根裏部屋',
+      story:
+        '崩れた梁の隙間に、旧き印で守られた小部屋が残っていた。階下から響く不気味な足音が遠のく間に支度を整えよう。',
+      restStory: '結界の内で息を整え、体と心の摩耗を癒やす。',
+      forgeStory: '古びた儀式具を使い、手持ちのルーンを強化する。',
+      eventTitle: '屋根裏の禁書を調べる',
+      eventDesc: '禁断の古文書イベントへ進む',
+    },
+    sentinel_stones: {
+      location: 'センチネル・ヒルの巨石の陰',
+      story:
+        '雷雲が渦巻く丘の中腹、古の石環が不思議と風雨を遮っている。頂上で待つ見えざる怪物との決戦へ備える刻だ。',
+      restStory: '石環の加護を借りて傷を癒やし、正気を固める。',
+      forgeStory: '稲妻の帯びた空気をルーンへ封じ込め、切り札を研ぎ澄ます。',
+      eventTitle: '巨石祭壇の異常を調べる',
+      eventDesc: '丘の異変へ踏み込む',
     },
   },
 };

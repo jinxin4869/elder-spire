@@ -4,6 +4,8 @@ const BOSS_PALETTES = {
   dagon_acolyte: { primary: '#5eead4', secondary: '#ff5d73', glow: 'rgba(94, 234, 212, 0.45)' },
   formless_spawn: { primary: '#c084fc', secondary: '#f43f5e', glow: 'rgba(192, 132, 252, 0.45)' },
   avatar_of_cthulhu: { primary: '#ff5d73', secondary: '#5eead4', glow: 'rgba(255, 93, 115, 0.5)' },
+  shoggoth_lord: { primary: '#38bdf8', secondary: '#4ade80', glow: 'rgba(56, 189, 248, 0.48)' },
+  dunwich_horror: { primary: '#a855f7', secondary: '#fde047', glow: 'rgba(168, 85, 247, 0.48)' },
 };
 
 function drawLightningBolt(ctx, x1, y1, x2, y2, color, width = 3) {

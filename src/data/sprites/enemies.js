@@ -212,4 +212,52 @@ export const ENEMY_SPRITES = {
       '............',
     ],
   },
+
+  giant_penguin: {
+    palette: {
+      W: '#f1f5f9', // albino plumage
+      S: '#94a3b8', // frost shadow
+      I: '#bae6fd', // icy glint
+      O: '#f59e0b', // pale beak
+      P: '#f472b6', // blind eyes
+    },
+    grid: [
+      '....WWWW....',
+      '...WWWWWW...',
+      '..WWPWWPWW..',
+      '..WWWOOWWW..',
+      '..SWWWWWWS..',
+      '.SSWWIWWISS.',
+      '.SSWWWWWWSS.',
+      '.SSWWWWWWSS.',
+      '..SWWWWWWS..',
+      '...SS..SS...',
+      '..OO....OO..',
+      '............',
+    ],
+  },
+
+  whateley_acolyte: {
+    palette: {
+      D: '#1e1b4b', // dark coat
+      V: '#5b21b6', // hood
+      G: '#fde047', // tome rune
+      E: '#a78bfa', // eyes
+      P: '#fef3c7', // parchment
+    },
+    grid: [
+      '....VVVV....',
+      '...VVVVVV...',
+      '..VVDDDDVV..',
+      '..VDEEDDV...',
+      '...VDDDD....',
+      '..VVVVVVV.P.',
+      '.VVVGVVPGGP.',
+      '.VVVVVVVPPP.',
+      '..DDDDDD....',
+      '..DD..DD....',
+      '..VV..VV....',
+      '............',
+    ],
+  },
 };

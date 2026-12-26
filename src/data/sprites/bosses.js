@@ -103,4 +103,71 @@ export const BOSS_SPRITES = {
       '....................',
     ],
   },
+
+  shoggoth_lord: {
+    palette: {
+      I: '#bae6fd', // frost crystal
+      C: '#38bdf8', // glacial cyan
+      B: '#0f172a', // abyssal ooze
+      M: '#1e3a5f', // ooze mid
+      G: '#4ade80', // toxic eyes
+      Y: '#fef08a', // eye core
+      P: '#a855f7', // eldritch shimmer
+    },
+    grid: [
+      '....I....II....I....',
+      '...IIC..CCCC..CII...',
+      '..CCBBBBBBBBBBBBCC..',
+      '.CBBMMGGGGGGGGMMBBC.',
+      '.BBMGYBGYGGYGBYGMBB.',
+      'BBMMBBBBBBBBBBBBMMBB',
+      'BBPBBGGYBBBBYGGPBBPB',
+      'BBMBBGYGBBBBGYYBMMBB',
+      'BBBBBBBBBBBBBBBBBBBB',
+      'BMMBBBBPBBBBPBBBBMMB',
+      'BBMGGYBBMMMBBGYGGMBB',
+      'BBMGYGBBBBBBBGYBGMBB',
+      '.BBBBBBBBBBBBBBBBBB.',
+      '.CBBBBMMBBBBMMBBBBC.',
+      '..CBBBBBBBBBBBBBBC..',
+      '..IBBB..BBBB..BBBI..',
+      '.IIB...BBBBBB...BII.',
+      '......BB....BB......',
+      '.....CC......CC.....',
+      '....................',
+    ],
+  },
+
+  dunwich_horror: {
+    palette: {
+      V: '#4c1d95', // phantom violet
+      P: '#a855f7', // spectral outline
+      L: '#e9d5ff', // pale mist
+      D: '#1e1b4b', // void core
+      G: '#fde047', // blazing eyes
+      R: '#f43f5e', // crimson maw
+    },
+    grid: [
+      '..P....PP..PP....P..',
+      '.PLP..PVVVVVVP..PLP.',
+      '..PVPVVDDDDDDVVPVP..',
+      '..PVDDGDDDDDDGDDVP..',
+      '.PVDDGGLDDDDLGGDDVP.',
+      '.PVDDDDDDDDDDDDDDVP.',
+      'PVDDVVDDGGGGDDVVDDVP',
+      'PVDDVDDDDDDDDDDVDDVP',
+      'P.VDDDRRRRRRRRDDDV.P',
+      '..VDDDGRRDRRGDDDDV..',
+      '..PVDDDDDDDDDDDDVP..',
+      '..PVVDDDDDDDDDDVVP..',
+      '.PV.VVDVDDDDVDVV.VP.',
+      'PV..VV.VVDDVV.VV..VP',
+      'P...V..V.VV.V..V...P',
+      '....P..P.VV.P..P....',
+      '...L...L.PP.L...L...',
+      '.........LL.........',
+      '....................',
+      '....................',
+    ],
+  },
 };

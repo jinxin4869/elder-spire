@@ -33,6 +33,26 @@ export const STORY_EVENTS = {
       { id: 'fortify', upgradeRandom: true },
     ],
   },
+  elder_murals: {
+    id: 'elder_murals',
+    stage: 1,
+    icon: 'scroll',
+    choices: [
+      { id: 'study', hpDelta: -6, sanDelta: -20, upgradeRandom: true, grantRare: true },
+      { id: 'sketch', hpDelta: 8, sanDelta: 10 },
+      { id: 'shatter', removeStarter: true },
+    ],
+  },
+  whateley_diary: {
+    id: 'whateley_diary',
+    stage: 2,
+    icon: 'book',
+    choices: [
+      { id: 'invoke', hpDelta: -8, sanDelta: -22, awakeningDelta: 50, grantRare: true },
+      { id: 'bless', hpDelta: 10, sanDelta: 12 },
+      { id: 'burn_pages', removeStarter: true, upgradeRandom: true },
+    ],
+  },
 };
 
 export function getEventForStage(stageId) {
