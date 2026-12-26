@@ -184,6 +184,100 @@
   margin-bottom: 18px;
 }
 
+/* Boss Defeat Chronicle & SAN-tier Ending Epilogue */
+.boss-chronicle-note {
+  margin: 0 auto 14px;
+  max-width: 560px;
+  padding: 10px 14px;
+  background: rgba(20, 18, 36, 0.78);
+  border: 1px solid #594b7a;
+  border-left: 3px solid var(--arcane);
+  text-align: left;
+}
+
+.boss-chronicle-note strong {
+  font-size: 13px;
+  color: #e9d5ff;
+}
+
+.boss-chronicle-note p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #d6dfdc;
+  font-style: italic;
+}
+
+.ending-chronicle-box {
+  margin: 0 auto 18px;
+  padding: 14px 16px;
+  border: 2px solid var(--border);
+  background: rgba(11, 20, 26, 0.85);
+  text-align: left;
+}
+
+.ending-chronicle-box.ending-lucid {
+  border-color: #38bdf8;
+  background: linear-gradient(150deg, rgba(14, 52, 74, 0.65), rgba(10, 22, 28, 0.9));
+}
+
+.ending-chronicle-box.ending-frayed {
+  border-color: #eab308;
+  background: linear-gradient(150deg, rgba(58, 44, 16, 0.65), rgba(15, 20, 30, 0.9));
+}
+
+.ending-chronicle-box.ending-madness {
+  border-color: #f43f5e;
+  background: linear-gradient(150deg, rgba(72, 16, 46, 0.75), rgba(22, 10, 32, 0.94));
+  box-shadow: 0 0 18px rgba(244, 63, 94, 0.28);
+}
+
+.ending-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.ending-badge {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  padding: 3px 8px;
+  border: 1px solid currentColor;
+}
+
+.ending-badge.badge-lucid {
+  color: #7dd3fc;
+}
+
+.ending-badge.badge-frayed {
+  color: #fde047;
+}
+
+.ending-badge.badge-madness {
+  color: #fda4af;
+}
+
+.ending-title {
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.ending-epilogue {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #e4eeec;
+}
+
+.ending-class-postscript {
+  margin: 0;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--muted);
+}
+
 .metric-card {
   background: rgba(0, 0, 0, 0.35);
   border: 1px solid var(--border);

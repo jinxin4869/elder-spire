@@ -1,5 +1,7 @@
 import { TOTAL_FLOORS } from '../data/stages.js';
 import { calculateRunScore } from '../engine/daily.js';
+import { resolveEnding } from '../engine/ending.js';
+import { MAX_SANITY } from '../engine/sanity.js';
 import { getDamageBreakdown } from '../engine/stats.js';
 import { t } from '../i18n/index.js';
 import PixelIcon from './PixelIcon.jsx';
@@ -15,6 +17,12 @@ export default function ResultScreen({
   const isVictory = run.outcome === 'victory';
   const breakdown = getDamageBreakdown(run.stats);
   const displayName = run.player.name || t(lang, 'title.defaultName');
+  const finalSanity = run.player.sanity ?? MAX_SANITY;
+  const ending = resolveEnding({
+    outcome: run.outcome,
+    sanity: finalSanity,
+    classId: run.player.classId,
+  });
   const score = calculateRunScore({
     floorReached: run.floor,
     victory: isVictory,
@@ -44,6 +52,29 @@ export default function ResultScreen({
             ? t(lang, 'result.victorySub', { name: displayName })
             : t(lang, 'result.defeatSub', { name: displayName, floor: run.floor })}
         </p>
+
+        {ending && (
+          <section className={`ending-chronicle-box ending-${ending.tone}`}>
+            <div className="ending-badge-row">
+              <span className={`ending-badge badge-${ending.tone} icon-label`}>
+                <PixelIcon name={ending.icon} size={14} />
+                <span>{t(lang, `endings.${ending.id}.badge`)}</span>
+              </span>
+              <strong className="ending-title">{t(lang, `endings.${ending.id}.title`)}</strong>
+            </div>
+            <p className="ending-epilogue">
+              {t(lang, `endings.${ending.id}.epilogue`, {
+                name: displayName,
+                sanity: finalSanity,
+              })}
+            </p>
+            <p className="ending-class-postscript">
+              {t(lang, `endings.classPostscript.${run.player.classId}.${ending.tier}`, {
+                name: displayName,
+              })}
+            </p>
+          </section>
+        )}
 
         {newlyUnlockedTitles.length > 0 && (
           <div className="unlocked-titles-banner" role="status">
@@ -79,6 +110,12 @@ export default function ResultScreen({
           <div className="metric-card">
             <span>{t(lang, 'result.totalBlock')}</span>
             <strong>{run.stats.totalBlockGained}</strong>
+          </div>
+          <div className="metric-card">
+            <span>SAN</span>
+            <strong>
+              {finalSanity} / {MAX_SANITY}
+            </strong>
           </div>
           <div className="metric-card">
             <span>{t(lang, 'daily.score')}</span>

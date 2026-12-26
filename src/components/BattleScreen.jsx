@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { resolveCard } from '../data/cards.js';
 import { AWAKENING_MAX, calculateAttackDamage } from '../engine/combat.js';
+import { isStageOpeningFloor } from '../engine/ending.js';
 import { t } from '../i18n/index.js';
 import BattleVfx from './BattleVfx.jsx';
 import CardView from './CardView.jsx';
@@ -171,6 +172,7 @@ function StatusRow({ entity, lang }) {
 
 export default function BattleScreen({
   lang,
+  floor = 1,
   stage,
   battle,
   animState,
@@ -180,6 +182,9 @@ export default function BattleScreen({
 }) {
   const { player, enemy, hand, drawPile, discardPile, exhaustPile = [], turn } = battle;
   const [activePile, setActivePile] = useState(null);
+  const [dismissedChapter, setDismissedChapter] = useState(null);
+  const showChapterNote =
+    isStageOpeningFloor(floor) && turn === 1 && dismissedChapter !== stage.key;
   const awakeningPct = Math.min(100, Math.round((player.awakening / AWAKENING_MAX) * 100));
   const hasUltimateInHand = hand.some((c) => resolveCard(c).type === 'ultimate');
 
@@ -213,6 +218,26 @@ export default function BattleScreen({
         <span className="stage-name">{t(lang, `stages.${stage.key}.name`)}</span>
         <span className="turn-badge">{t(lang, 'battle.turn', { turn })}</span>
       </div>
+
+      {showChapterNote && (
+        <aside className="chapter-journal-strip" aria-label="Chapter Chronicle">
+          <span className="chapter-journal-tag icon-label">
+            <PixelIcon name="scroll" size={13} />
+            <strong>{t(lang, `story.chapters.${stage.key}.chapter`)}</strong>
+          </span>
+          <span className="chapter-journal-text">
+            {t(lang, `story.chapters.${stage.key}.note`)}
+          </span>
+          <button
+            type="button"
+            className="chapter-dismiss-btn"
+            aria-label={t(lang, 'story.dismissNote')}
+            onClick={() => setDismissedChapter(stage.key)}
+          >
+            ×
+          </button>
+        </aside>
+      )}
 
       {ultimateNotice && (
         <div className="ultimate-banner icon-label" role="status">
