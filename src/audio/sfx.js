@@ -44,6 +44,39 @@ function playTone(freq, duration, type = 'square', volume = 0.08, delay = 0, sli
   osc.stop(now + duration);
 }
 
+function playNoiseBurst(duration, volume = 0.08, delay = 0, cutoffHz = 900) {
+  const ctx = getAudioContext();
+  if (!ctx || typeof ctx.createBuffer !== 'function') return;
+
+  const sampleRate = ctx.sampleRate || 44100;
+  const length = Math.max(1, Math.floor(sampleRate * duration));
+  const buffer = ctx.createBuffer(1, length, sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i += 1) {
+    data[i] = Math.random() * 2 - 1;
+  }
+
+  const now = ctx.currentTime + delay;
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(cutoffHz, now);
+  filter.frequency.exponentialRampToValueAtTime(120, now + duration);
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(volume, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+  src.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+
+  src.start(now);
+  src.stop(now + duration);
+}
+
 export function setMuted(value) {
   muted = Boolean(value);
 }
@@ -104,9 +137,12 @@ export const sfx = {
     playTone(233, 0.32, 'sawtooth', 0.08, 0.36, 140);
   },
   bossIntro() {
-    playTone(110, 0.28, 'sawtooth', 0.09, 0, 73);
-    playTone(146, 0.22, 'square', 0.07, 0.14, 98);
-    playTone(82, 0.42, 'sawtooth', 0.1, 0.32, 55);
+    // Thunder rumble + dual detuned abyssal roar + impact slam
+    playNoiseBurst(0.32, 0.09, 0.05, 1400);
+    playTone(130, 0.52, 'sawtooth', 0.1, 0.12, 38);
+    playTone(135, 0.52, 'sawtooth', 0.09, 0.14, 41);
+    playNoiseBurst(0.28, 0.12, 0.52, 800);
+    playTone(96, 0.46, 'square', 0.08, 0.54, 48);
   },
   bossFinisher() {
     // Hitstop impact + slow-motion descending resonance + victory chord

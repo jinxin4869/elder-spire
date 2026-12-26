@@ -272,22 +272,42 @@
 }
 
 
-/* Boss Entrance Intro Overlay */
+/* Boss Entrance Intro Overlay (GSAP + HTML5 Canvas) */
 .boss-intro-overlay {
   position: fixed;
   inset: 0;
   z-index: 35;
-  background: radial-gradient(circle at center, rgba(44, 12, 28, 0.92) 0%, rgba(4, 6, 12, 0.96) 75%);
+  background: radial-gradient(circle at center, rgba(44, 12, 28, 0.94) 0%, rgba(4, 6, 12, 0.98) 75%);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
   padding: 24px 16px;
   cursor: pointer;
-  animation: boss-intro-fade 0.3s ease-out;
+  overflow: hidden;
+}
+
+.boss-intro-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.boss-intro-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, #ffffff 0%, #ff5d73 45%, transparent 80%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .boss-intro-hazard {
+  position: relative;
+  z-index: 2;
   width: 100%;
   text-align: center;
   font-family: var(--font-pixel);
@@ -297,16 +317,18 @@
   color: #fff;
   background: repeating-linear-gradient(
     -45deg,
-    rgba(190, 18, 60, 0.85),
-    rgba(190, 18, 60, 0.85) 14px,
-    rgba(30, 10, 18, 0.9) 14px,
-    rgba(30, 10, 18, 0.9) 28px
+    rgba(190, 18, 60, 0.88),
+    rgba(190, 18, 60, 0.88) 14px,
+    rgba(30, 10, 18, 0.92) 14px,
+    rgba(30, 10, 18, 0.92) 28px
   );
   border-top: 2px solid var(--danger);
   border-bottom: 2px solid var(--danger);
 }
 
 .boss-intro-stage {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -315,8 +337,26 @@
   max-width: 640px;
 }
 
+.boss-intro-sprite-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .boss-intro-sprite {
-  animation: boss-descend 0.72s cubic-bezier(0.18, 0.89, 0.32, 1.15) forwards;
+  filter: drop-shadow(0 0 22px rgba(255, 93, 115, 0.55));
+}
+
+.boss-intro-glint {
+  position: absolute;
+  top: 28%;
+  width: 220px;
+  height: 6px;
+  background: linear-gradient(90deg, transparent, #ffffff 42%, #ff5d73 58%, transparent);
+  box-shadow: 0 0 20px #ff5d73, 0 0 8px #ffffff;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .boss-intro-epithet {
