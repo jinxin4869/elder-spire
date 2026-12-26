@@ -11,12 +11,14 @@ import EventScreen from './components/EventScreen.jsx';
 import HeaderBar from './components/HeaderBar.jsx';
 import ResultScreen from './components/ResultScreen.jsx';
 import RewardScreen from './components/RewardScreen.jsx';
+import SanityModal from './components/SanityModal.jsx';
 import StageBackdrop from './components/StageBackdrop.jsx';
 import TitleScreen from './components/TitleScreen.jsx';
 import TitlesModal from './components/TitlesModal.jsx';
 import TowerProgressBar from './components/TowerProgressBar.jsx';
 import UltimateCutIn from './components/UltimateCutIn.jsx';
 import { getStageForFloor, STAGES } from './data/stages.js';
+import { getSanityTier, MAX_SANITY } from './engine/sanity.js';
 import { useGameRun } from './hooks/useGameRun.js';
 import { useModals } from './hooks/useModals.js';
 import { loadInitialLang, saveLang } from './i18n/index.js';
@@ -61,9 +63,13 @@ export default function App() {
   };
 
   const currentStage = run ? getStageForFloor(run.floor) : STAGES[0];
+  const currentSanity = run
+    ? (run.battle ? run.battle.player.sanity : run.player.sanity) ?? MAX_SANITY
+    : MAX_SANITY;
+  const sanityTier = run ? getSanityTier(currentSanity) : 'lucid';
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell san-vignette-${sanityTier}`}>
       <StageBackdrop theme={currentStage.theme} />
 
       <div className="app-foreground">
@@ -75,6 +81,7 @@ export default function App() {
           run={run}
           equippedTitle={lifetimeStats.equippedTitle}
           onOpenDeck={() => modals.openModal('deck')}
+          onOpenSanity={() => modals.openModal('sanity')}
           onReturnTitle={() => {
             modals.closeModal();
             returnToTitle();
@@ -163,6 +170,10 @@ export default function App() {
 
         {modals.isOpen('deck') && run && (
           <DeckModal lang={lang} deck={run.deck} onClose={modals.closeModal} />
+        )}
+
+        {modals.isOpen('sanity') && run && (
+          <SanityModal lang={lang} sanity={currentSanity} onClose={modals.closeModal} />
         )}
 
         {modals.isOpen('analytics') && (

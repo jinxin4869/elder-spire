@@ -6,6 +6,7 @@ import { computeBattleStartRelicBonuses } from './relics.js';
 import { shuffle } from './rng.js';
 import {
   applySanityHitPenalty,
+  consumeSanity,
   getAwakeningPlayBonus,
   getSanityStartStrengthBonus,
   getSanityTier,
@@ -260,6 +261,13 @@ export function playCard(battle, cardUid, runStats, rng = Math.random) {
   }
   if (effects.energy) {
     nextPlayer.energy += effects.energy;
+  }
+  if (effects.sanCost) {
+    nextPlayer.sanity = consumeSanity(nextPlayer.sanity, effects.sanCost);
+    events.push({ type: 'player_san_loss', amount: effects.sanCost });
+  }
+  if (effects.awakening) {
+    nextPlayer.awakening = Math.min(AWAKENING_MAX, nextPlayer.awakening + effects.awakening);
   }
   if (effects.draw) {
     const drawn = drawCards(

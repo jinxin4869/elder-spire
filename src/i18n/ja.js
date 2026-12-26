@@ -139,6 +139,15 @@ export const ja = {
     sanity_tonic: { name: '鎮静の霊薬', desc: 'HPを{heal}回復しシールド{block}。（廃棄）' },
     lunar_ritual: { name: '月の儀式', desc: 'エナジー+{energy}。カードを{draw}枚引く。' },
     curse_bind: { name: '呪縛の一撃', desc: '{damage}ダメージ。敵に弱体{weak}付与。' },
+    eldritch_pact: { name: '深淵の契約', desc: 'SANを{sanCost}消費し、{damage}ダメージを与える。' },
+    forbidden_vision: {
+      name: '禁断の啓示',
+      desc: '0コスト。SANを{sanCost}消費し、{draw}枚引きエナジー+{energy}。',
+    },
+    madness_channel: {
+      name: '狂気の導管',
+      desc: 'SANを{sanCost}消費。覚醒+{awakening}、筋力+{strength}。',
+    },
     ult_eldritch_cleave: {
       name: '【必殺】ブレイブ・クリーヴ',
       desc: '{damage}ダメージ＋シールド{block}＋筋力+{strength}。（廃棄）',
@@ -227,6 +236,7 @@ export const ja = {
     diffMultiplier: '毒倍率',
     diffHeal: '回復',
     diffEnergy: 'エナジー',
+    diffAwakening: '覚醒',
     cancel: '戻る',
     noUpgradable: '強化できるカードがありません',
     altarTitle: '濡れた祭壇を調べる',
@@ -243,6 +253,17 @@ export const ja = {
       frayed: 'SAN低下：カード使用時の覚醒ゲージ +5 ボーナス',
       madness: '狂気状態：覚醒 +10 & 戦闘開始時 筋力+1 / 被弾時追加 2 ダメージ',
     },
+  },
+  sanityModal: {
+    title: 'SAN値（正気度）& エンディング分岐ガイド',
+    currentRoute: '現在の到達予定ルート',
+    tiersHeading: 'SAN 値ティア別の戦闘効果 & 15F エンディング分岐',
+    howToLowerTitle: 'SAN 値を意図的に減らす方法（裏ルート向け）',
+    howToLowerBody:
+      '禁断カード（深淵の契約・禁断の啓示・狂気の導管）の使用、神話イベントでの危険な選択（SAN -10〜-25）、または敵からのHP被弾で減少します。',
+    howToRestoreTitle: 'SAN 値を回復・維持する方法（明晰ルート向け）',
+    howToRestoreBody:
+      'キャンプでの休息（+25）、鎮静の霊薬（+15）、遺物「ミスカトニックの提灯」（勝利時 +8）、神話イベントでの穏健な選択（+10〜+12）で回復できます。',
   },
   relics: {
     label: '所持レリック',
@@ -274,17 +295,17 @@ export const ja = {
       title: 'インスマスの濡れた祭壇',
       body: '潮風に濡れた石段の脇に、深海の神へ捧げられた古い祭壇が佇んでいる。黒曜石の器からは青白い燐光が立ち上っている。',
       choices: {
-        pray: { label: '血を捧げて祈る', effect: 'HP -6 / クラス別レアカード1枚獲得' },
-        meditate: { label: '潮騒に耳を澄ます', effect: '覚醒ゲージ +40 で次の戦いへ' },
-        leave: { label: '静かに立ち去る', effect: 'HP +6 回復' },
+        pray: { label: '血を捧げて祈る', effect: 'HP -6 / SAN -18 / クラス別レアカード1枚獲得' },
+        meditate: { label: '潮騒に耳を澄ます', effect: 'SAN -10 / 覚醒ゲージ +40 で次の戦いへ' },
+        leave: { label: '静かに立ち去る', effect: 'HP +6 / SAN +10 回復' },
       },
     },
     necronomicon_fragment: {
       title: 'ネクロノミコンの断片',
       body: '禁断の古文書庫の奥で、革装丁から千切れた数頁が宙に浮かびながら囁いている。読む者の理性を削る代わりに強大な秘術を授けるという。',
       choices: {
-        decipher: { label: '禁書を解読する', effect: 'HP -8 / ランダム1枚強化 + レアカード1枚獲得' },
-        seal: { label: '旧き印で封印する', effect: 'HP +12 回復' },
+        decipher: { label: '禁書を解読する', effect: 'HP -8 / SAN -22 / ランダム1枚強化 + レアカード1枚獲得' },
+        seal: { label: '旧き印で封印する', effect: 'HP +12 / SAN +12 回復' },
         burn: { label: '異端の頁を焼き払う', effect: '初期カード1枚を削除（デッキ圧縮）' },
       },
     },
@@ -292,8 +313,8 @@ export const ja = {
       title: '囁く星辰の祭壇',
       body: 'ルルイエの歪んだ回廊に星々の軌道が投影されている。深淵の鼓動と共鳴すれば、秘めた覚醒の力が一気に溢れ出しそうだ。',
       choices: {
-        embrace: { label: '星辰の声を受け入れる', effect: 'HP -6 / 覚醒ゲージ +60' },
-        purge: { label: '雑念を祓う', effect: '初期カード1枚削除 + HP +8 回復' },
+        embrace: { label: '星辰の声を受け入れる', effect: 'HP -6 / SAN -25 / 覚醒ゲージ +60' },
+        purge: { label: '雑念を祓う', effect: '初期カード1枚削除 + HP +8 / SAN +12 回復' },
         fortify: { label: 'ルーンを練り上げる', effect: 'デッキのランダム1枚を「+」強化' },
       },
     },

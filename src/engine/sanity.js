@@ -31,6 +31,10 @@ export function restoreSanity(currentSanity, amount) {
   return Math.min(MAX_SANITY, (currentSanity ?? MAX_SANITY) + amount);
 }
 
+export function consumeSanity(currentSanity, amount) {
+  return Math.max(0, (currentSanity ?? MAX_SANITY) - amount);
+}
+
 /**
  * Applies SAN loss when the player takes unblocked HP damage, plus madness recoil if applicable.
  */

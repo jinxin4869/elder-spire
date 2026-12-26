@@ -539,6 +539,134 @@
   background: rgba(15, 29, 36, 0.65);
 }
 
+/* Sanity Guide Modal */
+.sanity-meter-card {
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  background: rgba(10, 18, 24, 0.85);
+  margin-bottom: 14px;
+}
+
+.sanity-meter-card.san-lucid {
+  border-color: #0e7490;
+}
+
+.sanity-meter-card.san-frayed {
+  border-color: #ca8a04;
+}
+
+.sanity-meter-card.san-madness {
+  border-color: #e11d48;
+  background: rgba(88, 16, 40, 0.45);
+}
+
+.sanity-meter-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.sanity-meter-track {
+  height: 10px;
+  background: #0d151b;
+  border: 1px solid var(--border);
+}
+
+.sanity-meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #e11d48, #a855f7, #38bdf8);
+  transition: width 0.25s ease;
+}
+
+.sanity-section {
+  margin-bottom: 14px;
+}
+
+.sanity-section h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--gold);
+}
+
+.sanity-tier-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sanity-tier-row {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  background: rgba(12, 22, 28, 0.72);
+}
+
+.sanity-tier-row.is-active {
+  border-width: 2px;
+  border-color: var(--gold);
+  box-shadow: 0 0 12px rgba(246, 196, 83, 0.25);
+}
+
+.sanity-tier-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+
+.sanity-ending-tag {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--accent);
+}
+
+.sanity-tier-desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.sanity-howto-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 0;
+}
+
+.sanity-howto-card {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  background: rgba(10, 18, 24, 0.75);
+}
+
+.sanity-howto-card.is-decrease {
+  border-left: 3px solid #f43f5e;
+}
+
+.sanity-howto-card.is-restore {
+  border-left: 3px solid #38bdf8;
+}
+
+.sanity-howto-card h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.sanity-howto-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
 .equipped-title-prefix {
   color: var(--gold);
 }
