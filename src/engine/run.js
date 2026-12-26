@@ -1,9 +1,11 @@
 import { CLASSES } from '../data/classes.js';
 import { getEventForStage } from '../data/events.js';
 import { DEFAULT_PALETTE_ID } from '../data/palettes.js';
-import { RELIC_IDS, RELICS } from '../data/relics.js';
+import { RELIC_IDS } from '../data/relics.js';
 import { getFloorType, getStageForFloor, TOTAL_FLOORS } from '../data/stages.js';
-import { createBattleState, MAX_SANITY } from './combat.js';
+import { createBattleState } from './combat.js';
+import { applyVictoryRelics } from './relics.js';
+import { MAX_SANITY, restoreSanity } from './sanity.js';
 import {
   createCardInstance,
   createStarterDeck,
@@ -81,25 +83,7 @@ export function syncPlayerFromBattle(run, battle) {
 }
 
 export function handleBattleVictory(run, battle, stats, rng = Math.random) {
-  let updatedPlayer = syncPlayerFromBattle(run, battle);
-
-  // Apply post-battle victory relics (e.g., Miskatonic Lantern)
-  for (const relicId of updatedPlayer.relics || []) {
-    const relic = RELICS[relicId];
-    if (!relic) continue;
-    if (relic.victoryHeal) {
-      updatedPlayer = {
-        ...updatedPlayer,
-        hp: Math.min(updatedPlayer.maxHp, updatedPlayer.hp + relic.victoryHeal),
-      };
-    }
-    if (relic.victorySanity) {
-      updatedPlayer = {
-        ...updatedPlayer,
-        sanity: Math.min(MAX_SANITY, (updatedPlayer.sanity ?? MAX_SANITY) + relic.victorySanity),
-      };
-    }
-  }
+  const updatedPlayer = applyVictoryRelics(syncPlayerFromBattle(run, battle));
 
   // Final boss on 15F defeated
   if (run.floor >= TOTAL_FLOORS) {
@@ -239,7 +223,7 @@ export function applyCampRest(run, rng = Math.random) {
   const nextPlayer = {
     ...run.player,
     hp: Math.min(run.player.maxHp, run.player.hp + healAmount),
-    sanity: Math.min(MAX_SANITY, (run.player.sanity ?? MAX_SANITY) + 25),
+    sanity: restoreSanity(run.player.sanity, 25),
   };
   return advanceToFloor({ ...run, player: nextPlayer }, run.floor + 1, rng);
 }
