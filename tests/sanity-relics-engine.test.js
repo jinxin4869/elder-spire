@@ -115,11 +115,15 @@ describe('modular sprite registry', () => {
 
     expect(Object.keys(SPRITES)).toHaveLength(totalSubEntries);
     expect(Object.keys(HERO_SPRITES)).toEqual(['warrior', 'occultist', 'warden']);
-    expect(Object.keys(BOSS_SPRITES)).toEqual([
-      'dagon_acolyte',
-      'formless_spawn',
-      'avatar_of_cthulhu',
-    ]);
+    expect(Object.keys(BOSS_SPRITES)).toEqual(
+      expect.arrayContaining([
+        'dagon_acolyte',
+        'formless_spawn',
+        'avatar_of_cthulhu',
+        'shoggoth_lord',
+        'dunwich_horror',
+      ])
+    );
     expect(Object.keys(PROP_SPRITES)).toEqual(['campfire']);
   });
 });

@@ -61,6 +61,30 @@ export const en = {
       name: "Stage 3: R'lyeh Abyss",
       desc: 'Warped geometry near the summit. Survive relentless strikes and face the Avatar.',
     },
+    antarctic_base: {
+      name: 'Stage 1: Antarctic Lake Camp',
+      desc: 'Howling polar blizzard and fossilized mysteries at the foot of the Mountains.',
+    },
+    elder_city: {
+      name: 'Stage 2: Frozen Star-City of the Elder Things',
+      desc: 'Eons-old five-pointed towers carved with pre-human history.',
+    },
+    tekeli_abyss: {
+      name: 'Stage 3: Subglacial Abyss of Tekeli-li',
+      desc: 'Pitch-black caverns where the primordial Shoggoth Lord stirs.',
+    },
+    dunwich_village: {
+      name: 'Stage 1: Mist-Shrouded Dunwich Road',
+      desc: 'Decaying hills and uneasy whippoorwills beyond the forgotten valley.',
+    },
+    whateley_house: {
+      name: 'Stage 2: The Decayed Whateley Farmhouse',
+      desc: 'Boarded rooms reeking of forbidden rites and torn Grimoire pages.',
+    },
+    sentinel_hill: {
+      name: 'Stage 3: Megalithic Altar of Sentinel Hill',
+      desc: 'Beneath crackling thunder, the unseen Spawn of Yog-Sothoth manifests.',
+    },
   },
   header: {
     floor: 'FL {floor}/{total}',
@@ -175,6 +199,10 @@ export const en = {
     star_spawn: 'Star-Spawn',
     elder_thing: 'Elder Thing',
     avatar_of_cthulhu: 'Avatar of Cthulhu',
+    giant_penguin: 'Albino Giant Penguin',
+    whateley_acolyte: 'Whateley Cultist',
+    shoggoth_lord: 'Primordial Shoggoth Lord',
+    dunwich_horror: 'The Dunwich Horror',
   },
   bossIntro: {
     warning: '⚠ WARNING · FLOOR {floor} BOSS ENCOUNTER ⚠',
@@ -191,6 +219,14 @@ export const en = {
       avatar_of_cthulhu: {
         epithet: "Dreaming Sovereign of R'lyeh",
         quote: '"Ph’nglui mglw’nafh... The ancient shadow awakens!"',
+      },
+      shoggoth_lord: {
+        epithet: 'Abyssal Protoplasm of the Ice',
+        quote: '"Tekeli-li! Tekeli-li! A thousand glowing eyes surge through the glacier!"',
+      },
+      dunwich_horror: {
+        epithet: 'Unseen Spawn of Yog-Sothoth',
+        quote: '"Father... open the gate! The sky above Sentinel Hill tears wide!"',
       },
     },
   },
@@ -373,6 +409,24 @@ export const en = {
         fortify: { label: 'Temper Your Runes', effect: 'Upgrade 1 random card to "+"' },
       },
     },
+    elder_murals: {
+      title: 'Bas-Reliefs of the Elder Things',
+      body: 'Five-pointed stone walls recount pre-human Earth and the Shoggoth rebellion in chilling clarity. Studying them fractures sanity yet reveals lost craft.',
+      choices: {
+        study: { label: 'Decipher the Murals', effect: '-6 HP / -20 SAN / Upgrade 1 card & Gain 1 Rare' },
+        sketch: { label: 'Record from Afar', effect: 'Restore +8 HP & +10 SAN' },
+        shatter: { label: 'Discard Excess Gear', effect: 'Remove 1 starter card (deck thinning)' },
+      },
+    },
+    whateley_diary: {
+      title: 'Wilbur Whateley’s Cipher Diary',
+      body: 'Hidden beneath rotting floorboards lies a dense notebook detailing the Sentinel Hill summoning in frantic ciphered script.',
+      choices: {
+        invoke: { label: 'Chant the Ciphered Rite', effect: '-8 HP / -22 SAN / +50 Awakening & Gain 1 Rare' },
+        bless: { label: 'Scatter Armitage’s Powder', effect: 'Restore +10 HP & +12 SAN' },
+        burn_pages: { label: 'Burn Pages & Temper Runes', effect: 'Remove 1 starter & Upgrade 1 random card' },
+      },
+    },
   },
   deckModal: {
     title: 'Current Deck ({count} / {max})',
@@ -464,6 +518,30 @@ export const en = {
         chapter: 'CHAPTER III · R’LYEH ABYSS',
         note: 'Field Note: The angles of the pillars reject sight itself. Something vast stirs above as the stars align.',
       },
+      antarctic_base: {
+        chapter: 'CHAPTER I · ANTARCTIC CAMP',
+        note: 'Field Note: Black peaks pierce the polar gale. Radio contact with Lake’s drilling camp went dead an hour ago.',
+      },
+      elder_city: {
+        chapter: 'CHAPTER II · FROZEN STAR-CITY',
+        note: 'Field Note: Cyclopean five-pointed monoliths shelter murals older than human history.',
+      },
+      tekeli_abyss: {
+        chapter: 'CHAPTER III · TEKELI-LI ABYSS',
+        note: 'Field Note: A piping "Tekeli-li!" echoes up the ice tunnel as a boiling mass of iridescent eyes rises.',
+      },
+      dunwich_village: {
+        chapter: 'CHAPTER I · DUNWICH VILLAGE',
+        note: 'Field Note: Arrived in fog-choked Dunwich at Miskatonic’s request. Locals refuse to speak the Whateley name.',
+      },
+      whateley_house: {
+        chapter: 'CHAPTER II · WHATELEY HOUSE',
+        note: 'Field Note: The upper floor was gutted from within to house something far larger than any mortal creature.',
+      },
+      sentinel_hill: {
+        chapter: 'CHAPTER III · SENTINEL HILL',
+        note: 'Field Note: Clutching Armitage’s powder, we climb into the thunder-lit ring of standing stones.',
+      },
     },
     bossClear: {
       1: {
@@ -543,6 +621,14 @@ export const en = {
       title: 'Shadow over Innsmouth & The Elder Spire',
       summary: 'Classic 15F ascent from Innsmouth Crypts through the Archive to R’lyeh.',
     },
+    mountains_of_madness: {
+      title: 'At the Mountains of Madness',
+      summary: 'Brave the Antarctic blizzard and frozen Elder City to face the Shoggoth Lord.',
+    },
+    dunwich_horror: {
+      title: 'The Dunwich Horror',
+      summary: 'Track the unseen Spawn from misty Dunwich Village to Sentinel Hill.',
+    },
   },
   campScenes: {
     innsmouth_chapel: {
@@ -571,6 +657,60 @@ export const en = {
       forgeStory: 'Draw resonance from the carved star-charts to sharpen one key card.',
       eventTitle: 'Inspect the Star-Pulse',
       eventDesc: 'Follow the eerie astral resonance',
+    },
+    antarctic_tent: {
+      location: 'Antarctic Base Windbreak Tent',
+      story:
+        'While the polar gale batters the canvas, a kerosene stove casts warm amber light across your gear. Recover before pushing toward the mountains.',
+      restStory: 'Warm yourself with rations and blankets, restoring body and mind.',
+      forgeStory: 'Inlay star-shaped mineral shards into one rune to strengthen it.',
+      eventTitle: 'Inspect the Ancient Murals',
+      eventDesc: 'Enter the Elder Things mural encounter',
+    },
+    mural_chamber: {
+      location: 'Star-City Mural Gallery',
+      story:
+        'Beyond the wind-scoured archway lies an eerie alcove illuminated by faint pale frost-light. Take a moment to rest or study the carvings.',
+      restStory: 'Lean against the basalt pillar and steady your mind against the cold.',
+      forgeStory: 'Trace Elder geometries to refine one card in your deck.',
+      eventTitle: 'Examine the Deeper Reliefs',
+      eventDesc: 'Venture into the archive of the frozen city',
+    },
+    glacial_fissure: {
+      location: 'Subglacial Ice Fissure',
+      story:
+        'The piping cry of "Tekeli-li" fades momentarily down the cavern. Prepare for the primordial horror waiting below.',
+      restStory: 'Take sedatives and rations to brace for the final descent.',
+      forgeStory: 'Infuse glacial crystal power into one decisive card.',
+      eventTitle: 'Peer into the Ice Chasm',
+      eventDesc: 'Face the whispering resonance below',
+    },
+    armitage_camp: {
+      location: 'Dr. Armitage’s Field Study',
+      story:
+        'At the edge of Dunwich, Dr. Armitage’s lantern illuminates vials of counter-powder and annotated pages from Miskatonic Library.',
+      restStory: 'Drink soothing tonic and dress your wounds before night deepens.',
+      forgeStory: 'Inscribe Armitage’s counter-sigils onto a rune in your deck.',
+      eventTitle: 'Inspect Whateley’s Cipher Diary',
+      eventDesc: 'Enter the Dunwich Mythos encounter',
+    },
+    whateley_attic: {
+      location: 'Whateley Farmhouse Attic',
+      story:
+        'Behind chalked Elder Signs lies a quiet loft untouched by the devastation below. Use this brief pause wisely.',
+      restStory: 'Rest within the chalk ward to recover HP and calm frayed nerves.',
+      forgeStory: 'Rework your deck’s runes using confiscated occult notes.',
+      eventTitle: 'Examine the Torn Grimoire',
+      eventDesc: 'Investigate the whispering tome fragments',
+    },
+    sentinel_stones: {
+      location: 'Shelter of the Standing Stones',
+      story:
+        'Halfway up Sentinel Hill, ancient monoliths break the storm wind. The unseen horror awaits just beyond the ridge.',
+      restStory: 'Catch your breath beneath the stones and steady your sanity.',
+      forgeStory: 'Channel the storm-charged air into one final rune upgrade.',
+      eventTitle: 'Inspect the Altar Ring',
+      eventDesc: 'Step into the astral anomaly atop the hill',
     },
   },
 };

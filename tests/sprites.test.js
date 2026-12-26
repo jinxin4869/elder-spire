@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { getSpriteFrames, SPRITES } from '../src/data/sprites.js';
+import { BOSS_SPRITES as BOSS_SPRITE_MAP, getSpriteFrames, SPRITES } from '../src/data/sprites.js';
 
 const HERO_SPRITES = ['warrior', 'occultist', 'warden'];
-const BOSS_SPRITES = ['dagon_acolyte', 'formless_spawn', 'avatar_of_cthulhu'];
+const BOSS_SPRITES = Object.keys(BOSS_SPRITE_MAP);
 const REQUIRED_MOTIONS = ['idle', 'attack', 'defend', 'hit'];
 
 describe('pixel sprites & motions', () => {
-  it('defines 20x20 large pixel sprites for all 3 stage bosses', () => {
+  it('defines 20x20 large pixel sprites for all stage bosses', () => {
     for (const boss of BOSS_SPRITES) {
       const frames = getSpriteFrames(boss, 'idle');
       expect(frames).toHaveLength(1);

@@ -156,4 +156,56 @@ export const ENEMIES = {
       { kind: 'attack_poison', damage: 11, poison: 3 },
     ],
   },
+
+  // === Scenario: At the Mountains of Madness & The Dunwich Horror ===
+  giant_penguin: {
+    id: 'giant_penguin',
+    sprite: 'giant_penguin',
+    stage: 1,
+    isBoss: false,
+    maxHp: 28,
+    pattern: [
+      { kind: 'attack', damage: 6 },
+      { kind: 'defend_attack', block: 6, damage: 4 },
+      { kind: 'attack', damage: 8 },
+    ],
+  },
+  whateley_acolyte: {
+    id: 'whateley_acolyte',
+    sprite: 'whateley_acolyte',
+    stage: 1,
+    isBoss: false,
+    maxHp: 26,
+    pattern: [
+      { kind: 'buff', strength: 1, block: 4 },
+      { kind: 'attack_debuff', damage: 5, weak: 1 },
+      { kind: 'attack', damage: 7 },
+    ],
+  },
+  shoggoth_lord: {
+    id: 'shoggoth_lord',
+    sprite: 'shoggoth_lord',
+    stage: 3,
+    isBoss: true,
+    maxHp: 140,
+    pattern: [
+      { kind: 'defend_attack', block: 14, damage: 10 },
+      { kind: 'attack_poison', damage: 12, poison: 3 },
+      { kind: 'buff', strength: 2, block: 14 },
+      { kind: 'attack', damage: 9, hits: 2 },
+    ],
+  },
+  dunwich_horror: {
+    id: 'dunwich_horror',
+    sprite: 'dunwich_horror',
+    stage: 3,
+    isBoss: true,
+    maxHp: 138,
+    pattern: [
+      { kind: 'debuff', weak: 2, block: 16 },
+      { kind: 'attack', damage: 18 },
+      { kind: 'buff', strength: 2, block: 12 },
+      { kind: 'attack_debuff', damage: 11, hits: 2, weak: 1 },
+    ],
+  },
 };
