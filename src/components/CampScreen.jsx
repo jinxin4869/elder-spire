@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { getUpgradableCards } from '../engine/deck.js';
 import { t } from '../i18n/index.js';
 import CardView from './CardView.jsx';
+import PixelIcon from './PixelIcon.jsx';
 import PixelSprite from './PixelSprite.jsx';
 
 export default function CampScreen({ lang, run, onRest, onUpgrade, onExploreEvent }) {
@@ -21,7 +22,10 @@ export default function CampScreen({ lang, run, onRest, onUpgrade, onExploreEven
         {mode === 'choose' ? (
           <div className="camp-choices">
             <button type="button" className="camp-option" onClick={onRest}>
-              <strong>🔥 {t(lang, 'camp.restTitle')}</strong>
+              <strong className="icon-label">
+                <PixelIcon name="flame" size={15} />
+                <span>{t(lang, 'camp.restTitle')}</span>
+              </strong>
               <span>{t(lang, 'camp.restDesc', { heal: healAmount })}</span>
             </button>
 
@@ -31,7 +35,10 @@ export default function CampScreen({ lang, run, onRest, onUpgrade, onExploreEven
               disabled={upgradable.length === 0}
               onClick={() => setMode('upgrade')}
             >
-              <strong>⚒️ {t(lang, 'camp.forgeTitle')}</strong>
+              <strong className="icon-label">
+                <PixelIcon name="anvil" size={15} />
+                <span>{t(lang, 'camp.forgeTitle')}</span>
+              </strong>
               <span>
                 {upgradable.length > 0
                   ? t(lang, 'camp.forgeDesc')
@@ -41,7 +48,10 @@ export default function CampScreen({ lang, run, onRest, onUpgrade, onExploreEven
 
             {onExploreEvent && run.floor === 3 && (
               <button type="button" className="camp-option camp-option-mythos" onClick={onExploreEvent}>
-                <strong>🌊 {t(lang, 'camp.altarTitle')}</strong>
+                <strong className="icon-label">
+                  <PixelIcon name="wave" size={15} />
+                  <span>{t(lang, 'camp.altarTitle')}</span>
+                </strong>
                 <span>{t(lang, 'camp.altarDesc')}</span>
               </button>
             )}

@@ -230,3 +230,23 @@ body,
   border-color: var(--accent);
 }
 
+/* Inline 8x8 Pixel SVG Icons */
+.pixel-icon {
+  display: inline-block;
+  vertical-align: -2px;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+.icon-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dmg-popup {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+

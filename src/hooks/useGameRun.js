@@ -205,7 +205,7 @@ export function useGameRun() {
           playerPopup: healEvent
             ? { text: `+${healEvent.amount} HP`, tone: 'heal' }
             : blockEvent
-              ? { text: `+${blockEvent.amount} 🛡️`, tone: 'block' }
+              ? { text: `+${blockEvent.amount}`, icon: 'shield', tone: 'block' }
               : null,
           vfx,
           shake: isUltimate || totalDmg >= 15,
@@ -262,7 +262,7 @@ export function useGameRun() {
           : totalIncoming > 0
             ? { text: 'BLOCKED', tone: 'block' }
             : null,
-      enemyPopup: poisonEvent ? { text: `☠️ -${poisonEvent.amount}`, tone: 'poison' } : null,
+      enemyPopup: poisonEvent ? { text: `-${poisonEvent.amount}`, icon: 'skull', tone: 'poison' } : null,
     });
 
     if (ultEvent) {

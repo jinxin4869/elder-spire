@@ -2,6 +2,7 @@ import { RELICS } from '../data/relics.js';
 import { createCardInstance } from '../engine/deck.js';
 import { t } from '../i18n/index.js';
 import CardView from './CardView.jsx';
+import PixelIcon from './PixelIcon.jsx';
 
 export default function RewardScreen({
   lang,
@@ -17,15 +18,18 @@ export default function RewardScreen({
       <div className="panel-box reward-panel">
         <h2 className="panel-title">{t(lang, 'reward.victory', { floor })}</h2>
         {stageClearHeal > 0 && (
-          <p className="stage-clear-note">
-            ✨ {t(lang, 'reward.stageClear', { stage: stageId, heal: stageClearHeal })}
+          <p className="stage-clear-note icon-label">
+            <PixelIcon name="sparkle" size={15} />
+            <span>{t(lang, 'reward.stageClear', { stage: stageId, heal: stageClearHeal })}</span>
           </p>
         )}
         {newRelicId && (
           <div className="relic-reward-banner">
-            <strong>
-              {RELICS[newRelicId]?.icon} {t(lang, 'relics.acquired')}:{' '}
-              {t(lang, `relics.${newRelicId}.name`)}
+            <strong className="icon-label">
+              <PixelIcon name={RELICS[newRelicId]?.icon} size={16} />
+              <span>
+                {t(lang, 'relics.acquired')}: {t(lang, `relics.${newRelicId}.name`)}
+              </span>
             </strong>
             <span>{t(lang, `relics.${newRelicId}.desc`)}</span>
           </div>

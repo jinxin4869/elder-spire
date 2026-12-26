@@ -5,27 +5,27 @@
 export const RELICS = {
   elder_pendant: {
     id: 'elder_pendant',
-    icon: '⭐',
+    icon: 'star',
     startBlock: 5,
   },
   silver_key: {
     id: 'silver_key',
-    icon: '🗝️',
+    icon: 'key',
     startDraw: 1,
   },
   shining_trapezohedron: {
     id: 'shining_trapezohedron',
-    icon: '💎',
+    icon: 'gem',
     startAwakening: 20,
   },
   innsmouth_tiara: {
     id: 'innsmouth_tiara',
-    icon: '👑',
+    icon: 'crown',
     startStrength: 1,
   },
   miskatonic_lantern: {
     id: 'miskatonic_lantern',
-    icon: '🏮',
+    icon: 'lantern',
     victoryHeal: 4,
     victorySanity: 8,
   },

@@ -1,11 +1,12 @@
 import { getFloorType, STAGES } from '../data/stages.js';
 import { t } from '../i18n/index.js';
+import PixelIcon from './PixelIcon.jsx';
 
 const FLOOR_ICON = {
-  combat: '⚔️',
-  camp: '🔥',
-  event: '❓',
-  boss: '💀',
+  combat: 'sword',
+  camp: 'flame',
+  event: 'question',
+  boss: 'boss_skull',
 };
 
 /**
@@ -34,7 +35,10 @@ export default function TowerProgressBar({ currentFloor, lang }) {
                   className={`minimap-node state-${state} type-${type}`}
                 >
                   <span className="minimap-icon">
-                    {state === 'cleared' ? '✓' : FLOOR_ICON[type]}
+                    <PixelIcon
+                      name={state === 'cleared' ? 'check' : FLOOR_ICON[type]}
+                      size={12}
+                    />
                   </span>
                   <span className="minimap-floor-num">{floor}</span>
                 </span>

@@ -6,7 +6,7 @@ export const STORY_EVENTS = {
   drowned_altar: {
     id: 'drowned_altar',
     stage: 1,
-    icon: '🌊',
+    icon: 'wave',
     choices: [
       { id: 'pray', hpDelta: -6, grantRare: true },
       { id: 'meditate', awakeningDelta: 40 },
@@ -16,7 +16,7 @@ export const STORY_EVENTS = {
   necronomicon_fragment: {
     id: 'necronomicon_fragment',
     stage: 2,
-    icon: '📜',
+    icon: 'scroll',
     choices: [
       { id: 'decipher', hpDelta: -8, upgradeRandom: true, grantRare: true },
       { id: 'seal', hpDelta: 12 },
@@ -26,7 +26,7 @@ export const STORY_EVENTS = {
   whispering_stars: {
     id: 'whispering_stars',
     stage: 3,
-    icon: '🌌',
+    icon: 'stars',
     choices: [
       { id: 'embrace', hpDelta: -6, awakeningDelta: 60 },
       { id: 'purge', removeStarter: true, hpDelta: 8 },

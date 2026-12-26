@@ -4,45 +4,104 @@ import { AWAKENING_MAX, calculateAttackDamage } from '../engine/combat.js';
 import { t } from '../i18n/index.js';
 import BattleVfx from './BattleVfx.jsx';
 import CardView from './CardView.jsx';
+import PixelIcon from './PixelIcon.jsx';
 import PixelSprite from './PixelSprite.jsx';
 
-function formatIntent(lang, enemy) {
+function EnemyIntent({ lang, enemy }) {
   const { intent } = enemy;
-  if (!intent) return '';
+  if (!intent) return null;
 
   const dmg = intent.damage ? calculateAttackDamage(intent.damage, enemy, {}) : 0;
 
   if (intent.kind === 'attack' && intent.hits > 1) {
-    return `⚔️ ${t(lang, 'battle.intentMultiAttack', { damage: dmg, hits: intent.hits })}`;
+    return (
+      <span className="icon-label">
+        <PixelIcon name="sword" size={14} />
+        <span>{t(lang, 'battle.intentMultiAttack', { damage: dmg, hits: intent.hits })}</span>
+      </span>
+    );
   }
   if (intent.kind === 'attack') {
-    return `⚔️ ${t(lang, 'battle.intentAttack', { damage: dmg })}`;
+    return (
+      <span className="icon-label">
+        <PixelIcon name="sword" size={14} />
+        <span>{t(lang, 'battle.intentAttack', { damage: dmg })}</span>
+      </span>
+    );
   }
   if (intent.kind === 'defend') {
-    return `🛡️ ${t(lang, 'battle.intentDefend', { block: intent.block })}`;
+    return (
+      <span className="icon-label">
+        <PixelIcon name="shield" size={14} />
+        <span>{t(lang, 'battle.intentDefend', { block: intent.block })}</span>
+      </span>
+    );
   }
   if (intent.kind === 'defend_attack') {
-    return `⚔️${dmg} / 🛡️+${intent.block}`;
+    return (
+      <span className="icon-label">
+        <PixelIcon name="sword" size={14} />
+        <span>{dmg}</span>
+        <span>/</span>
+        <PixelIcon name="shield" size={14} />
+        <span>+{intent.block}</span>
+      </span>
+    );
   }
   if (intent.kind === 'buff') {
-    const parts = [];
-    if (intent.strength) parts.push(`🔥+${intent.strength}`);
-    if (intent.block) parts.push(`🛡️+${intent.block}`);
-    return `${t(lang, 'battle.intentBuff')} (${parts.join(' ')})`;
+    return (
+      <span className="icon-label">
+        <span>{t(lang, 'battle.intentBuff')} (</span>
+        {intent.strength ? (
+          <span className="icon-label">
+            <PixelIcon name="flame" size={13} />
+            <span>+{intent.strength}</span>
+          </span>
+        ) : null}
+        {intent.block ? (
+          <span className="icon-label">
+            <PixelIcon name="shield" size={13} />
+            <span>+{intent.block}</span>
+          </span>
+        ) : null}
+        <span>)</span>
+      </span>
+    );
   }
   if (intent.kind === 'debuff') {
-    return `👁️ ${t(lang, 'battle.intentDebuff')}`;
+    return (
+      <span className="icon-label">
+        <PixelIcon name="eye" size={14} />
+        <span>{t(lang, 'battle.intentDebuff')}</span>
+      </span>
+    );
   }
   if (intent.kind === 'drain') {
-    return `🩸 ${t(lang, 'battle.intentDrain', { damage: dmg })}`;
+    return (
+      <span className="icon-label">
+        <PixelIcon name="blood" size={14} />
+        <span>{t(lang, 'battle.intentDrain', { damage: dmg })}</span>
+      </span>
+    );
   }
   if (intent.kind === 'attack_poison') {
-    return `☠️ ${t(lang, 'battle.intentPoison', { damage: dmg })}`;
+    return (
+      <span className="icon-label">
+        <PixelIcon name="skull" size={14} />
+        <span>{t(lang, 'battle.intentPoison', { damage: dmg })}</span>
+      </span>
+    );
   }
   if (intent.kind === 'attack_debuff') {
-    return `⚔️ ${t(lang, 'battle.intentAttack', { damage: dmg })} + 👁️`;
+    return (
+      <span className="icon-label">
+        <PixelIcon name="sword" size={14} />
+        <span>{t(lang, 'battle.intentAttack', { damage: dmg })} +</span>
+        <PixelIcon name="eye" size={14} />
+      </span>
+    );
   }
-  return '';
+  return null;
 }
 
 function HpBar({ hp, maxHp, block, color = 'player' }) {
@@ -55,7 +114,12 @@ function HpBar({ hp, maxHp, block, color = 'player' }) {
           {hp} / {maxHp}
         </span>
       </div>
-      {block > 0 && <span className="block-badge">🛡️ {block}</span>}
+      {block > 0 && (
+        <span className="block-badge icon-label">
+          <PixelIcon name="shield" size={13} />
+          <span>{block}</span>
+        </span>
+      )}
     </div>
   );
 }
@@ -64,22 +128,31 @@ function StatusRow({ entity, lang }) {
   const items = [];
   if (entity.strength > 0) {
     items.push(
-      <span key="str" className="status-tag status-str">
-        🔥 {t(lang, 'battle.strength')} +{entity.strength}
+      <span key="str" className="status-tag status-str icon-label">
+        <PixelIcon name="flame" size={12} />
+        <span>
+          {t(lang, 'battle.strength')} +{entity.strength}
+        </span>
       </span>
     );
   }
   if (entity.weak > 0) {
     items.push(
-      <span key="weak" className="status-tag status-weak">
-        👁️ {t(lang, 'battle.weak')} {entity.weak}
+      <span key="weak" className="status-tag status-weak icon-label">
+        <PixelIcon name="eye" size={12} />
+        <span>
+          {t(lang, 'battle.weak')} {entity.weak}
+        </span>
       </span>
     );
   }
   if (entity.poison > 0) {
     items.push(
-      <span key="poison" className="status-tag status-poison">
-        ☠️ {t(lang, 'battle.poison')} {entity.poison}
+      <span key="poison" className="status-tag status-poison icon-label">
+        <PixelIcon name="skull" size={12} />
+        <span>
+          {t(lang, 'battle.poison')} {entity.poison}
+        </span>
       </span>
     );
   }
@@ -131,8 +204,11 @@ export default function BattleScreen({
       </div>
 
       {ultimateNotice && (
-        <div className="ultimate-banner" role="status">
-          ✨ {t(lang, 'battle.ultimateBanner', { card: t(lang, `cards.${ultimateNotice}.name`) })}
+        <div className="ultimate-banner icon-label" role="status">
+          <PixelIcon name="sparkle" size={15} />
+          <span>
+            {t(lang, 'battle.ultimateBanner', { card: t(lang, `cards.${ultimateNotice}.name`) })}
+          </span>
         </div>
       )}
 
@@ -156,7 +232,10 @@ export default function BattleScreen({
             />
             {animState.playerPopup && (
               <span className={`dmg-popup popup-${animState.playerPopup.tone}`}>
-                {animState.playerPopup.text}
+                {animState.playerPopup.icon && (
+                  <PixelIcon name={animState.playerPopup.icon} size={14} />
+                )}
+                <span>{animState.playerPopup.text}</span>
               </span>
             )}
           </div>
@@ -166,7 +245,9 @@ export default function BattleScreen({
 
         {/* Enemy Fighter */}
         <div className="combatant combatant-enemy">
-          <div className="enemy-intent-pill">{formatIntent(lang, enemy)}</div>
+          <div className="enemy-intent-pill">
+            <EnemyIntent lang={lang} enemy={enemy} />
+          </div>
           <div className="combatant-name">
             {enemy.isBoss && <span className="boss-chip">{t(lang, 'battle.bossTag')}</span>}
             {t(lang, `enemies.${enemy.id}`)}
@@ -179,7 +260,10 @@ export default function BattleScreen({
             />
             {animState.enemyPopup && (
               <span className={`dmg-popup popup-${animState.enemyPopup.tone}`}>
-                {animState.enemyPopup.text}
+                {animState.enemyPopup.icon && (
+                  <PixelIcon name={animState.enemyPopup.icon} size={14} />
+                )}
+                <span>{animState.enemyPopup.text}</span>
               </span>
             )}
           </div>
@@ -191,7 +275,10 @@ export default function BattleScreen({
       {/* Awakening / Ultimate Gauge */}
       <section className={`awakening-bar-wrap ${hasUltimateInHand ? 'is-max' : ''}`}>
         <div className="awakening-label">
-          <span>⚡ {t(lang, 'battle.awakening')}</span>
+          <span className="icon-label">
+            <PixelIcon name="lightning" size={14} />
+            <span>{t(lang, 'battle.awakening')}</span>
+          </span>
           <span>
             {hasUltimateInHand
               ? t(lang, 'battle.awakeningReady')
