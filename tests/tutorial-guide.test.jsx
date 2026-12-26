@@ -1,12 +1,15 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import App from '../src/App.jsx';
 import GuideModal from '../src/components/GuideModal.jsx';
 import TutorialOverlay from '../src/components/TutorialOverlay.jsx';
 import {
   isTutorialCompleted,
   markTutorialCompleted,
   resetTutorialCompleted,
+  TUTORIAL_STEP_DEFS,
 } from '../src/engine/tutorial.js';
+import { t } from '../src/i18n/index.js';
 
 describe('Tutorial onboarding & permanent GuideModal', () => {
   it('persists tutorial completion state cleanly in localStorage', () => {
@@ -45,17 +48,76 @@ describe('Tutorial onboarding & permanent GuideModal', () => {
     expect(screen.getByText('ELDER SPIRE How to Play')).toBeInTheDocument();
   });
 
-  it('steps through all 3 tutorial cards and calls onComplete on finish or skip', () => {
+  it('steps forward and backward through all 6 spotlight tutorial steps with JP/EN copy', () => {
+    for (const step of TUTORIAL_STEP_DEFS) {
+      for (const lang of ['ja', 'en']) {
+        expect(t(lang, `tutorial.${step.id}.title`)).not.toBe(`tutorial.${step.id}.title`);
+        expect(t(lang, `tutorial.${step.id}.body`)).not.toBe(`tutorial.${step.id}.body`);
+        for (const badge of step.badges) {
+          expect(t(lang, `tutorial.badges.${badge}`)).not.toBe(`tutorial.badges.${badge}`);
+        }
+      }
+    }
+
     const onComplete = vi.fn();
     render(<TutorialOverlay lang="ja" onComplete={onComplete} />);
 
-    expect(screen.getByText('GUIDE 1 / 3')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: '次へ' }));
-    expect(screen.getByText('GUIDE 2 / 3')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: '次へ' }));
-    expect(screen.getByText('GUIDE 3 / 3')).toBeInTheDocument();
+    expect(screen.getByText('GUIDE 1 / 6')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '戻る' })).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: '了解！' }));
+    fireEvent.click(screen.getByRole('button', { name: '次へ' }));
+    expect(screen.getByText('GUIDE 2 / 6')).toBeInTheDocument();
+
+    // Back button returns to step 1
+    fireEvent.click(screen.getByRole('button', { name: '戻る' }));
+    expect(screen.getByText('GUIDE 1 / 6')).toBeInTheDocument();
+
+    // Advance all the way to step 6 and finish
+    for (let i = 1; i < TUTORIAL_STEP_DEFS.length; i += 1) {
+      fireEvent.click(screen.getByRole('button', { name: '次へ' }));
+    }
+    expect(screen.getByText('GUIDE 6 / 6')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '探索を開始！' }));
     expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it('locks all battle & header interactions until finished or skipped, then unlocks cleanly', () => {
+    resetTutorialCompleted();
+    render(<App />);
+
+    // Start fresh 1F run
+    fireEvent.click(screen.getByRole('button', { name: '尖塔へ挑む' }));
+
+    // Spotlight tutorial dialog is active and blocking
+    const dialog = screen.getByRole('dialog', { name: '初回バトルチュートリアル' });
+    expect(dialog).toBeInTheDocument();
+    expect(screen.getByText('GUIDE 1 / 6')).toBeInTheDocument();
+
+    // Clicking backdrop does NOT dismiss tutorial
+    fireEvent.click(dialog);
+    expect(screen.getByText('GUIDE 1 / 6')).toBeInTheDocument();
+
+    // Trying to trigger End Turn, Deck, or [E] shortcut while locked has no effect
+    const endTurnBtn = document.querySelector('[data-tutorial-target="end-turn"]');
+    const deckBtn = document.querySelector('[data-tutorial-target="deck-btn"]');
+    const firstCard = document.querySelector('[data-tutorial-target="hand"] button');
+
+    fireEvent.click(firstCard);
+    fireEvent.click(endTurnBtn);
+    fireEvent.click(deckBtn);
+    fireEvent.keyDown(window, { key: 'e' });
+
+    expect(screen.getByText('TURN 1')).toBeInTheDocument();
+    expect(screen.queryByText(/現在のデッキ/)).not.toBeInTheDocument();
+
+    // Clicking Skip immediately unlocks normal play
+    fireEvent.click(screen.getByRole('button', { name: 'スキップしてすぐ遊ぶ' }));
+    expect(screen.queryByRole('dialog', { name: '初回バトルチュートリアル' })).not.toBeInTheDocument();
+    expect(isTutorialCompleted()).toBe(true);
+
+    // Now End Turn works normally
+    fireEvent.click(screen.getByRole('button', { name: /ターン終了/ }));
+    expect(screen.getByText('TURN 2')).toBeInTheDocument();
   });
 });

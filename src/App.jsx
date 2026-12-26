@@ -18,6 +18,7 @@ import StageBackdrop from './components/StageBackdrop.jsx';
 import TitleScreen from './components/TitleScreen.jsx';
 import TitlesModal from './components/TitlesModal.jsx';
 import TowerProgressBar from './components/TowerProgressBar.jsx';
+import TutorialOverlay from './components/TutorialOverlay.jsx';
 import UltimateCutIn from './components/UltimateCutIn.jsx';
 import { getScenario, getStageForScenarioFloor } from './data/scenarios.js';
 import { getSanityTier, MAX_SANITY } from './engine/sanity.js';
@@ -80,12 +81,18 @@ export default function App() {
     ? (run.battle ? run.battle.player.sanity : run.player.sanity) ?? MAX_SANITY
     : MAX_SANITY;
   const sanityTier = run ? getSanityTier(currentSanity) : 'lucid';
+  const isTutorialActive =
+    !tutorialDone &&
+    run?.screen === 'battle' &&
+    run.floor === 1 &&
+    run.battle?.turn === 1 &&
+    !cinematics.bossIntro;
 
   return (
     <div className={`app-shell san-vignette-${sanityTier}`}>
       <StageBackdrop theme={currentStage.theme} />
 
-      <div className="app-foreground">
+      <div className="app-foreground" aria-hidden={isTutorialActive ? 'true' : undefined}>
         <HeaderBar
           lang={lang}
           onToggleLang={handleToggleLang}
@@ -93,6 +100,7 @@ export default function App() {
           onToggleMute={handleToggleMute}
           run={run}
           equippedTitle={lifetimeStats.equippedTitle}
+          tutorialLocked={isTutorialActive}
           onOpenDeck={() => modals.openModal('deck')}
           onOpenSanity={() => modals.openModal('sanity')}
           onOpenGuide={() => modals.openModal('guide')}
@@ -129,11 +137,7 @@ export default function App() {
             battle={run.battle}
             animState={cinematics.animState}
             ultimateNotice={cinematics.ultimateNotice}
-            showTutorial={!tutorialDone && run.floor === 1 && run.battle.turn === 1}
-            onDismissTutorial={() => {
-              markTutorialCompleted();
-              setTutorialDone(true);
-            }}
+            tutorialLocked={isTutorialActive}
             onPlayCard={handlePlayCard}
             onEndTurn={handleEndTurn}
           />
@@ -260,6 +264,16 @@ export default function App() {
           onDone={cinematics.completeBossFinisher}
         />
       </div>
+
+      {isTutorialActive && (
+        <TutorialOverlay
+          lang={lang}
+          onComplete={() => {
+            markTutorialCompleted();
+            setTutorialDone(true);
+          }}
+        />
+      )}
     </div>
   );
 }
