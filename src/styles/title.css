@@ -1,0 +1,266 @@
+/* Title Screen */
+.title-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.hero-banner {
+  text-align: center;
+  padding: 20px 16px;
+  background: var(--panel);
+  border: 2px solid var(--border);
+}
+
+.hero-sprites-showcase {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.game-title {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: clamp(22px, 4vw, 34px);
+  color: var(--accent);
+  text-shadow: 0 4px 0 #051314;
+}
+
+.game-subtitle {
+  margin: 8px 0 10px;
+  color: var(--gold);
+  font-size: 15px;
+}
+
+.game-prologue {
+  margin: 0 auto;
+  max-width: 680px;
+  color: var(--muted);
+  line-height: 1.65;
+  font-size: 14px;
+}
+
+.resume-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgba(18, 38, 42, 0.92);
+  border: 2px solid var(--gold);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.5);
+}
+
+.resume-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.resume-info strong {
+  color: var(--gold);
+  font-size: 15px;
+}
+
+.resume-info p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.resume-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.setup-panel {
+  background: var(--panel);
+  border: 2px solid var(--border);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.name-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.section-heading {
+  margin: 0 0 10px;
+  font-size: 16px;
+  color: var(--accent);
+}
+
+.class-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.class-card {
+  text-align: left;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: rgba(12, 22, 28, 0.9);
+  border: 2px solid var(--border);
+  padding: 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.class-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--class-accent);
+}
+
+.class-card.is-selected {
+  border-color: var(--class-accent);
+  box-shadow: 0 0 0 2px var(--class-accent), 0 6px 18px rgba(0, 0, 0, 0.5);
+  background: rgba(20, 35, 42, 0.96);
+}
+
+.class-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.class-card-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.class-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--class-accent);
+}
+
+.class-role {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.class-hp {
+  font-size: 13px;
+  color: #84f5c7;
+}
+
+.class-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #d6e4e1;
+}
+
+.class-ratings {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.class-ratings > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stat-pips {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.stat-pip {
+  width: 12px;
+  height: 8px;
+  border: 1px solid #486368;
+  background: #0d181c;
+}
+
+.stat-pip.filled {
+  background: var(--class-accent);
+  border-color: var(--class-accent);
+}
+
+.class-ultimate {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-size: 12px;
+  color: var(--gold);
+}
+
+.palette-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.palette-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.palette-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink);
+  background: rgba(12, 22, 28, 0.9);
+  border: 2px solid var(--border);
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.palette-swatch.is-selected {
+  border-color: var(--gold);
+  background: rgba(24, 38, 46, 0.95);
+}
+
+.swatch-dot {
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  display: inline-block;
+}
+
+.start-action {
+  display: flex;
+  justify-content: center;
+}
+
+.lifetime-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--panel);
+  border: 2px solid var(--border);
+  font-size: 14px;
+}
+
+.lifetime-label {
+  color: var(--gold);
+}
+
+.lifetime-metrics {
+  display: flex;
+  gap: 16px;
+}
+

@@ -1,0 +1,21 @@
+/* Design tokens: colors, typography, surfaces, and z-index layers */
+:root {
+  --ink: #eef4f2;
+  --muted: #9eb3b0;
+  --bg-deep: #081214;
+  --panel: rgba(11, 20, 25, 0.88);
+  --panel-solid: #101d24;
+  --border: #365359;
+  --accent: #4cd6b5;
+  --gold: #f6c453;
+  --danger: #ff5d73;
+  --arcane: #b47bff;
+  --shadow-pixel: 0 4px 0 rgba(0, 0, 0, 0.55);
+  --z-vfx: 4;
+  --z-modal: 20;
+  --z-cutin: 30;
+  --z-boss-intro: 35;
+  --z-boss-finisher: 36;
+  --font-pixel: 'Press Start 2P', 'DotGothic16', monospace;
+  --font-body: 'DotGothic16', system-ui, -apple-system, sans-serif;
+}
