@@ -10,6 +10,7 @@ import DeckModal from './components/DeckModal.jsx';
 import EventScreen from './components/EventScreen.jsx';
 import GuideModal from './components/GuideModal.jsx';
 import HeaderBar from './components/HeaderBar.jsx';
+import MyPageModal from './components/MyPageModal.jsx';
 import ResultScreen from './components/ResultScreen.jsx';
 import RewardScreen from './components/RewardScreen.jsx';
 import SanityModal from './components/SanityModal.jsx';
@@ -40,6 +41,7 @@ export default function App() {
     savedRun,
     lifetimeStats,
     newlyUnlockedTitles,
+    lastRunXp,
     cinematics,
     startRun,
     resumeRun,
@@ -53,6 +55,8 @@ export default function App() {
     handleEventChoice,
     handleOpenCampEvent,
     handleEquipTitle,
+    handleUpdateLoadout,
+    handleUpdateProfileName,
   } = useGameRun();
 
   const handleToggleLang = () => {
@@ -111,6 +115,7 @@ export default function App() {
             onOpenAnalytics={() => modals.openModal('analytics')}
             onOpenCompendium={() => modals.openModal('compendium')}
             onOpenTitles={() => modals.openModal('titles')}
+            onOpenMyPage={() => modals.openModal('mypage')}
           />
         )}
 
@@ -169,6 +174,7 @@ export default function App() {
             lang={lang}
             run={run}
             newlyUnlockedTitles={newlyUnlockedTitles}
+            xpGained={lastRunXp}
             onRetry={() =>
               startRun({
                 playerName: run.player.name,
@@ -221,6 +227,19 @@ export default function App() {
             lang={lang}
             lifetimeStats={lifetimeStats}
             onEquip={handleEquipTitle}
+            onClose={modals.closeModal}
+          />
+        )}
+
+        {modals.isOpen('mypage') && (
+          <MyPageModal
+            lang={lang}
+            lifetimeStats={lifetimeStats}
+            onUpdateLoadout={handleUpdateLoadout}
+            onUpdateProfileName={handleUpdateProfileName}
+            onOpenAnalytics={() => modals.openModal('analytics')}
+            onOpenCompendium={() => modals.openModal('compendium')}
+            onOpenTitles={() => modals.openModal('titles')}
             onClose={modals.closeModal}
           />
         )}

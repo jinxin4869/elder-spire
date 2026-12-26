@@ -11,6 +11,7 @@ export default function ResultScreen({
   lang,
   run,
   newlyUnlockedTitles = [],
+  xpGained = 0,
   onRetry,
   onBackToTitle,
 }) {
@@ -121,6 +122,12 @@ export default function ResultScreen({
             <span>{t(lang, 'daily.score')}</span>
             <strong>{score}</strong>
           </div>
+          {xpGained > 0 && (
+            <div className="metric-card">
+              <span>{t(lang, 'mypage.xpEarned')}</span>
+              <strong>+{xpGained} XP</strong>
+            </div>
+          )}
         </div>
 
         <section className="damage-breakdown">

@@ -3,7 +3,9 @@ import { sfx } from '../audio/sfx.js';
 import { resolveCard } from '../data/cards.js';
 import { endPlayerTurn, playCard } from '../engine/combat.js';
 import { calculateRunScore, getDailyKey, getDailySeed } from '../engine/daily.js';
+import { resolveEnding } from '../engine/ending.js';
 import { clearActiveRun, loadActiveRun, saveActiveRun } from '../engine/persistence.js';
+import { calculateRunXp, computeProgressionModifiers } from '../engine/progression.js';
 import { createRng } from '../engine/rng.js';
 import {
   applyCampRest,
@@ -19,6 +21,8 @@ import {
   commitRunToLifetime,
   getDamageBreakdown,
   loadLifetimeStats,
+  updateClassLoadout,
+  updateProfileName,
 } from '../engine/stats.js';
 import { applyTitleEvaluation, equipTitle } from '../engine/titles.js';
 import { resolveCardVfx } from '../engine/vfx.js';
@@ -33,6 +37,7 @@ export function useGameRun() {
   const [savedRun, setSavedRun] = useState(() => loadActiveRun());
   const [lifetimeStats, setLifetimeStats] = useState(loadLifetimeStats);
   const [newlyUnlockedTitles, setNewlyUnlockedTitles] = useState([]);
+  const [lastRunXp, setLastRunXp] = useState(0);
 
   const rngRef = useRef(createRng(Date.now()));
   const cinematics = useBattleCinematics(run);
@@ -65,10 +70,23 @@ export function useGameRun() {
       totalTurns: finishedRun.stats.totalTurns,
       totalDamageDealt: finishedRun.stats.totalDamageDealt,
     });
+    const ending = resolveEnding({
+      outcome: finishedRun.outcome,
+      sanity: finishedRun.player.sanity,
+      classId: finishedRun.player.classId,
+    });
+    const xpGained = calculateRunXp({
+      floorReached: finishedRun.floor,
+      victory: finishedRun.outcome === 'victory',
+      totalDamageDealt: finishedRun.stats.totalDamageDealt,
+    });
+    setLastRunXp(xpGained);
+
     const updated = commitRunToLifetime({
       playerName: finishedRun.player.name,
       classId: finishedRun.player.classId,
       victory: finishedRun.outcome === 'victory',
+      endingId: ending?.id || null,
       floorReached: finishedRun.floor,
       totalDamageDealt: finishedRun.stats.totalDamageDealt,
       ultimatesTriggered: finishedRun.stats.ultimatesTriggered,
@@ -123,10 +141,14 @@ export function useGameRun() {
       const seed = isDaily ? getDailySeed() : Date.now();
       rngRef.current = createRng(seed + 1);
       setNewlyUnlockedTitles([]);
+      setLastRunXp(0);
       resetCinematics();
-      setRun(createRun({ playerName, classId, colorTheme, mode, dailyKey, seed }));
+      const progression = isDaily
+        ? null
+        : computeProgressionModifiers(classId, lifetimeStats);
+      setRun(createRun({ playerName, classId, colorTheme, mode, dailyKey, seed, progression }));
     },
-    [resetCinematics]
+    [resetCinematics, lifetimeStats]
   );
 
   const resumeRun = useCallback(() => {
@@ -321,11 +343,21 @@ export function useGameRun() {
     setLifetimeStats((prev) => equipTitle(prev, titleId));
   }, []);
 
+  const handleUpdateLoadout = useCallback((classId, patch) => {
+    sfx.click();
+    setLifetimeStats((prev) => updateClassLoadout(prev, classId, patch));
+  }, []);
+
+  const handleUpdateProfileName = useCallback((profileName) => {
+    setLifetimeStats((prev) => updateProfileName(prev, profileName));
+  }, []);
+
   return {
     run,
     savedRun,
     lifetimeStats,
     newlyUnlockedTitles,
+    lastRunXp,
     cinematics,
     startRun,
     resumeRun,
@@ -339,5 +371,7 @@ export function useGameRun() {
     handleEventChoice,
     handleOpenCampEvent,
     handleEquipTitle,
+    handleUpdateLoadout,
+    handleUpdateProfileName,
   };
 }

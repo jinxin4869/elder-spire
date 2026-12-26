@@ -1,0 +1,109 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import MyPageModal from '../src/components/MyPageModal.jsx';
+import {
+  calculateRunXp,
+  computeProgressionModifiers,
+  getClassRank,
+  MAX_CLASS_RANK,
+} from '../src/engine/progression.js';
+import { createRun } from '../src/engine/run.js';
+import {
+  commitRunToLifetime,
+  createEmptyLifetimeStats,
+  updateClassLoadout,
+} from '../src/engine/stats.js';
+
+describe('My Page meta-progression, class ranks, loadouts & ending gallery', () => {
+  it('computes class XP, rank thresholds, and applies progression perks only in Normal mode', () => {
+    expect(calculateRunXp({ floorReached: 5, victory: false, totalDamageDealt: 100 })).toBe(80);
+    expect(getClassRank(0).rank).toBe(1);
+    expect(getClassRank(80).rank).toBe(2);
+    expect(getClassRank(620).rank).toBe(MAX_CLASS_RANK);
+
+    let stats = createEmptyLifetimeStats();
+    stats.classXp.warrior = 650; // Rank 5 -> all perks + swap + relic unlocked
+    stats = updateClassLoadout(
+      stats,
+      'warrior',
+      { starterSwapCardId: 'twin_strike', startingRelicId: 'silver_key' },
+      null
+    );
+
+    const mods = computeProgressionModifiers('warrior', stats);
+    expect(mods.rank).toBe(5);
+    expect(mods.bonusMaxHp).toBe(8);
+    expect(mods.bonusAwakening).toBe(15);
+    expect(mods.starterSwapCardId).toBe('twin_strike');
+    expect(mods.startingRelicId).toBe('silver_key');
+
+    // Normal mode applies rank HP, awakening, starter swap, and starting relic
+    const normalRun = createRun({
+      playerName: 'Veteran',
+      classId: 'warrior',
+      seed: 100,
+      mode: 'normal',
+      progression: mods,
+    });
+    expect(normalRun.player.maxHp).toBe(56 + 8);
+    expect(normalRun.player.relics).toContain('silver_key');
+    expect(normalRun.deck.some((c) => c.cardId === 'twin_strike')).toBe(true);
+
+    // Daily Abyss stays standardized (ignores meta-progression)
+    const dailyRun = createRun({
+      playerName: 'FairDaily',
+      classId: 'warrior',
+      seed: 100,
+      mode: 'daily',
+      progression: mods,
+    });
+    expect(dailyRun.player.maxHp).toBe(56);
+    expect(dailyRun.player.relics).toEqual([]);
+  });
+
+  it('commits earned XP and unlocked endings into lifetime stats', () => {
+    window.localStorage.clear();
+    const updated = commitRunToLifetime({
+      playerName: 'Seeker',
+      classId: 'occultist',
+      victory: true,
+      endingId: 'madness_ascension',
+      floorReached: 15,
+      totalDamageDealt: 320,
+      byCard: {},
+      deckCardIds: ['eldritch_bolt'],
+    });
+    expect(updated.classXp.occultist).toBeGreaterThan(200);
+    expect(updated.unlockedEndings).toContain('madness_ascension');
+  });
+
+  it('renders MyPageModal class ranks, loadout controls, and ending gallery tabs', () => {
+    const stats = createEmptyLifetimeStats();
+    stats.classXp.warrior = 240; // Rank 3 -> swap unlocked
+    stats.unlockedEndings = ['lucid_dawn'];
+    const onUpdateLoadout = vi.fn();
+
+    render(
+      <MyPageModal
+        lang="ja"
+        lifetimeStats={stats}
+        onUpdateLoadout={onUpdateLoadout}
+        onUpdateProfileName={vi.fn()}
+        onOpenAnalytics={vi.fn()}
+        onOpenCompendium={vi.fn()}
+        onOpenTitles={vi.fn()}
+        onClose={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText('マイページ（探索者拠点）')).toBeInTheDocument();
+    expect(screen.getByText(/戦士 · Rank 3/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '二連斬り' }));
+    expect(onUpdateLoadout).toHaveBeenCalledWith('warrior', { starterSwapCardId: 'twin_strike' });
+
+    fireEvent.click(screen.getByRole('tab', { name: /エンディング図鑑 \(1\/3\)/ }));
+    expect(screen.getByText('夜明けの水平線')).toBeInTheDocument();
+    expect(screen.getAllByText('???')).toHaveLength(2);
+  });
+});

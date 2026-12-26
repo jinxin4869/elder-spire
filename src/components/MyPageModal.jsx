@@ -1,0 +1,319 @@
+import { useEffect, useState } from 'react';
+import { CLASS_LIST } from '../data/classes.js';
+import { RELIC_IDS, RELICS } from '../data/relics.js';
+import { ENDING_IDS } from '../engine/ending.js';
+import {
+  CLASS_RANK_BONUSES,
+  CLASS_SWAP_OPTIONS,
+  computeProgressionModifiers,
+  getClassRank,
+} from '../engine/progression.js';
+import { t } from '../i18n/index.js';
+import PixelIcon from './PixelIcon.jsx';
+import PixelSprite from './PixelSprite.jsx';
+
+const ENDING_META = {
+  lucid_dawn: { icon: 'sparkle', reqKey: 'mypage.endReqLucid' },
+  frayed_whisper: { icon: 'wave', reqKey: 'mypage.endReqFrayed' },
+  madness_ascension: { icon: 'eye', reqKey: 'mypage.endReqMadness' },
+};
+
+export default function MyPageModal({
+  lang,
+  lifetimeStats,
+  onUpdateLoadout,
+  onUpdateProfileName,
+  onOpenAnalytics,
+  onOpenCompendium,
+  onOpenTitles,
+  onClose,
+}) {
+  const [tab, setTab] = useState('classes');
+  const [selectedClass, setSelectedClass] = useState('warrior');
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
+  const rankInfo = getClassRank(lifetimeStats.classXp?.[selectedClass] || 0);
+  const mods = computeProgressionModifiers(selectedClass, lifetimeStats);
+  const perks = CLASS_RANK_BONUSES[selectedClass];
+  const swapConfig = CLASS_SWAP_OPTIONS[selectedClass];
+  const unlockedEndings = new Set(lifetimeStats.unlockedEndings || []);
+
+  return (
+    <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
+      <div className="panel-box modal-box mypage-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-head">
+          <h2 className="icon-label">
+            <PixelIcon name="crown" size={18} />
+            <span>{t(lang, 'mypage.title')}</span>
+          </h2>
+          <button type="button" className="pixel-btn btn-sm" onClick={onClose}>
+            {t(lang, 'deckModal.close')}
+          </button>
+        </div>
+
+        <div className="pile-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'classes'}
+            className={`pixel-btn btn-sm icon-label ${tab === 'classes' ? 'btn-primary' : 'btn-ghost'}`}
+            onClick={() => setTab('classes')}
+          >
+            <PixelIcon name="sword" size={13} />
+            <span>{t(lang, 'mypage.tabClasses')}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'endings'}
+            className={`pixel-btn btn-sm icon-label ${tab === 'endings' ? 'btn-primary' : 'btn-ghost'}`}
+            onClick={() => setTab('endings')}
+          >
+            <PixelIcon name="scroll" size={13} />
+            <span>
+              {t(lang, 'mypage.tabEndings', {
+                unlocked: unlockedEndings.size,
+                total: ENDING_IDS.length,
+              })}
+            </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'profile'}
+            className={`pixel-btn btn-sm icon-label ${tab === 'profile' ? 'btn-primary' : 'btn-ghost'}`}
+            onClick={() => setTab('profile')}
+          >
+            <PixelIcon name="medal" size={13} />
+            <span>{t(lang, 'mypage.tabProfile')}</span>
+          </button>
+        </div>
+
+        {tab === 'classes' && (
+          <section className="mypage-section">
+            <div className="mypage-class-tabs">
+              {CLASS_LIST.map((cls) => {
+                const info = getClassRank(lifetimeStats.classXp?.[cls.id] || 0);
+                return (
+                  <button
+                    key={cls.id}
+                    type="button"
+                    className={`mypage-class-pill ${selectedClass === cls.id ? 'is-selected' : ''}`}
+                    onClick={() => setSelectedClass(cls.id)}
+                  >
+                    <PixelSprite name={cls.sprite} size={36} anim="still" />
+                    <div>
+                      <strong>{t(lang, `classes.${cls.id}.name`)}</strong>
+                      <span>Rank {info.rank}</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mypage-rank-panel">
+              <div className="mypage-rank-head">
+                <strong>
+                  {t(lang, `classes.${selectedClass}.name`)} · Rank {rankInfo.rank}
+                </strong>
+                <span>
+                  {rankInfo.isMax
+                    ? t(lang, 'mypage.rankMax', { xp: rankInfo.xp })
+                    : `XP ${rankInfo.xp} / ${rankInfo.nextRankXp}`}
+                </span>
+              </div>
+              <div className="awakening-track">
+                <div className="awakening-fill" style={{ width: `${rankInfo.progressPct}%` }} />
+              </div>
+
+              <ul className="mypage-perk-list">
+                <li className={rankInfo.rank >= 2 ? 'is-unlocked' : 'is-locked'}>
+                  <span>Rank 2</span>
+                  <span>{t(lang, 'mypage.perkHp', { value: perks.rank2Hp })}</span>
+                </li>
+                <li className={mods.swapUnlocked ? 'is-unlocked' : 'is-locked'}>
+                  <span>Rank 3 / 1 Clear</span>
+                  <span>{t(lang, 'mypage.perkSwap')}</span>
+                </li>
+                <li className={rankInfo.rank >= 4 ? 'is-unlocked' : 'is-locked'}>
+                  <span>Rank 4</span>
+                  <span>
+                    {t(lang, 'mypage.perkRank4', {
+                      hp: perks.rank4Hp,
+                      awakening: perks.rank4Awakening,
+                    })}
+                  </span>
+                </li>
+                <li className={mods.relicSlotUnlocked ? 'is-unlocked' : 'is-locked'}>
+                  <span>Rank 5 / 2 Clears</span>
+                  <span>{t(lang, 'mypage.perkRelic')}</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="mypage-loadout-grid">
+              <div className="mypage-loadout-box">
+                <h4>{t(lang, 'mypage.loadoutSwapTitle')}</h4>
+                {!mods.swapUnlocked ? (
+                  <p className="empty-note">{t(lang, 'mypage.loadoutSwapLocked')}</p>
+                ) : (
+                  <div className="loadout-choice-row">
+                    <button
+                      type="button"
+                      className={`pixel-btn btn-sm ${
+                        !mods.starterSwapCardId ? 'btn-primary' : 'btn-ghost'
+                      }`}
+                      onClick={() =>
+                        onUpdateLoadout(selectedClass, { starterSwapCardId: null })
+                      }
+                    >
+                      {t(lang, 'mypage.loadoutDefault')}
+                    </button>
+                    {swapConfig.choices.map((cardId) => (
+                      <button
+                        key={cardId}
+                        type="button"
+                        className={`pixel-btn btn-sm ${
+                          mods.starterSwapCardId === cardId ? 'btn-primary' : 'btn-ghost'
+                        }`}
+                        onClick={() =>
+                          onUpdateLoadout(selectedClass, { starterSwapCardId: cardId })
+                        }
+                      >
+                        {t(lang, `cards.${cardId}.name`)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="mypage-loadout-box">
+                <h4>{t(lang, 'mypage.loadoutRelicTitle')}</h4>
+                {!mods.relicSlotUnlocked ? (
+                  <p className="empty-note">{t(lang, 'mypage.loadoutRelicLocked')}</p>
+                ) : (
+                  <div className="loadout-choice-row">
+                    <button
+                      type="button"
+                      className={`pixel-btn btn-sm ${
+                        !mods.startingRelicId ? 'btn-primary' : 'btn-ghost'
+                      }`}
+                      onClick={() =>
+                        onUpdateLoadout(selectedClass, { startingRelicId: null })
+                      }
+                    >
+                      {t(lang, 'mypage.loadoutNone')}
+                    </button>
+                    {RELIC_IDS.map((relicId) => (
+                      <button
+                        key={relicId}
+                        type="button"
+                        className={`pixel-btn btn-sm icon-label ${
+                          mods.startingRelicId === relicId ? 'btn-primary' : 'btn-ghost'
+                        }`}
+                        title={t(lang, `relics.${relicId}.desc`)}
+                        onClick={() =>
+                          onUpdateLoadout(selectedClass, { startingRelicId: relicId })
+                        }
+                      >
+                        <PixelIcon name={RELICS[relicId].icon} size={13} />
+                        <span>{t(lang, `relics.${relicId}.name`)}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+            <p className="pile-note">{t(lang, 'mypage.dailyNote')}</p>
+          </section>
+        )}
+
+        {tab === 'endings' && (
+          <section className="mypage-section">
+            <ul className="ending-gallery-list">
+              {ENDING_IDS.map((endingId) => {
+                const unlocked = unlockedEndings.has(endingId);
+                const meta = ENDING_META[endingId];
+                return (
+                  <li
+                    key={endingId}
+                    className={`ending-gallery-card ${unlocked ? 'is-unlocked' : 'is-locked'}`}
+                  >
+                    <div className="ending-gallery-head">
+                      <span className="icon-label">
+                        <PixelIcon name={unlocked ? meta.icon : 'lock'} size={15} />
+                        <strong>{t(lang, `endings.${endingId}.badge`)}</strong>
+                      </span>
+                      <span className="ending-gallery-title">
+                        {unlocked ? t(lang, `endings.${endingId}.title`) : '???'}
+                      </span>
+                    </div>
+                    <p className="ending-gallery-body">
+                      {unlocked
+                        ? t(lang, `endings.${endingId}.epilogue`, {
+                            name: lifetimeStats.profileName || t(lang, 'title.defaultName'),
+                            sanity: endingId === 'lucid_dawn' ? 80 : endingId === 'frayed_whisper' ? 45 : 15,
+                          })
+                        : t(lang, meta.reqKey)}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
+        {tab === 'profile' && (
+          <section className="mypage-section mypage-profile-section">
+            <div className="name-field">
+              <label htmlFor="mypage-profile-name">{t(lang, 'mypage.defaultNameLabel')}</label>
+              <input
+                id="mypage-profile-name"
+                type="text"
+                maxLength={18}
+                className="pixel-input"
+                value={lifetimeStats.profileName || ''}
+                placeholder={t(lang, 'title.namePlaceholder')}
+                onChange={(e) => onUpdateProfileName(e.target.value)}
+              />
+            </div>
+
+            <div className="mypage-shortcuts">
+              <button
+                type="button"
+                className="pixel-btn btn-sm icon-label"
+                onClick={onOpenAnalytics}
+              >
+                <PixelIcon name="chart" size={14} />
+                <span>{t(lang, 'analytics.openBtn')}</span>
+              </button>
+              <button
+                type="button"
+                className="pixel-btn btn-sm icon-label"
+                onClick={onOpenCompendium}
+              >
+                <PixelIcon name="book" size={14} />
+                <span>{t(lang, 'compendium.openBtn')}</span>
+              </button>
+              <button
+                type="button"
+                className="pixel-btn btn-sm icon-label"
+                onClick={onOpenTitles}
+              >
+                <PixelIcon name="medal" size={14} />
+                <span>{t(lang, 'titlesModal.openBtn')}</span>
+              </button>
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}

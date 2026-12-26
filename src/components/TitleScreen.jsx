@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CLASS_LIST } from '../data/classes.js';
 import { AVATAR_PALETTES, DEFAULT_PALETTE_ID } from '../data/palettes.js';
 import { getDailyKey } from '../engine/daily.js';
+import { getClassRank } from '../engine/progression.js';
 import { t } from '../i18n/index.js';
 import PixelIcon from './PixelIcon.jsx';
 import PixelSprite from './PixelSprite.jsx';
@@ -26,8 +27,9 @@ export default function TitleScreen({
   onOpenAnalytics,
   onOpenCompendium,
   onOpenTitles,
+  onOpenMyPage,
 }) {
-  const [playerName, setPlayerName] = useState('');
+  const [playerName, setPlayerName] = useState(() => lifetimeStats.profileName || '');
   const [selectedClass, setSelectedClass] = useState('warrior');
   const [colorTheme, setColorTheme] = useState(DEFAULT_PALETTE_ID);
   const [mode, setMode] = useState('normal');
@@ -140,7 +142,9 @@ export default function TitleScreen({
                     <div className="class-card-titles">
                       <span className="class-name">{t(lang, `classes.${cls.id}.name`)}</span>
                       <span className="class-role">{t(lang, `classes.${cls.id}.role`)}</span>
-                      <span className="class-hp">HP {cls.maxHp}</span>
+                      <span className="class-hp">
+                        HP {cls.maxHp} · Rank {getClassRank(lifetimeStats.classXp?.[cls.id] || 0).rank}
+                      </span>
                     </div>
                   </div>
 
@@ -245,6 +249,16 @@ export default function TitleScreen({
           <span>
             {t(lang, 'title.bestFloor')}: <strong>{lifetimeStats.bestFloor}F</strong>
           </span>
+          {onOpenMyPage && (
+            <button
+              type="button"
+              className="pixel-btn btn-sm btn-primary icon-label"
+              onClick={onOpenMyPage}
+            >
+              <PixelIcon name="crown" size={14} />
+              <span>{t(lang, 'mypage.openBtn')}</span>
+            </button>
+          )}
           {onOpenAnalytics && (
             <button type="button" className="pixel-btn btn-sm icon-label" onClick={onOpenAnalytics}>
               <PixelIcon name="chart" size={14} />

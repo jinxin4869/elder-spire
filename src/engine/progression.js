@@ -1,0 +1,111 @@
+/**
+ * Meta-progression engine: class-specific Rank 1-5 XP leveling, passive perks,
+ * starter deck loadout swaps, and starting relic slots.
+ */
+
+import { CARDS } from '../data/cards.js';
+import { RELICS } from '../data/relics.js';
+
+export const MAX_CLASS_RANK = 5;
+export const RANK_XP_THRESHOLDS = [0, 80, 200, 380, 620];
+
+export const CLASS_SWAP_OPTIONS = {
+  warrior: { replaceTarget: 'strike', choices: ['twin_strike', 'pommel_blow', 'furious_flurry'] },
+  occultist: {
+    replaceTarget: 'eldritch_bolt',
+    choices: ['forbidden_chant', 'void_spark', 'miasma_curse'],
+  },
+  warden: {
+    replaceTarget: 'elder_ward',
+    choices: ['shield_bash', 'iron_resolve', 'sigil_hammer'],
+  },
+};
+
+export const CLASS_RANK_BONUSES = {
+  warrior: { rank2Hp: 4, rank4Hp: 4, rank4Awakening: 15 },
+  occultist: { rank2Hp: 4, rank4Hp: 4, rank4Awakening: 20 },
+  warden: { rank2Hp: 6, rank4Hp: 6, rank4Awakening: 15 },
+};
+
+/**
+ * Calculates Abyssal Knowledge XP earned at the end of a run.
+ */
+export function calculateRunXp({ floorReached = 1, victory = false, totalDamageDealt = 0 }) {
+  return (
+    Math.max(1, floorReached) * 14 +
+    (victory ? 120 : 0) +
+    Math.min(80, Math.floor((totalDamageDealt || 0) / 10))
+  );
+}
+
+/**
+ * Resolves Rank (1..5) and progress toward next rank from cumulative class XP.
+ */
+export function getClassRank(xp = 0) {
+  const safeXp = Math.max(0, xp || 0);
+  let rank = 1;
+  for (let i = 1; i < RANK_XP_THRESHOLDS.length; i += 1) {
+    if (safeXp >= RANK_XP_THRESHOLDS[i]) {
+      rank = i + 1;
+    }
+  }
+
+  const isMax = rank >= MAX_CLASS_RANK;
+  const currentFloorXp = RANK_XP_THRESHOLDS[rank - 1];
+  const nextRankXp = isMax ? currentFloorXp : RANK_XP_THRESHOLDS[rank];
+  const progressPct = isMax
+    ? 100
+    : Math.min(100, Math.round(((safeXp - currentFloorXp) / (nextRankXp - currentFloorXp)) * 100));
+
+  return {
+    rank,
+    xp: safeXp,
+    currentFloorXp,
+    nextRankXp,
+    progressPct,
+    isMax,
+  };
+}
+
+/**
+ * Computes active meta-progression modifiers and loadout unlocks for a given class.
+ */
+export function computeProgressionModifiers(classId, lifetimeStats) {
+  const xp = lifetimeStats?.classXp?.[classId] || 0;
+  const { rank } = getClassRank(xp);
+  const totalClears = lifetimeStats?.totalClears || 0;
+  const perk = CLASS_RANK_BONUSES[classId] || CLASS_RANK_BONUSES.warrior;
+  const swapConfig = CLASS_SWAP_OPTIONS[classId] || CLASS_SWAP_OPTIONS.warrior;
+  const savedLoadout = lifetimeStats?.classLoadouts?.[classId] || {};
+
+  const swapUnlocked = rank >= 3 || totalClears >= 1;
+  const relicSlotUnlocked = rank >= 5 || totalClears >= 2;
+
+  const bonusMaxHp = (rank >= 2 ? perk.rank2Hp : 0) + (rank >= 4 ? perk.rank4Hp : 0);
+  const bonusAwakening = rank >= 4 ? perk.rank4Awakening : 0;
+
+  const starterSwapCardId =
+    swapUnlocked &&
+    savedLoadout.starterSwapCardId &&
+    swapConfig.choices.includes(savedLoadout.starterSwapCardId) &&
+    CARDS[savedLoadout.starterSwapCardId]
+      ? savedLoadout.starterSwapCardId
+      : null;
+
+  const startingRelicId =
+    relicSlotUnlocked && savedLoadout.startingRelicId && RELICS[savedLoadout.startingRelicId]
+      ? savedLoadout.startingRelicId
+      : null;
+
+  return {
+    rank,
+    xp,
+    bonusMaxHp,
+    bonusAwakening,
+    swapUnlocked,
+    relicSlotUnlocked,
+    replaceTargetCardId: swapConfig.replaceTarget,
+    starterSwapCardId,
+    startingRelicId,
+  };
+}
