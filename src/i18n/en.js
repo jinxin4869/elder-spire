@@ -65,6 +65,7 @@ export const en = {
   header: {
     floor: 'FL {floor}/{total}',
     deck: 'Deck ({count}/{max})',
+    guide: 'Guide',
     muteOn: 'SFX OFF',
     muteOff: 'SFX ON',
     giveUp: 'Title',
@@ -264,6 +265,59 @@ export const en = {
     howToRestoreTitle: 'How to Restore SAN (for Lucid Dawn Route)',
     howToRestoreBody:
       'Rest at camps (+25 SAN), play Sanity Tonic (+15 SAN), carry Miskatonic Lantern (+8 SAN on victory), or choose calm Mythos event options (+10 to +12 SAN).',
+  },
+  guide: {
+    title: 'ELDER SPIRE How to Play',
+    replayTutorial: 'Show first-run guide again on next 1F',
+    tabs: {
+      basics: {
+        label: 'Battle',
+        heading: 'Turn-Based Combat & Deck Building',
+        p1: 'Spend Energy each turn to play cards and reduce the enemy HP to 0. Check the icon above the enemy to preview their next attack or buff, and raise Block to absorb incoming hits.',
+        p2: 'After each victory, draft 1 of 3 cards. Your deck cap is 18 cards; once full, drafting a card lets you swap out 1 existing card.',
+        p3: 'Click the DRAW or DISCARD badges in combat to inspect remaining cards (the draw pile is sorted by card ID to avoid draw-order spoilers).',
+      },
+      awakening: {
+        label: 'Awakening',
+        heading: 'Awakening Gauge & 0-Cost Ultimates',
+        p1: 'Playing cards (+15) and taking HP damage (+20) charges your Awakening Gauge. At 100%, your class-specific 0-cost Ultimate manifests in your hand.',
+        p2: 'Unused Ultimate cards stay retained in your hand across turns so you can save them for key bursts or boss finishers.',
+        p3: 'Defeating Stage Bosses on 5F and 10F restores 25% Max HP and awards a passive Mythos Relic.',
+      },
+      sanity: {
+        label: 'SAN & Ends',
+        heading: 'SAN (Sanity) & 3 Ending Routes',
+        p1: 'Staying Lucid (60-100 SAN) offers steady combat and leads to the orthodox Ending A upon clearing Floor 15.',
+        p2: 'Frayed (30-59 SAN) grants +5 Awakening per card (Ending B); Madness (0-29 SAN) grants +10 Awakening & +1 start STR at the cost of +2 recoil damage when hit (Secret Ending C).',
+        p3: 'Click the SAN badge in the header anytime to review your projected ending route, forbidden SAN-cost cards, and restoration options.',
+      },
+      controls: {
+        label: 'Controls',
+        heading: 'Shortcuts & Expedition Tips',
+        p1: 'Desktop shortcuts: press [1-6] to play hand cards left-to-right, [E] to End Turn, and [Esc] to close modals.',
+        p2: 'At Sanctuary Camps (3F / 8F / 13F), choose Rest (+35% HP & +25 SAN) or Forge Rune (with Before/After stat diff preview).',
+        p3: 'Your run auto-saves after every action, so you can safely close the tab and resume from the title screen.',
+      },
+    },
+  },
+  tutorial: {
+    label: 'First-Run Tutorial',
+    badge: 'GUIDE {step} / {total}',
+    next: 'Next',
+    finish: 'Got it!',
+    skip: 'Skip Tutorial',
+    step1: {
+      title: 'Read Enemy Intent & Play Cards',
+      body: 'The pill above the enemy previews their next action. Spend Energy on attacks and Block, then hit End Turn when ready.',
+    },
+    step2: {
+      title: 'Charge Awakening to Unleash Your Ultimate',
+      body: 'Playing cards and taking hits fills the golden Awakening Gauge. At 100%, a 0-cost Ultimate appears in your hand. Click DRAW/DISCARD anytime to inspect your piles.',
+    },
+    step3: {
+      title: 'SAN Determines Your 15F Ending Branch',
+      body: 'Click the SAN badge in the header to check all 3 ending thresholds. Open the Guide button in the top-right whenever you need a refresher.',
+    },
   },
   relics: {
     label: 'Owned Relics',

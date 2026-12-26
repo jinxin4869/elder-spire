@@ -8,6 +8,7 @@ import CardView from './CardView.jsx';
 import PileModal from './PileModal.jsx';
 import PixelIcon from './PixelIcon.jsx';
 import PixelSprite from './PixelSprite.jsx';
+import TutorialOverlay from './TutorialOverlay.jsx';
 
 function EnemyIntent({ lang, enemy }) {
   const { intent } = enemy;
@@ -177,6 +178,8 @@ export default function BattleScreen({
   battle,
   animState,
   ultimateNotice,
+  showTutorial = false,
+  onDismissTutorial,
   onPlayCard,
   onEndTurn,
 }) {
@@ -218,6 +221,10 @@ export default function BattleScreen({
         <span className="stage-name">{t(lang, `stages.${stage.key}.name`)}</span>
         <span className="turn-badge">{t(lang, 'battle.turn', { turn })}</span>
       </div>
+
+      {showTutorial && onDismissTutorial && (
+        <TutorialOverlay lang={lang} onComplete={onDismissTutorial} />
+      )}
 
       {showChapterNote && (
         <aside className="chapter-journal-strip" aria-label="Chapter Chronicle">
