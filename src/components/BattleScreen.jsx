@@ -226,7 +226,7 @@ export default function BattleScreen({
           <div className="sprite-stage">
             <PixelSprite
               name={player.sprite}
-              size={112}
+              size={104}
               anim={animState.playerAnim}
               colorTheme={player.colorTheme}
             />
@@ -255,7 +255,7 @@ export default function BattleScreen({
           <div className={`sprite-stage ${enemy.isBoss ? 'is-boss-stage' : ''}`}>
             <PixelSprite
               name={enemy.sprite}
-              size={enemy.isBoss ? 148 : 112}
+              size={enemy.isBoss ? 132 : 104}
               anim={animState.enemyAnim}
             />
             {animState.enemyPopup && (
@@ -272,43 +272,44 @@ export default function BattleScreen({
         </div>
       </section>
 
-      {/* Awakening / Ultimate Gauge */}
-      <section className={`awakening-bar-wrap ${hasUltimateInHand ? 'is-max' : ''}`}>
-        <div className="awakening-label">
-          <span className="icon-label">
-            <PixelIcon name="lightning" size={14} />
-            <span>{t(lang, 'battle.awakening')}</span>
-          </span>
-          <span>
-            {hasUltimateInHand
-              ? t(lang, 'battle.awakeningReady')
-              : `${player.awakening} / ${AWAKENING_MAX}`}
-          </span>
-        </div>
-        <div className="awakening-track">
-          <div
-            className="awakening-fill"
-            style={{ width: `${hasUltimateInHand ? 100 : awakeningPct}%` }}
-          />
-        </div>
-      </section>
+      {/* Unified Tactical HUD: Resources | Awakening Gauge | End Turn */}
+      <section className="battle-hud" aria-label="Battle Controls">
+        <div className="battle-hud-resources">
+          <div className="energy-orb">
+            <span className="energy-value">
+              {player.energy}/{player.maxEnergy}
+            </span>
+            <span className="energy-label">{t(lang, 'battle.energy')}</span>
+          </div>
 
-      {/* Controls & Piles */}
-      <section className="battle-controls">
-        <div className="energy-orb">
-          <span className="energy-value">
-            {player.energy}/{player.maxEnergy}
-          </span>
-          <span className="energy-label">{t(lang, 'battle.energy')}</span>
+          <div className="pile-badges">
+            <span className="pile-chip">
+              {t(lang, 'battle.drawPile')}: <strong>{drawPile.length}</strong>
+            </span>
+            <span className="pile-chip">
+              {t(lang, 'battle.discardPile')}: <strong>{discardPile.length}</strong>
+            </span>
+          </div>
         </div>
 
-        <div className="pile-badges">
-          <span className="pile-chip">
-            {t(lang, 'battle.drawPile')}: <strong>{drawPile.length}</strong>
-          </span>
-          <span className="pile-chip">
-            {t(lang, 'battle.discardPile')}: <strong>{discardPile.length}</strong>
-          </span>
+        <div className={`awakening-bar-wrap ${hasUltimateInHand ? 'is-max' : ''}`}>
+          <div className="awakening-label">
+            <span className="icon-label">
+              <PixelIcon name="lightning" size={14} />
+              <span>{t(lang, 'battle.awakening')}</span>
+            </span>
+            <span>
+              {hasUltimateInHand
+                ? t(lang, 'battle.awakeningReady')
+                : `${player.awakening} / ${AWAKENING_MAX}`}
+            </span>
+          </div>
+          <div className="awakening-track">
+            <div
+              className="awakening-fill"
+              style={{ width: `${hasUltimateInHand ? 100 : awakeningPct}%` }}
+            />
+          </div>
         </div>
 
         <button type="button" className="pixel-btn btn-end-turn" onClick={onEndTurn}>
