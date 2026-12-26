@@ -487,6 +487,10 @@
 
 /* Responsive (Mobile & Tablet) */
 @media (max-width: 760px) {
+  .app-foreground {
+    padding: 6px 10px 18px;
+  }
+
   .class-grid,
   .reward-cards,
   .camp-choices,
@@ -498,14 +502,63 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .header-bar {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+
+  .header-actions .pixel-btn {
+    min-height: 36px;
+  }
+
   .arena {
-    padding: 14px 10px;
-    gap: 10px;
-    min-height: 200px;
+    padding: 10px 8px;
+    gap: 8px;
+    min-height: 176px;
+  }
+
+  .sprite-stage {
+    min-height: 92px;
+  }
+
+  .sprite-stage .pixel-sprite {
+    max-width: 88px;
+    max-height: 88px;
+  }
+
+  .sprite-stage.is-boss-stage .pixel-sprite {
+    max-width: 112px;
+    max-height: 112px;
+  }
+
+  .battle-hud {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .battle-hud .awakening-bar-wrap {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+
+  .battle-hud .btn-end-turn {
+    min-height: 44px;
+    padding: 8px 14px;
   }
 
   .hand-area {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .card-tile {
+    min-height: 118px;
+    padding: 8px;
+  }
+
+  .pixel-btn:not(.btn-sm) {
+    min-height: 44px;
   }
 
   .card-shortcut,
