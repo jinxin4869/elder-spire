@@ -133,7 +133,7 @@ export function useGameRun() {
   );
 
   const startRun = useCallback(
-    ({ playerName, classId, colorTheme, mode = 'normal' }) => {
+    ({ playerName, classId, colorTheme, mode = 'normal', scenarioId = 'elder_spire' }) => {
       sfx.click();
       clearActiveRun();
       const isDaily = mode === 'daily';
@@ -146,7 +146,18 @@ export function useGameRun() {
       const progression = isDaily
         ? null
         : computeProgressionModifiers(classId, lifetimeStats);
-      setRun(createRun({ playerName, classId, colorTheme, mode, dailyKey, seed, progression }));
+      setRun(
+        createRun({
+          playerName,
+          classId,
+          colorTheme,
+          mode,
+          dailyKey,
+          seed,
+          progression,
+          scenarioId: isDaily ? 'elder_spire' : scenarioId,
+        })
+      );
     },
     [resetCinematics, lifetimeStats]
   );

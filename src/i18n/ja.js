@@ -214,6 +214,7 @@ export const ja = {
   },
   camp: {
     title: '深淵の休息地 ({floor}F)',
+    storyKicker: '物語の幕間 · {floor}F',
     subtitle: '揺れるランタンの明かりの下で、次の戦いに備えよう。',
     restTitle: '休息する',
     restDesc: '最大HPの35%（+{heal} HP）を回復する',
@@ -535,5 +536,41 @@ export const ja = {
     endReqFrayed: '解放条件：SAN 30〜59（揺らぎ）で 15F を制覇する',
     endReqMadness: '解放条件：SAN 29 以下（狂気）で 15F を制覇する',
     defaultNameLabel: '探索者のデフォルト名（タイトル画面へ自動反映）',
+  },
+  scenarios: {
+    selectHeading: 'クトゥルフ神話シナリオを選択',
+    elder_spire: {
+      title: 'インスマスと深淵の尖塔',
+      summary: '『インスマスの影』『クトゥルフの呼び声』を巡る基本 15F シナリオ。',
+    },
+  },
+  campScenes: {
+    innsmouth_chapel: {
+      location: '崩れた礼拝堂の片隅',
+      story:
+        '潮風が吹き抜ける古い礼拝堂に、まだ温もりの残るランタンが吊るされていた。追手の気配が遠のいたわずかな合間に、次の行動を選ぼう。',
+      restStory: '湿った長椅子に身を預け、包帯を巻き直して呼吸を整える。',
+      forgeStory: '祭壇の蝋燭にかざし、ルーンカードの印章を深く刻み直す。',
+      eventTitle: '濡れた祭壇を調べる',
+      eventDesc: '礼拝堂の奥に潜むインスマスの神話イベントへ進む',
+    },
+    archive_study: {
+      location: '禁書庫の隠し書斎',
+      story:
+        '崩壊を免れた閲覧室の奥に、ミスカトニック大学の探索隊が残した野営跡を見つけた。机には鎮静剤とルーン彫りの道具が置かれている。',
+      restStory: '書斎の扉に閂を掛け、温かい珈琲と仮眠で正気を取り戻す。',
+      forgeStory: '古文書の注釈を照らし合わせ、手持ちのルーンを上位術式へ昇華する。',
+      eventTitle: '禁書の断片を調べる',
+      eventDesc: '古文書庫の異変へ踏み込む',
+    },
+    rlyeh_alcove: {
+      location: 'ルルイエ回廊の静寂',
+      story:
+        '非ユークリッドの石柱が囲む窪みだけは、不思議と星辰の唸りが届かない。頂上の決戦を前に、最後の支度を整える刻だ。',
+      restStory: '静寂の結界に座し、傷と揺らぐ精神を必死に繋ぎ止める。',
+      forgeStory: '石壁の星図から魔力を吸い上げ、切り札のルーンを研ぎ澄ます。',
+      eventTitle: '星辰の異変を調べる',
+      eventDesc: 'ルルイエ深淵の啓示に耳を傾ける',
+    },
   },
 };

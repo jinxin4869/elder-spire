@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CARDS, resolveCard } from '../data/cards.js';
+import { getCampSceneKey, getStageForScenarioFloor } from '../data/scenarios.js';
 import { getUpgradableCards } from '../engine/deck.js';
 import { t } from '../i18n/index.js';
 import CardView from './CardView.jsx';
@@ -40,10 +41,12 @@ function computeUpgradeDiffs(cardInst) {
   return diffs;
 }
 
-export default function CampScreen({ lang, run, onRest, onUpgrade, onExploreEvent }) {
+export default function CampScreen({ lang, run, stage, onRest, onUpgrade, onExploreEvent }) {
   const [mode, setMode] = useState('choose');
   const [selectedUid, setSelectedUid] = useState(null);
 
+  const resolvedStage = stage || getStageForScenarioFloor(run.scenarioId, run.floor);
+  const sceneKey = getCampSceneKey(run.scenarioId, resolvedStage.id);
   const healAmount = Math.round(run.player.maxHp * 0.35);
   const upgradable = getUpgradableCards(run.deck);
   const upgradedCount = run.deck.filter((c) => c.upgraded).length;
@@ -54,10 +57,14 @@ export default function CampScreen({ lang, run, onRest, onUpgrade, onExploreEven
     <main className="screen camp-screen">
       <div className="panel-box camp-panel">
         <div className="camp-sprite">
-          <PixelSprite name="campfire" size={96} anim="idle" />
+          <PixelSprite name="campfire" size={88} anim="idle" />
         </div>
+        <span className="event-kicker">
+          {t(lang, 'camp.storyKicker', { floor: run.floor })} ·{' '}
+          {t(lang, `campScenes.${sceneKey}.location`)}
+        </span>
         <h2 className="panel-title">{t(lang, 'camp.title', { floor: run.floor })}</h2>
-        <p className="panel-subtitle">{t(lang, 'camp.subtitle')}</p>
+        <p className="camp-story-vignette">{t(lang, `campScenes.${sceneKey}.story`)}</p>
 
         {mode === 'choose' ? (
           <div className="camp-choices">
@@ -66,7 +73,12 @@ export default function CampScreen({ lang, run, onRest, onUpgrade, onExploreEven
                 <PixelIcon name="flame" size={15} />
                 <span>{t(lang, 'camp.restTitle')}</span>
               </strong>
-              <span>{t(lang, 'camp.restDesc', { heal: healAmount })}</span>
+              <span className="camp-option-story">
+                {t(lang, `campScenes.${sceneKey}.restStory`)}
+              </span>
+              <span className="camp-option-effect">
+                {t(lang, 'camp.restDesc', { heal: healAmount })}
+              </span>
             </button>
 
             <button
@@ -82,7 +94,10 @@ export default function CampScreen({ lang, run, onRest, onUpgrade, onExploreEven
                 <PixelIcon name="anvil" size={15} />
                 <span>{t(lang, 'camp.forgeTitle')}</span>
               </strong>
-              <span>
+              <span className="camp-option-story">
+                {t(lang, `campScenes.${sceneKey}.forgeStory`)}
+              </span>
+              <span className="camp-option-effect">
                 {upgradable.length > 0
                   ? t(lang, 'camp.forgeDesc')
                   : t(lang, 'camp.noUpgradable')}
@@ -97,9 +112,11 @@ export default function CampScreen({ lang, run, onRest, onUpgrade, onExploreEven
               >
                 <strong className="icon-label">
                   <PixelIcon name="wave" size={15} />
-                  <span>{t(lang, 'camp.altarTitle')}</span>
+                  <span>{t(lang, `campScenes.${sceneKey}.eventTitle`)}</span>
                 </strong>
-                <span>{t(lang, 'camp.altarDesc')}</span>
+                <span className="camp-option-effect">
+                  {t(lang, `campScenes.${sceneKey}.eventDesc`)}
+                </span>
               </button>
             )}
           </div>

@@ -1,8 +1,13 @@
 import { CLASSES } from '../data/classes.js';
-import { getEventForStage } from '../data/events.js';
 import { DEFAULT_PALETTE_ID } from '../data/palettes.js';
 import { RELIC_IDS } from '../data/relics.js';
-import { getFloorType, getStageForFloor, TOTAL_FLOORS } from '../data/stages.js';
+import {
+  DEFAULT_SCENARIO_ID,
+  getEventIdForScenarioStage,
+  getScenario,
+  getStageForScenarioFloor,
+} from '../data/scenarios.js';
+import { getFloorType, TOTAL_FLOORS } from '../data/stages.js';
 import { createBattleState } from './combat.js';
 import { applyVictoryRelics } from './relics.js';
 import { MAX_SANITY, restoreSanity } from './sanity.js';
@@ -17,8 +22,8 @@ import { resolveStoryEventChoice } from './events.js';
 import { createRng, pickRandom } from './rng.js';
 import { createRunStats } from './stats.js';
 
-export function selectEnemyForFloor(floor, rng = Math.random) {
-  const stage = getStageForFloor(floor);
+export function selectEnemyForFloor(floor, rng = Math.random, scenarioId = DEFAULT_SCENARIO_ID) {
+  const stage = getStageForScenarioFloor(scenarioId, floor);
   if (getFloorType(floor) === 'boss') {
     return stage.bossId;
   }
@@ -33,11 +38,13 @@ export function createRun({
   dailyKey = null,
   seed = Date.now(),
   progression = null,
+  scenarioId = DEFAULT_SCENARIO_ID,
 }) {
   const cls = CLASSES[classId];
   if (!cls) {
     throw new Error(`Unknown classId: ${classId}`);
   }
+  const resolvedScenarioId = getScenario(scenarioId).id;
 
   const rng = createRng(seed);
   let deck = createStarterDeck(classId);
@@ -70,13 +77,14 @@ export function createRun({
     relics: startRelics,
   };
 
-  const enemyId = selectEnemyForFloor(1, rng);
+  const enemyId = selectEnemyForFloor(1, rng, resolvedScenarioId);
   const battle = createBattleState({ player, deck, enemyId, rng });
 
   return {
     seed,
     mode,
     dailyKey,
+    scenarioId: resolvedScenarioId,
     screen: 'battle',
     outcome: null,
     floor: 1,
@@ -179,20 +187,20 @@ function advanceToFloor(run, nextFloor, rng = Math.random) {
   }
 
   if (floorType === 'event') {
-    const stage = getStageForFloor(nextFloor);
-    const eventDef = getEventForStage(stage.id);
+    const stage = getStageForScenarioFloor(run.scenarioId, nextFloor);
+    const eventId = getEventIdForScenarioStage(run.scenarioId, stage.id);
     return {
       ...run,
       floor: nextFloor,
       screen: 'event',
       battle: null,
-      activeEventId: eventDef.id,
+      activeEventId: eventId,
       rewardChoices: [],
       stageClearHeal: 0,
     };
   }
 
-  const enemyId = selectEnemyForFloor(nextFloor, rng);
+  const enemyId = selectEnemyForFloor(nextFloor, rng, run.scenarioId);
   const battle = createBattleState({
     player: run.player,
     deck: run.deck,
@@ -212,18 +220,19 @@ function advanceToFloor(run, nextFloor, rng = Math.random) {
 }
 
 export function applyEventChoice(run, choiceId, rng = Math.random) {
-  const eventId = run.activeEventId || getEventForStage(getStageForFloor(run.floor).id).id;
+  const stage = getStageForScenarioFloor(run.scenarioId, run.floor);
+  const eventId = run.activeEventId || getEventIdForScenarioStage(run.scenarioId, stage.id);
   const { run: updatedRun } = resolveStoryEventChoice(run, eventId, choiceId, rng);
   return advanceToFloor(updatedRun, run.floor + 1, rng);
 }
 
 export function openStageEvent(run) {
-  const stage = getStageForFloor(run.floor);
-  const eventDef = getEventForStage(stage.id);
+  const stage = getStageForScenarioFloor(run.scenarioId, run.floor);
+  const eventId = getEventIdForScenarioStage(run.scenarioId, stage.id);
   return {
     ...run,
     screen: 'event',
-    activeEventId: eventDef.id,
+    activeEventId: eventId,
   };
 }
 

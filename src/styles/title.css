@@ -243,6 +243,70 @@
   justify-content: center;
 }
 
+/* Scenario Selector */
+.scenario-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scenario-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.scenario-card {
+  font-family: var(--font-body);
+  text-align: left;
+  color: var(--ink);
+  background: rgba(11, 21, 27, 0.88);
+  border: 2px solid var(--border);
+  padding: 10px 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+
+.scenario-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--scenario-accent, var(--accent));
+}
+
+.scenario-card.is-selected {
+  border-color: var(--scenario-accent, var(--gold));
+  background: rgba(24, 42, 48, 0.92);
+  box-shadow: 0 0 12px rgba(76, 214, 181, 0.22);
+}
+
+.scenario-card:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.scenario-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.scenario-diff {
+  color: var(--gold);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.scenario-card-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
 .lifetime-strip {
   display: flex;
   flex-wrap: wrap;
