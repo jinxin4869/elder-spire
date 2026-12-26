@@ -85,6 +85,30 @@ export const en = {
       name: 'Stage 3: Megalithic Altar of Sentinel Hill',
       desc: 'Beneath crackling thunder, the unseen Spawn of Yog-Sothoth manifests.',
     },
+    federal_hill_church: {
+      name: 'Stage 1: Abandoned Church on Federal Hill',
+      desc: 'Obsidian spire of the Starry Wisdom sect where unseen eyes linger in shadow.',
+    },
+    bell_tower_void: {
+      name: 'Stage 2: Blackout Belfry Corridor',
+      desc: 'A lightning storm kills the city lights as leathery wings descend the stairs.',
+    },
+    trapezohedron_sanctum: {
+      name: 'Stage 3: Sanctum of the Trapezohedron',
+      desc: 'Before the glowing crystal, the three-lobed burning eye opens in the dark.',
+    },
+    enchanted_wood: {
+      name: 'Stage 1: Enchanted Wood & Path of Ulthar',
+      desc: 'Gateway to the Dreamlands, from the town of cats toward moon-beast shores.',
+    },
+    lunar_galley: {
+      name: 'Stage 2: Black Galley of the Star-Sea',
+      desc: 'Sail across starlit waters past Leng toward the frozen peaks of Kadath.',
+    },
+    onyx_castle: {
+      name: 'Stage 3: Onyx Castle of Unknown Kadath',
+      desc: 'Atop the veiled throne room awaits the smiling Crawling Chaos, Nyarlathotep.',
+    },
   },
   header: {
     floor: 'FL {floor}/{total}',
@@ -203,6 +227,10 @@ export const en = {
     whateley_acolyte: 'Whateley Cultist',
     shoggoth_lord: 'Primordial Shoggoth Lord',
     dunwich_horror: 'The Dunwich Horror',
+    starry_acolyte: 'Starry Wisdom Zealot',
+    moon_beast: 'Moon-Beast',
+    haunter_of_the_dark: 'The Haunter of the Dark',
+    nyarlathotep_chaos: 'Nyarlathotep, Crawling Chaos',
   },
   bossIntro: {
     warning: '⚠ WARNING · FLOOR {floor} BOSS ENCOUNTER ⚠',
@@ -227,6 +255,14 @@ export const en = {
       dunwich_horror: {
         epithet: 'Unseen Spawn of Yog-Sothoth',
         quote: '"Father... open the gate! The sky above Sentinel Hill tears wide!"',
+      },
+      haunter_of_the_dark: {
+        epithet: 'Three-Lobed Avatar of Pitch Black',
+        quote: '"The lights have failed... The Shining Trapezohedron unchains the dark!"',
+      },
+      nyarlathotep_chaos: {
+        epithet: 'The Crawling Chaos of a Thousand Forms',
+        quote: '"Welcome, dreamer. Behold the true sovereign of Unknown Kadath!"',
       },
     },
   },
@@ -427,6 +463,24 @@ export const en = {
         burn_pages: { label: 'Burn Pages & Temper Runes', effect: 'Remove 1 starter & Upgrade 1 random card' },
       },
     },
+    trapezohedron_spire: {
+      title: 'Casket of the Shining Trapezohedron',
+      body: 'A strange metallic box rests on the church lectern. Inside pulses a dark crimson crystal mirroring alien galaxies.',
+      choices: {
+        gaze: { label: 'Gaze into the Facets', effect: '-6 HP / -24 SAN / Upgrade 1 card & Gain 1 Rare' },
+        extinguish: { label: 'Hold the Flashlight & Rest', effect: 'Restore +10 HP & +12 SAN' },
+        seal_box: { label: 'Shut the Lid & Channel Power', effect: 'Remove 1 starter & +40 Awakening' },
+      },
+    },
+    kadath_gate: {
+      title: 'Cats of Ulthar & the Dream Gate',
+      body: 'Beneath a starlit arch, wise cats of Ulthar gaze up in silence, offering astral guidance across the Dreamlands.',
+      choices: {
+        bargain: { label: 'Trade Dream-Sight for Lore', effect: '-6 HP / -18 SAN / +55 Awakening & Gain 1 Rare' },
+        ulthar_rest: { label: 'Rest by Ulthar’s Hearth', effect: 'Restore +12 HP & +14 SAN' },
+        shed_dream: { label: 'Leave Burdens in the Dream', effect: 'Remove 1 starter & Upgrade 1 random card' },
+      },
+    },
   },
   deckModal: {
     title: 'Current Deck ({count} / {max})',
@@ -542,6 +596,30 @@ export const en = {
         chapter: 'CHAPTER III · SENTINEL HILL',
         note: 'Field Note: Clutching Armitage’s powder, we climb into the thunder-lit ring of standing stones.',
       },
+      federal_hill_church: {
+        chapter: 'CHAPTER I · FEDERAL HILL CHURCH',
+        note: 'Field Note: Following Robert Blake’s sketches, we slip inside the abandoned spire of Starry Wisdom.',
+      },
+      bell_tower_void: {
+        chapter: 'CHAPTER II · BLACKOUT BELFRY',
+        note: 'Field Note: Every streetlight in Providence just died in the storm. Something winged stirs overhead.',
+      },
+      trapezohedron_sanctum: {
+        chapter: 'CHAPTER III · TRAPZOHEDRON SANCTUM',
+        note: 'Field Note: At the top of the tower, a three-lobed crimson eye flares in the pitch dark.',
+      },
+      enchanted_wood: {
+        chapter: 'CHAPTER I · ENCHANTED WOOD',
+        note: 'Field Note: Seeking the sunset city, we descend the seventy steps of lighter slumber into the Dreamlands.',
+      },
+      lunar_galley: {
+        chapter: 'CHAPTER II · BLACK GALLEY',
+        note: 'Field Note: Aboard a starlit vessel, we slip past Moon-Beast flutes toward the frozen peaks of Kadath.',
+      },
+      onyx_castle: {
+        chapter: 'CHAPTER III · UNKNOWN KADATH',
+        note: 'Field Note: Inside the onyx citadel atop Kadath, no gentle Earth gods wait—only smiling Chaos.',
+      },
     },
     bossClear: {
       1: {
@@ -629,6 +707,14 @@ export const en = {
       title: 'The Dunwich Horror',
       summary: 'Track the unseen Spawn from misty Dunwich Village to Sentinel Hill.',
     },
+    haunter_of_the_dark: {
+      title: 'The Haunter of the Dark',
+      summary: 'Confront the Shining Trapezohedron and the winged dark atop Federal Hill.',
+    },
+    dream_quest_kadath: {
+      title: 'The Dream-Quest of Unknown Kadath',
+      summary: 'Cross the Dreamlands and Star-Sea to challenge Nyarlathotep in the Onyx Castle.',
+    },
   },
   campScenes: {
     innsmouth_chapel: {
@@ -711,6 +797,60 @@ export const en = {
       forgeStory: 'Channel the storm-charged air into one final rune upgrade.',
       eventTitle: 'Inspect the Altar Ring',
       eventDesc: 'Step into the astral anomaly atop the hill',
+    },
+    church_vestry: {
+      location: 'Abandoned Church Vestry',
+      story:
+        'Inside the dust-choked vestry rests Robert Blake’s sketchbook beside a working flashlight. Prepare before the battery fades.',
+      restStory: 'Steady your pulse within the flashlight beam and tend your wounds.',
+      forgeStory: 'Trace Starry Wisdom sigils by candlelight to temper one rune.',
+      eventTitle: 'Inspect the Trapezohedron Box',
+      eventDesc: 'Enter the Federal Hill Mythos encounter',
+    },
+    belfry_ledge: {
+      location: 'Belfry Stone Ledge',
+      story:
+        'Lightning flashes briefly illuminate the blackout city below. Use this fleeting quiet before the winged dark returns.',
+      restStory: 'Shelter beside the stone bell frame to recover vitality and calm.',
+      forgeStory: 'Etch resonant ward lines into a key card from your deck.',
+      eventTitle: 'Inspect the Belfry Tomes',
+      eventDesc: 'Investigate the whispering pages in the tower',
+    },
+    shadow_nave: {
+      location: 'Last Emergency Lamp Pool',
+      story:
+        'One flickering lamp holds back the abyssal dark just below the sanctum. Make your final preparations.',
+      restStory: 'Mend your wounds within the narrow halo of light.',
+      forgeStory: 'Infuse the lamp’s last radiance into one decisive rune.',
+      eventTitle: 'Study the Star-Chart Wall',
+      eventDesc: 'Step into the sanctum’s cosmic anomaly',
+    },
+    ulthar_hearth: {
+      location: 'Warm Hearth of Ulthar',
+      story:
+        'In the cozy town where no man may harm a cat, warm tea and purring guardians welcome weary dreamers.',
+      restStory: 'Rest beside the hearth to restore both vitality and dream-sanity.',
+      forgeStory: 'Re-ink one rune with silver dream-quills for sharper power.',
+      eventTitle: 'Consult the Cats of Ulthar',
+      eventDesc: 'Enter the Dreamlands Mythos encounter',
+    },
+    dream_harbor: {
+      location: 'Starlit Pier of Celephais',
+      story:
+        'Rose-tinted clouds drift above the marble harbor. Prepare your deck before sailing toward the frozen wastes of Kadath.',
+      restStory: 'Breathe the tranquil starlit air to heal wounds and calm your mind.',
+      forgeStory: 'Have a Dreamlands artisan refine one card to its "+" form.',
+      eventTitle: 'Examine the Captain’s Log',
+      eventDesc: 'Investigate the forbidden lore aboard ship',
+    },
+    kadath_terrace: {
+      location: 'Star-Gazing Terrace of Kadath',
+      story:
+        'Nebulae drift beneath the onyx balconies of Unknown Kadath. Beyond the grand doors waits the Crawling Chaos.',
+      restStory: 'Hold fast to memories of the sunset city to recover HP and SAN.',
+      forgeStory: 'Weave starlight into one final trump card for the throne room.',
+      eventTitle: 'Gaze from the Astral Balcony',
+      eventDesc: 'Listen to the cosmic resonance atop Kadath',
     },
   },
 };

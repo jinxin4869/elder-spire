@@ -6,6 +6,8 @@ const BOSS_PALETTES = {
   avatar_of_cthulhu: { primary: '#ff5d73', secondary: '#5eead4', glow: 'rgba(255, 93, 115, 0.5)' },
   shoggoth_lord: { primary: '#38bdf8', secondary: '#4ade80', glow: 'rgba(56, 189, 248, 0.48)' },
   dunwich_horror: { primary: '#a855f7', secondary: '#fde047', glow: 'rgba(168, 85, 247, 0.48)' },
+  haunter_of_the_dark: { primary: '#9333ea', secondary: '#ff2e55', glow: 'rgba(147, 51, 234, 0.5)' },
+  nyarlathotep_chaos: { primary: '#fbbf24', secondary: '#7c3aed', glow: 'rgba(251, 191, 36, 0.48)' },
 };
 
 function drawLightningBolt(ctx, x1, y1, x2, y2, color, width = 3) {

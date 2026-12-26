@@ -122,6 +122,8 @@ describe('modular sprite registry', () => {
         'avatar_of_cthulhu',
         'shoggoth_lord',
         'dunwich_horror',
+        'haunter_of_the_dark',
+        'nyarlathotep_chaos',
       ])
     );
     expect(Object.keys(PROP_SPRITES)).toEqual(['campfire']);

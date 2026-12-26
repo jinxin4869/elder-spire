@@ -85,6 +85,30 @@ export const ja = {
       name: 'Stage 3: センチネル・ヒルの巨石祭壇',
       desc: '雷鳴の下、見えざるヨグ＝ソトースの落とし子が姿を現す。',
     },
+    federal_hill_church: {
+      name: 'Stage 1: フェデラル・ヒルの廃教会',
+      desc: '星の智慧派が遺した黒曜石の尖塔。闇に慣れた視線が追ってくる。',
+    },
+    bell_tower_void: {
+      name: 'Stage 2: 鐘楼の無光回廊',
+      desc: '雷雨で街の灯が消えた夜、羽ばたく闇が階段を降りてくる。',
+    },
+    trapezohedron_sanctum: {
+      name: 'Stage 3: トラペゾヘドロン聖域',
+      desc: '輝く多面体の前で、三葉の燃える瞳を持つ闇の使者が降臨する。',
+    },
+    enchanted_wood: {
+      name: 'Stage 1: 魅惑の森とウルタールの道',
+      desc: 'ドリームランドの入口。猫の街を抜け、月獣の潜む霧の岸辺へ向かう。',
+    },
+    lunar_galley: {
+      name: 'Stage 2: 月の黒船と星海航路',
+      desc: '星明かりの海を渡り、冷たい高原レンと凍れる峰々を見据える。',
+    },
+    onyx_castle: {
+      name: 'Stage 3: カダス頂上・縞瑪瑙の城',
+      desc: '未知なるカダスの玉座の間。這いよる混沌ニャルラトホテプが微笑む。',
+    },
   },
   header: {
     floor: '{floor}F / {total}F',
@@ -203,6 +227,10 @@ export const ja = {
     whateley_acolyte: 'ウェイトリーの信奉者',
     shoggoth_lord: '凍土の原生ショゴス王',
     dunwich_horror: '見えざるダニッチの怪',
+    starry_acolyte: '星の智慧派の信徒',
+    moon_beast: '月獣',
+    haunter_of_the_dark: '闇をさまようもの',
+    nyarlathotep_chaos: '這いよる混沌ニャルラトホテプ',
   },
   bossIntro: {
     warning: '⚠ WARNING · {floor}F BOSS ENCOUNTER · 深淵より現る ⚠',
@@ -227,6 +255,14 @@ export const ja = {
       dunwich_horror: {
         epithet: 'ヨグ＝ソトースの見えざる落とし子',
         quote: '「父よ……門を開け……センチネル・ヒルの空が裂ける！」',
+      },
+      haunter_of_the_dark: {
+        epithet: '三葉の瞳を持つ闇の化身',
+        quote: '「灯りが消えたな……輝くトラペゾヘドロンが闇を解き放つ！」',
+      },
+      nyarlathotep_chaos: {
+        epithet: '千の顔を持つ這いよる混沌',
+        quote: '「ようこそ、夢見人よ。カダスの玉座で我が真の姿を拝むがいい！」',
       },
     },
   },
@@ -427,6 +463,24 @@ export const ja = {
         burn_pages: { label: '呪われた頁を燃やし術式を練る', effect: '初期カード1枚削除 + ランダム1枚強化' },
       },
     },
+    trapezohedron_spire: {
+      title: '輝くトラペゾヘドロンの小箱',
+      body: '廃教会の壇上に据えられた異様な金属箱。蓋を開ければ、宇宙の彼方を映す紅黒の多面体が妖しく脈動している。',
+      choices: {
+        gaze: { label: '多面体の深淵を覗き込む', effect: 'HP -6 / SAN -24 / ランダム1枚強化 + レアカード獲得' },
+        extinguish: { label: '懐中電灯で闇を退け休む', effect: 'HP +10 / SAN +12 回復' },
+        seal_box: { label: '箱を閉ざし覚醒の力を留める', effect: '初期カード1枚削除 + 覚醒 +40' },
+      },
+    },
+    kadath_gate: {
+      title: 'ウルタールの猫と夢の門',
+      body: '星明かりの石門の前で、古の知恵を宿した猫の群れが静かに見上げている。夢の道先案内人として取引を持ちかけてきたようだ。',
+      choices: {
+        bargain: { label: '夢の対価を払い星々の秘術を得る', effect: 'HP -6 / SAN -18 / 覚醒 +55 + レアカード獲得' },
+        ulthar_rest: { label: 'ウルタールの炉辺で安らぐ', effect: 'HP +12 / SAN +14 回復' },
+        shed_dream: { label: '迷いの記憶を夢に置いていく', effect: '初期カード1枚削除 + ランダム1枚強化' },
+      },
+    },
   },
   deckModal: {
     title: '現在のデッキ（{count} / {max}枚）',
@@ -542,6 +596,30 @@ export const ja = {
         chapter: 'CHAPTER III · センチネル・ヒル',
         note: '探索手記: アーミテイジ博士の粉を握りしめ、雷鳴轟く巨石の頂へ登る。大気が歪み、見えざる怪物が咆えた。',
       },
+      federal_hill_church: {
+        chapter: 'CHAPTER I · フェデラル・ヒル廃教会',
+        note: '探索手記: ロバート・ブレイクの遺したスケッチを頼りに、星の智慧派の古い尖塔へ潜入した。',
+      },
+      bell_tower_void: {
+        chapter: 'CHAPTER II · 無光の鐘楼',
+        note: '探索手記: プロヴィデンスの街灯が停電で一斉に消えた。光なき闇が翼を広げる気配がすぐ上にある。',
+      },
+      trapezohedron_sanctum: {
+        chapter: 'CHAPTER III · トラペゾヘドロン聖域',
+        note: '探索手記: 鐘楼の最上階、紅い閃光とともに三葉の瞳が開いた。光を絶やせばすべてが終わる。',
+      },
+      enchanted_wood: {
+        chapter: 'CHAPTER I · 魅惑の森',
+        note: '探索手記: 夕陽の都を追い求め、ランドルフ・カーターと同じく深き眠りの階段を七十段降りた。',
+      },
+      lunar_galley: {
+        chapter: 'CHAPTER II · 月の黒船',
+        note: '探索手記: 蒼白い海原をゆく黒船の甲板。月獣の笛音をかいくぐり、星の海を越えてカダスを目指す。',
+      },
+      onyx_castle: {
+        chapter: 'CHAPTER III · 未知なるカダス',
+        note: '探索手記: 凍れる頂にそびえる縞瑪瑙の城。そこに待ち受けていたのは地球の古神ではなく、笑う混沌だった。',
+      },
     },
     bossClear: {
       1: {
@@ -629,6 +707,14 @@ export const ja = {
       title: 'ダニッチの怪',
       summary: '霧深いダニッチ村からセンチネル・ヒルへ。見えざる落とし子を追え。',
     },
+    haunter_of_the_dark: {
+      title: '闇をさまようもの',
+      summary: 'フェデラル・ヒルの廃教会で輝くトラペゾヘドロンと闇の化身に対峙する。',
+    },
+    dream_quest_kadath: {
+      title: '未知なるカダスを夢に求めて',
+      summary: 'ドリームランドと星海を旅し、縞瑪瑙の城で這いよる混沌へ挑む。',
+    },
   },
   campScenes: {
     innsmouth_chapel: {
@@ -711,6 +797,60 @@ export const ja = {
       forgeStory: '稲妻の帯びた空気をルーンへ封じ込め、切り札を研ぎ澄ます。',
       eventTitle: '巨石祭壇の異常を調べる',
       eventDesc: '丘の異変へ踏み込む',
+    },
+    church_vestry: {
+      location: '廃教会の聖具室',
+      story:
+        '星の智慧派が去った聖具室に、まだ電池の残る懐中電灯とロバート・ブレイクの手記が残されていた。光が絶える前に備えよう。',
+      restStory: '懐中電灯の輪の中で呼吸を整え、傷と恐怖を鎮める。',
+      forgeStory: '聖具室の蝋燭と印章を使い、手持ちのルーンを強化する。',
+      eventTitle: 'トラペゾヘドロンの小箱を調べる',
+      eventDesc: '廃教会の神話イベントへ進む',
+    },
+    belfry_ledge: {
+      location: '鐘楼の石棚',
+      story:
+        '稲妻が雲を裂くたび、プロヴィデンスの夜景が一瞬だけ浮かび上がる。闇の羽音が遠のいた隙に体勢を立て直そう。',
+      restStory: '石壁の陰で光を掲げ、心身を落ち着かせる。',
+      forgeStory: '鐘楼の刻文をなぞり、ルーンの威力を引き上げる。',
+      eventTitle: '鐘楼の禁書を調べる',
+      eventDesc: '星の智慧派の記録へ踏み込む',
+    },
+    shadow_nave: {
+      location: '無光聖堂の灯り溜まり',
+      story:
+        '最後の非常灯が照らすわずかな安全圏。その先の闇には三葉の瞳がこちらを見据えている。',
+      restStory: '光の縁で傷を処置し、理性の防壁を固め直す。',
+      forgeStory: '残された灯りの魔力をルーンへ注ぎ、決戦の切り札を鍛える。',
+      eventTitle: '聖堂奥の星図を調べる',
+      eventDesc: '闇の聖域の異変へ踏み込む',
+    },
+    ulthar_hearth: {
+      location: 'ウルタールの暖炉宿',
+      story:
+        '猫たちが穏やかに丸まるウルタールの宿で、香ばしい茶と星明かりが旅の疲れを包んでくれる。夢の旅路を整えよう。',
+      restStory: '暖炉の前で眠り、肉体と正気を深く癒やす。',
+      forgeStory: '夢見人の銀ペンでルーンの紋様を鮮やかに描き直す。',
+      eventTitle: 'ウルタールの猫と語らう',
+      eventDesc: 'ドリームランドの神話イベントへ進む',
+    },
+    dream_harbor: {
+      location: 'セレファイスの星明かり桟橋',
+      story:
+        '薔薇色の雲が漂う港の桟橋。月の黒船が出帆する前に、船倉で最後の準備を整えよう。',
+      restStory: '穏やかな潮風と星明かりに身を委ね、心身を回復する。',
+      forgeStory: '異界の職人に頼み、手持ちのルーンを上位術式へ鍛える。',
+      eventTitle: '船倉の古文書を調べる',
+      eventDesc: '星海の異変へ踏み込む',
+    },
+    kadath_terrace: {
+      location: '縞瑪瑙の城・星見回廊',
+      story:
+        '未知なるカダスの頂、星雲が足元を流れる静かな回廊。玉座で微笑む這いよる混沌と向き合う前の最後の休息だ。',
+      restStory: '夕陽の都の記憶を胸に、傷と正気を極限まで整える。',
+      forgeStory: '星屑の輝きを宿らせ、切り札のルーンを完成させる。',
+      eventTitle: '星見台で星辰を仰ぐ',
+      eventDesc: 'カダス頂上の啓示に耳を傾ける',
     },
   },
 };

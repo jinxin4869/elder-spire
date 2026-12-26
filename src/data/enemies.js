@@ -208,4 +208,56 @@ export const ENEMIES = {
       { kind: 'attack_debuff', damage: 11, hits: 2, weak: 1 },
     ],
   },
+
+  // === Scenario: The Haunter of the Dark & Dream-Quest of Unknown Kadath ===
+  starry_acolyte: {
+    id: 'starry_acolyte',
+    sprite: 'starry_acolyte',
+    stage: 1,
+    isBoss: false,
+    maxHp: 27,
+    pattern: [
+      { kind: 'buff', strength: 1, block: 4 },
+      { kind: 'attack_poison', damage: 5, poison: 1 },
+      { kind: 'attack', damage: 7 },
+    ],
+  },
+  moon_beast: {
+    id: 'moon_beast',
+    sprite: 'moon_beast',
+    stage: 1,
+    isBoss: false,
+    maxHp: 30,
+    pattern: [
+      { kind: 'defend_attack', block: 6, damage: 5 },
+      { kind: 'attack', damage: 8 },
+      { kind: 'attack_debuff', damage: 6, weak: 1 },
+    ],
+  },
+  haunter_of_the_dark: {
+    id: 'haunter_of_the_dark',
+    sprite: 'haunter_of_the_dark',
+    stage: 3,
+    isBoss: true,
+    maxHp: 142,
+    pattern: [
+      { kind: 'attack_debuff', damage: 14, weak: 2 },
+      { kind: 'attack', damage: 10, hits: 2 },
+      { kind: 'buff', strength: 2, block: 14 },
+      { kind: 'attack_poison', damage: 12, poison: 3 },
+    ],
+  },
+  nyarlathotep_chaos: {
+    id: 'nyarlathotep_chaos',
+    sprite: 'nyarlathotep_chaos',
+    stage: 3,
+    isBoss: true,
+    maxHp: 148,
+    pattern: [
+      { kind: 'buff', strength: 2, block: 16 },
+      { kind: 'attack', damage: 10, hits: 2 },
+      { kind: 'attack_poison', damage: 13, poison: 3 },
+      { kind: 'attack_debuff', damage: 17, weak: 2 },
+    ],
+  },
 };

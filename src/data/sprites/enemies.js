@@ -260,4 +260,52 @@ export const ENEMY_SPRITES = {
       '............',
     ],
   },
+
+  starry_acolyte: {
+    palette: {
+      D: '#17153b', // starry robe
+      P: '#7c3aed', // violet cowl
+      G: '#fbbf24', // star sigil
+      E: '#f43f5e', // eyes
+      L: '#e9d5ff', // shard glow
+    },
+    grid: [
+      '....PPPP....',
+      '...PPPPPP...',
+      '..PPDDDDPP..',
+      '..PPDEEDPP..',
+      '...PDDDDP...',
+      '..PPPPPPP.L.',
+      '.PPPGPPPLGL.',
+      '.PPPPPPPLLL.',
+      '..DDDDDD....',
+      '..DD..DD....',
+      '..PP..PP....',
+      '............',
+    ],
+  },
+
+  moon_beast: {
+    palette: {
+      W: '#e2e8f0', // pale hide
+      S: '#94a3b8', // lunar shadow
+      P: '#f472b6', // snout tentacles
+      D: '#1e293b', // dark shadow
+      R: '#fb7185', // maw glow
+    },
+    grid: [
+      '...WWWWWW...',
+      '..WWWWWWWW..',
+      '.WWPPPPPPWW.',
+      '.WWPRRRRPWW.',
+      '.SWWWWWWWWS.',
+      'SSWWSSSSWWSS',
+      'SSWWWWWWWWSS',
+      '.SWWWWWWWWS.',
+      '..SWWWWWWS..',
+      '..SS....SS..',
+      '.DD......DD.',
+      '............',
+    ],
+  },
 };

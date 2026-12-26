@@ -170,4 +170,70 @@ export const BOSS_SPRITES = {
       '....................',
     ],
   },
+
+  haunter_of_the_dark: {
+    palette: {
+      D: '#0f0b1a', // obsidian wing
+      V: '#3b1d5e', // deep violet
+      P: '#9333ea', // void rim
+      R: '#ff2e55', // three-lobed eye
+      W: '#fff1f2', // eye glint
+      G: '#fbbf24', // trapezohedron glow
+    },
+    grid: [
+      'P....D...GG...D....P',
+      '.PP.DDD.GWWG.DDD.PP.',
+      '.PDDDDDDVRRVDDDDDDP.',
+      'PDDDDDDVRWWRVDDDDDDP',
+      'DDDDDDVVRWRRVVDDDDDD',
+      'DDDDDVDDVRRVDDVDDDDD',
+      '.DDDVDDDDVVDDDDVDDD.',
+      '.DDVVDDDDDDDDDDVVDD.',
+      '..PVVDDDVVVVDDDVVP..',
+      '..P..DDVDDDDVDD..P..',
+      '.....DDVDDDDVDD.....',
+      '....DDDVDDDDVDDD....',
+      '....DD.VDDDDV.DD....',
+      '...DD..DD..DD..DD...',
+      '...P...DD..DD...P...',
+      '......DD....DD......',
+      '.....VV......VV.....',
+      '....PP........PP....',
+      '....................',
+      '....................',
+    ],
+  },
+
+  nyarlathotep_chaos: {
+    palette: {
+      G: '#f59e0b', // pharaoh gold
+      Y: '#fef08a', // starlight glint
+      V: '#7c3aed', // cosmic violet
+      D: '#120d26', // abyssal robe
+      C: '#38bdf8', // astral beam
+      R: '#f43f5e', // burning eyes
+    },
+    grid: [
+      '...Y....GYYG....Y...',
+      '....C..GGGGGG..C....',
+      '..V..GGGGGGGGGG..V..',
+      '.VV..GGDDDDDDGG..VV.',
+      '.V..GGDDRDDRDDGG..V.',
+      '....GGDDDDDDDDGG....',
+      '...VGDDDDGGDDDDGV...',
+      '..VVDDGGGGGGGGDDVV..',
+      '.VVDDDGGYCCYGGDDDVV.',
+      'VVDDDDDDGYYGDDDDDDVV',
+      'V.DDDDDDGGGGDDDDDD.V',
+      '..DDDDVDDDDDDVDDDD..',
+      '..DDDVDDDDDDDDVDDD..',
+      '.VDD..DDDDDDDD..DDV.',
+      '.V....DD.DD.DD....V.',
+      '.....DD..DD..DD.....',
+      '....VV...GG...VV....',
+      '...CC....YY....CC...',
+      '....................',
+      '....................',
+    ],
+  },
 };
