@@ -19,7 +19,7 @@ import TitleScreen from './components/TitleScreen.jsx';
 import TitlesModal from './components/TitlesModal.jsx';
 import TowerProgressBar from './components/TowerProgressBar.jsx';
 import UltimateCutIn from './components/UltimateCutIn.jsx';
-import { getStageForFloor, STAGES } from './data/stages.js';
+import { getScenario, getStageForScenarioFloor } from './data/scenarios.js';
 import { getSanityTier, MAX_SANITY } from './engine/sanity.js';
 import {
   isTutorialCompleted,
@@ -73,7 +73,9 @@ export default function App() {
     if (!next) sfx.click();
   };
 
-  const currentStage = run ? getStageForFloor(run.floor) : STAGES[0];
+  const currentStage = run
+    ? getStageForScenarioFloor(run.scenarioId, run.floor)
+    : getScenario().stages[0];
   const currentSanity = run
     ? (run.battle ? run.battle.player.sanity : run.player.sanity) ?? MAX_SANITY
     : MAX_SANITY;
@@ -154,6 +156,7 @@ export default function App() {
           <CampScreen
             lang={lang}
             run={run}
+            stage={currentStage}
             onRest={handleCampRest}
             onUpgrade={handleCampUpgrade}
             onExploreEvent={handleOpenCampEvent}
@@ -181,6 +184,7 @@ export default function App() {
                 classId: run.player.classId,
                 colorTheme: run.player.colorTheme,
                 mode: run.mode || 'normal',
+                scenarioId: run.scenarioId || 'elder_spire',
               })
             }
             onBackToTitle={returnToTitle}

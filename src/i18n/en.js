@@ -214,6 +214,7 @@ export const en = {
   },
   camp: {
     title: 'Abyssal Sanctuary (FL {floor})',
+    storyKicker: 'STORY INTERLUDE · FL {floor}',
     subtitle: 'Under the flickering lantern, prepare for the floors ahead.',
     restTitle: 'Rest',
     restDesc: 'Restore 35% Max HP (+{heal} HP)',
@@ -535,5 +536,41 @@ export const en = {
     endReqFrayed: 'Unlock: Clear Floor 15 with SAN 30-59 (Frayed)',
     endReqMadness: 'Unlock: Clear Floor 15 with SAN 0-29 (Madness)',
     defaultNameLabel: 'Default Investigator Name (auto-filled on Title Screen)',
+  },
+  scenarios: {
+    selectHeading: 'Select Mythos Scenario',
+    elder_spire: {
+      title: 'Shadow over Innsmouth & The Elder Spire',
+      summary: 'Classic 15F ascent from Innsmouth Crypts through the Archive to R’lyeh.',
+    },
+  },
+  campScenes: {
+    innsmouth_chapel: {
+      location: 'Crumbling Chapel Alcove',
+      story:
+        'Inside a salt-stained chapel off the stairs, a lone lantern still burns. With pursuers momentarily distant, decide how to spend this brief respite.',
+      restStory: 'Catch your breath on a dry pew, tending your wounds and steadying your mind.',
+      forgeStory: 'Hold your runes over the altar candle to etch deeper arcane grooves.',
+      eventTitle: 'Inspect the Drowned Altar',
+      eventDesc: 'Step deeper into the Innsmouth Mythos encounter',
+    },
+    archive_study: {
+      location: 'Hidden Miskatonic Study',
+      story:
+        'Behind toppled bookshelves lies a makeshift camp left by earlier Miskatonic scholars. Tonics and engraving tools still rest upon the oak desk.',
+      restStory: 'Bar the study door and recover vitality and sanity in brief quiet.',
+      forgeStory: 'Cross-reference margin notes to temper one rune into a stronger form.',
+      eventTitle: 'Inspect the Forbidden Tome',
+      eventDesc: 'Investigate the whispering pages nearby',
+    },
+    rlyeh_alcove: {
+      location: 'Quiet Hollow of R’lyeh',
+      story:
+        'Between impossible stone angles lies a pocket of eerie calm shielded from the star-pulse above. Prepare yourself before the summit.',
+      restStory: 'Sit within the quiet pocket to mend flesh and anchor your fading sanity.',
+      forgeStory: 'Draw resonance from the carved star-charts to sharpen one key card.',
+      eventTitle: 'Inspect the Star-Pulse',
+      eventDesc: 'Follow the eerie astral resonance',
+    },
   },
 };

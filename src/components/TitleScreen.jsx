@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CLASS_LIST } from '../data/classes.js';
 import { AVATAR_PALETTES, DEFAULT_PALETTE_ID } from '../data/palettes.js';
+import { DEFAULT_SCENARIO_ID, SCENARIO_LIST } from '../data/scenarios.js';
 import { getDailyKey } from '../engine/daily.js';
 import { getClassRank } from '../engine/progression.js';
 import { t } from '../i18n/index.js';
@@ -33,6 +34,7 @@ export default function TitleScreen({
   const [selectedClass, setSelectedClass] = useState('warrior');
   const [colorTheme, setColorTheme] = useState(DEFAULT_PALETTE_ID);
   const [mode, setMode] = useState('normal');
+  const [scenarioId, setScenarioId] = useState(DEFAULT_SCENARIO_ID);
   const [previewAnim, setPreviewAnim] = useState('idle');
   const previewTimerRef = useRef(null);
   const todayKey = getDailyKey();
@@ -61,6 +63,7 @@ export default function TitleScreen({
       classId: selectedClass,
       colorTheme,
       mode,
+      scenarioId,
     });
   };
 
@@ -227,6 +230,42 @@ export default function TitleScreen({
                 </span>
               </span>
             </button>
+          </div>
+        </div>
+
+        <div className="scenario-picker">
+          <span className="section-heading">{t(lang, 'scenarios.selectHeading')}</span>
+          <div
+            className="scenario-grid"
+            role="radiogroup"
+            aria-label={t(lang, 'scenarios.selectHeading')}
+          >
+            {SCENARIO_LIST.map((sc) => {
+              const selected = scenarioId === sc.id;
+              return (
+                <button
+                  key={sc.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  disabled={mode === 'daily'}
+                  className={`scenario-card ${selected ? 'is-selected' : ''}`}
+                  style={{ '--scenario-accent': sc.accent }}
+                  onClick={() => setScenarioId(sc.id)}
+                >
+                  <div className="scenario-card-top">
+                    <span className="icon-label">
+                      <PixelIcon name={sc.icon} size={15} />
+                      <strong>{t(lang, `scenarios.${sc.id}.title`)}</strong>
+                    </span>
+                    <span className="scenario-diff">
+                      {'★'.repeat(sc.difficulty)}
+                    </span>
+                  </div>
+                  <p className="scenario-card-desc">{t(lang, `scenarios.${sc.id}.summary`)}</p>
+                </button>
+              );
+            })}
           </div>
         </div>
 

@@ -23,18 +23,27 @@ export default function StageBackdrop({ theme }) {
     resize();
     window.addEventListener('resize', resize);
 
-    const count = 36;
+    const count = theme.particleMode === 'blizzard' ? 54 : 36;
     const particles = Array.from({ length: count }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      size: Math.random() > 0.5 ? 4 : 6,
-      vx: (Math.random() - 0.5) * 0.45,
+      size: theme.particleMode === 'starlight' ? (Math.random() > 0.6 ? 3 : 5) : Math.random() > 0.5 ? 4 : 6,
+      vx:
+        theme.particleMode === 'blizzard'
+          ? 1.1 + Math.random() * 1.4
+          : theme.particleMode === 'storm'
+            ? -0.6 - Math.random() * 0.6
+            : (Math.random() - 0.5) * 0.45,
       vy:
         theme.particleMode === 'embers'
           ? -(0.4 + Math.random() * 0.9)
-          : theme.particleMode === 'runes'
-            ? -(0.15 + Math.random() * 0.35)
-            : (Math.random() - 0.5) * 0.2,
+          : theme.particleMode === 'blizzard'
+            ? 0.9 + Math.random() * 1.2
+            : theme.particleMode === 'storm'
+              ? 1.4 + Math.random() * 1.4
+              : theme.particleMode === 'runes' || theme.particleMode === 'void'
+                ? -(0.15 + Math.random() * 0.35)
+                : (Math.random() - 0.5) * 0.2,
       alpha: 0.25 + Math.random() * 0.6,
     }));
 
