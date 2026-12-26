@@ -14,6 +14,7 @@ export default function HeaderBar({
   equippedTitle = null,
   onOpenDeck,
   onOpenSanity,
+  onOpenGuide,
   onReturnTitle,
 }) {
   return (
@@ -83,6 +84,16 @@ export default function HeaderBar({
               {t(lang, 'header.giveUp')}
             </button>
           </>
+        )}
+        {onOpenGuide && (
+          <button
+            type="button"
+            className="pixel-btn btn-sm btn-ghost icon-label"
+            onClick={onOpenGuide}
+          >
+            <PixelIcon name="question" size={13} />
+            <span>{t(lang, 'header.guide')}</span>
+          </button>
         )}
         <button type="button" className="pixel-btn btn-sm btn-ghost" onClick={onToggleMute}>
           {muted ? t(lang, 'header.muteOn') : t(lang, 'header.muteOff')}

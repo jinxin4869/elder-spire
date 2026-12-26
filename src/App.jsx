@@ -8,6 +8,7 @@ import CampScreen from './components/CampScreen.jsx';
 import CompendiumModal from './components/CompendiumModal.jsx';
 import DeckModal from './components/DeckModal.jsx';
 import EventScreen from './components/EventScreen.jsx';
+import GuideModal from './components/GuideModal.jsx';
 import HeaderBar from './components/HeaderBar.jsx';
 import ResultScreen from './components/ResultScreen.jsx';
 import RewardScreen from './components/RewardScreen.jsx';
@@ -19,6 +20,11 @@ import TowerProgressBar from './components/TowerProgressBar.jsx';
 import UltimateCutIn from './components/UltimateCutIn.jsx';
 import { getStageForFloor, STAGES } from './data/stages.js';
 import { getSanityTier, MAX_SANITY } from './engine/sanity.js';
+import {
+  isTutorialCompleted,
+  markTutorialCompleted,
+  resetTutorialCompleted,
+} from './engine/tutorial.js';
 import { useGameRun } from './hooks/useGameRun.js';
 import { useModals } from './hooks/useModals.js';
 import { loadInitialLang, saveLang } from './i18n/index.js';
@@ -26,6 +32,7 @@ import { loadInitialLang, saveLang } from './i18n/index.js';
 export default function App() {
   const [lang, setLang] = useState(loadInitialLang);
   const [muted, setMutedState] = useState(isMuted);
+  const [tutorialDone, setTutorialDone] = useState(isTutorialCompleted);
 
   const modals = useModals();
   const {
@@ -82,6 +89,7 @@ export default function App() {
           equippedTitle={lifetimeStats.equippedTitle}
           onOpenDeck={() => modals.openModal('deck')}
           onOpenSanity={() => modals.openModal('sanity')}
+          onOpenGuide={() => modals.openModal('guide')}
           onReturnTitle={() => {
             modals.closeModal();
             returnToTitle();
@@ -114,6 +122,11 @@ export default function App() {
             battle={run.battle}
             animState={cinematics.animState}
             ultimateNotice={cinematics.ultimateNotice}
+            showTutorial={!tutorialDone && run.floor === 1 && run.battle.turn === 1}
+            onDismissTutorial={() => {
+              markTutorialCompleted();
+              setTutorialDone(true);
+            }}
             onPlayCard={handlePlayCard}
             onEndTurn={handleEndTurn}
           />
@@ -174,6 +187,17 @@ export default function App() {
 
         {modals.isOpen('sanity') && run && (
           <SanityModal lang={lang} sanity={currentSanity} onClose={modals.closeModal} />
+        )}
+
+        {modals.isOpen('guide') && (
+          <GuideModal
+            lang={lang}
+            onReplayTutorial={() => {
+              resetTutorialCompleted();
+              setTutorialDone(false);
+            }}
+            onClose={modals.closeModal}
+          />
         )}
 
         {modals.isOpen('analytics') && (
