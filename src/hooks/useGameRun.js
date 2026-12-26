@@ -1,0 +1,343 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { sfx } from '../audio/sfx.js';
+import { resolveCard } from '../data/cards.js';
+import { endPlayerTurn, playCard } from '../engine/combat.js';
+import { calculateRunScore, getDailyKey, getDailySeed } from '../engine/daily.js';
+import { clearActiveRun, loadActiveRun, saveActiveRun } from '../engine/persistence.js';
+import { createRng } from '../engine/rng.js';
+import {
+  applyCampRest,
+  applyCampUpgrade,
+  applyEventChoice,
+  createRun,
+  handleBattleDefeat,
+  handleBattleVictory,
+  openStageEvent,
+  pickRewardCard,
+} from '../engine/run.js';
+import {
+  commitRunToLifetime,
+  getDamageBreakdown,
+  loadLifetimeStats,
+} from '../engine/stats.js';
+import { applyTitleEvaluation, equipTitle } from '../engine/titles.js';
+import { resolveCardVfx } from '../engine/vfx.js';
+import { useBattleCinematics } from './useBattleCinematics.js';
+
+/**
+ * Orchestrates active tower runs, persistence, lifetime telemetry, combat actions,
+ * and delegates visual/audio cinematics to useBattleCinematics.
+ */
+export function useGameRun() {
+  const [run, setRun] = useState(null);
+  const [savedRun, setSavedRun] = useState(() => loadActiveRun());
+  const [lifetimeStats, setLifetimeStats] = useState(loadLifetimeStats);
+  const [newlyUnlockedTitles, setNewlyUnlockedTitles] = useState([]);
+
+  const rngRef = useRef(createRng(Date.now()));
+  const cinematics = useBattleCinematics(run);
+  const {
+    flashAnim,
+    flashUltimateBanner,
+    triggerCutIn,
+    startBossFinisher,
+    resetCinematics,
+    clearUltimateNotice,
+  } = cinematics;
+
+  useEffect(() => {
+    if (!run) return;
+    if (run.screen === 'result') {
+      clearActiveRun();
+      setSavedRun(null);
+    } else {
+      saveActiveRun(run);
+      setSavedRun(run);
+    }
+  }, [run]);
+
+  const finalizeRunRecord = useCallback((finishedRun) => {
+    const breakdown = getDamageBreakdown(finishedRun.stats);
+    const score = calculateRunScore({
+      floorReached: finishedRun.floor,
+      victory: finishedRun.outcome === 'victory',
+      remainingHp: finishedRun.player.hp,
+      totalTurns: finishedRun.stats.totalTurns,
+      totalDamageDealt: finishedRun.stats.totalDamageDealt,
+    });
+    const updated = commitRunToLifetime({
+      playerName: finishedRun.player.name,
+      classId: finishedRun.player.classId,
+      victory: finishedRun.outcome === 'victory',
+      floorReached: finishedRun.floor,
+      totalDamageDealt: finishedRun.stats.totalDamageDealt,
+      ultimatesTriggered: finishedRun.stats.ultimatesTriggered,
+      maxBlockInBattle: finishedRun.stats.maxBlockInBattle,
+      byCard: finishedRun.stats.byCard,
+      topCardId: breakdown[0]?.cardId || null,
+      deckCardIds: finishedRun.deck.map((c) => c.cardId),
+      mode: finishedRun.mode || 'normal',
+      dailyKey: finishedRun.dailyKey || null,
+      score,
+    });
+    const evaluated = applyTitleEvaluation(updated);
+    setLifetimeStats(evaluated.stats);
+    setNewlyUnlockedTitles(evaluated.newlyUnlocked);
+  }, []);
+
+  const transitionVictory = useCallback(
+    (sourceRun, nextBattle, nextStats, { lastDamage = 0, delayMs = 0 } = {}) => {
+      const finish = () => {
+        const nextRun = handleBattleVictory(sourceRun, nextBattle, nextStats, rngRef.current);
+        if (nextRun.screen === 'result') {
+          finalizeRunRecord(nextRun);
+        }
+        setRun(nextRun);
+      };
+
+      if (!nextBattle.enemy.isBoss) {
+        sfx.victory();
+        resetCinematics();
+        finish();
+        return;
+      }
+
+      setRun({ ...sourceRun, battle: nextBattle, stats: nextStats });
+      startBossFinisher({
+        enemyId: nextBattle.enemy.id,
+        damage: lastDamage,
+        floor: sourceRun.floor,
+        delayMs,
+        onComplete: finish,
+      });
+    },
+    [finalizeRunRecord, resetCinematics, startBossFinisher]
+  );
+
+  const startRun = useCallback(
+    ({ playerName, classId, colorTheme, mode = 'normal' }) => {
+      sfx.click();
+      clearActiveRun();
+      const isDaily = mode === 'daily';
+      const dailyKey = isDaily ? getDailyKey() : null;
+      const seed = isDaily ? getDailySeed() : Date.now();
+      rngRef.current = createRng(seed + 1);
+      setNewlyUnlockedTitles([]);
+      resetCinematics();
+      setRun(createRun({ playerName, classId, colorTheme, mode, dailyKey, seed }));
+    },
+    [resetCinematics]
+  );
+
+  const resumeRun = useCallback(() => {
+    if (!savedRun) return;
+    sfx.click();
+    rngRef.current = createRng((savedRun.seed || Date.now()) + savedRun.floor);
+    setNewlyUnlockedTitles([]);
+    resetCinematics();
+    setRun(savedRun);
+  }, [savedRun, resetCinematics]);
+
+  const discardSave = useCallback(() => {
+    sfx.click();
+    clearActiveRun();
+    setSavedRun(null);
+  }, []);
+
+  const returnToTitle = useCallback(() => {
+    sfx.click();
+    resetCinematics();
+    setRun(null);
+  }, [resetCinematics]);
+
+  const handlePlayCard = useCallback(
+    (cardUid) => {
+      if (!run || run.screen !== 'battle' || !run.battle) return;
+
+      const cardInst = run.battle.hand.find((c) => c.uid === cardUid);
+      if (!cardInst) return;
+      const resolved = resolveCard(cardInst);
+      if (run.battle.player.energy < resolved.cost) return;
+
+      const { battle: nextBattle, stats: nextStats } = playCard(
+        run.battle,
+        cardUid,
+        run.stats,
+        rngRef.current
+      );
+
+      const isUltimate = resolved.type === 'ultimate';
+      if (isUltimate) {
+        sfx.ultimateCast();
+        triggerCutIn({
+          classId: run.player.classId,
+          sprite: run.player.sprite,
+          colorTheme: run.player.colorTheme,
+          cardId: resolved.id,
+          playerName: run.player.name,
+        });
+      } else if (resolved.effects.damage || resolved.effects.damageFromBlock) {
+        sfx.attack();
+      } else if (resolved.effects.block) {
+        sfx.shield();
+      } else {
+        sfx.skill();
+      }
+
+      const dmgEvents = nextBattle.events.filter((e) => e.type === 'enemy_damaged');
+      const totalDmg = dmgEvents.reduce((sum, e) => sum + e.amount, 0);
+      const blockEvent = nextBattle.events.find((e) => e.type === 'player_block');
+      const healEvent = nextBattle.events.find((e) => e.type === 'player_heal');
+      const ultEvent = nextBattle.events.find((e) => e.type === 'ultimate_granted');
+
+      const vfx = resolveCardVfx({
+        card: resolved,
+        classId: run.player.classId,
+        events: nextBattle.events,
+      });
+
+      flashAnim(
+        {
+          playerAnim:
+            totalDmg > 0 ? 'attack' : blockEvent || resolved.type === 'skill' ? 'defend' : 'idle',
+          enemyAnim: totalDmg > 0 ? 'hit' : 'idle',
+          enemyPopup: totalDmg > 0 ? { text: `-${totalDmg}`, tone: 'dmg' } : null,
+          playerPopup: healEvent
+            ? { text: `+${healEvent.amount} HP`, tone: 'heal' }
+            : blockEvent
+              ? { text: `+${blockEvent.amount} 🛡️`, tone: 'block' }
+              : null,
+          vfx,
+          shake: isUltimate || totalDmg >= 15,
+        },
+        isUltimate ? 760 : 480
+      );
+
+      if (ultEvent) {
+        flashUltimateBanner(ultEvent.cardId);
+      }
+
+      if (nextBattle.status === 'victory') {
+        transitionVictory(run, nextBattle, nextStats, {
+          lastDamage: totalDmg,
+          delayMs: isUltimate && nextBattle.enemy.isBoss ? 680 : 0,
+        });
+        return;
+      }
+
+      setRun({ ...run, battle: nextBattle, stats: nextStats });
+    },
+    [run, triggerCutIn, flashAnim, flashUltimateBanner, transitionVictory]
+  );
+
+  const handleEndTurn = useCallback(() => {
+    if (!run || run.screen !== 'battle' || !run.battle) return;
+
+    const { battle: nextBattle, stats: nextStats } = endPlayerTurn(
+      run.battle,
+      run.stats,
+      rngRef.current
+    );
+
+    const playerHitEvents = nextBattle.events.filter((e) => e.type === 'player_damaged');
+    const hpLost = playerHitEvents.reduce((sum, e) => sum + e.hpDamage, 0);
+    const totalIncoming = playerHitEvents.reduce((sum, e) => sum + e.amount, 0);
+    const poisonEvent = nextBattle.events.find((e) => e.type === 'enemy_poison');
+    const ultEvent = nextBattle.events.find((e) => e.type === 'ultimate_granted');
+
+    if (hpLost > 0) {
+      sfx.hit();
+    } else if (totalIncoming > 0) {
+      sfx.shield();
+    } else {
+      sfx.click();
+    }
+
+    flashAnim({
+      playerAnim: hpLost > 0 ? 'hit' : totalIncoming > 0 ? 'defend' : 'idle',
+      enemyAnim: totalIncoming > 0 ? 'attack' : 'idle',
+      playerPopup:
+        hpLost > 0
+          ? { text: `-${hpLost}`, tone: 'dmg' }
+          : totalIncoming > 0
+            ? { text: 'BLOCKED', tone: 'block' }
+            : null,
+      enemyPopup: poisonEvent ? { text: `☠️ -${poisonEvent.amount}`, tone: 'poison' } : null,
+    });
+
+    if (ultEvent) {
+      flashUltimateBanner(ultEvent.cardId);
+    }
+
+    if (nextBattle.status === 'victory') {
+      transitionVictory(run, nextBattle, nextStats, {
+        lastDamage: poisonEvent?.amount || 0,
+      });
+      return;
+    }
+
+    if (nextBattle.status === 'defeat') {
+      sfx.defeat();
+      const nextRun = handleBattleDefeat(run, nextBattle, nextStats);
+      finalizeRunRecord(nextRun);
+      setRun(nextRun);
+      return;
+    }
+
+    setRun({ ...run, battle: nextBattle, stats: nextStats });
+  }, [run, flashAnim, flashUltimateBanner, finalizeRunRecord, transitionVictory]);
+
+  const handlePickReward = useCallback(
+    (cardId) => {
+      sfx.click();
+      clearUltimateNotice();
+      setRun((prev) => pickRewardCard(prev, cardId, rngRef.current));
+    },
+    [clearUltimateNotice]
+  );
+
+  const handleCampRest = useCallback(() => {
+    sfx.heal();
+    setRun((prev) => applyCampRest(prev, rngRef.current));
+  }, []);
+
+  const handleCampUpgrade = useCallback((cardUid) => {
+    sfx.upgrade();
+    setRun((prev) => applyCampUpgrade(prev, cardUid, rngRef.current));
+  }, []);
+
+  const handleEventChoice = useCallback((choiceId) => {
+    sfx.skill();
+    setRun((prev) => applyEventChoice(prev, choiceId, rngRef.current));
+  }, []);
+
+  const handleOpenCampEvent = useCallback(() => {
+    sfx.click();
+    setRun((prev) => openStageEvent(prev));
+  }, []);
+
+  const handleEquipTitle = useCallback((titleId) => {
+    sfx.click();
+    setLifetimeStats((prev) => equipTitle(prev, titleId));
+  }, []);
+
+  return {
+    run,
+    savedRun,
+    lifetimeStats,
+    newlyUnlockedTitles,
+    cinematics,
+    startRun,
+    resumeRun,
+    discardSave,
+    returnToTitle,
+    handlePlayCard,
+    handleEndTurn,
+    handlePickReward,
+    handleCampRest,
+    handleCampUpgrade,
+    handleEventChoice,
+    handleOpenCampEvent,
+    handleEquipTitle,
+  };
+}
