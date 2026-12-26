@@ -1146,6 +1146,92 @@
   gap: 6px;
 }
 
+.loadout-active-desc {
+  margin: 8px 0 0;
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #e4f3ef;
+  background: rgba(16, 40, 46, 0.72);
+  border-left: 3px solid var(--gold);
+}
+
+.loadout-active-desc strong {
+  color: var(--gold);
+}
+
+/* Instant Viewport-Clamped Pixel Hover Tooltip */
+.hover-tooltip {
+  position: fixed;
+  z-index: 80;
+  pointer-events: none;
+  padding: 9px 12px;
+  background: linear-gradient(155deg, rgba(12, 26, 34, 0.98), rgba(8, 14, 20, 0.98));
+  border: 2px solid var(--gold);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.78),
+    0 0 14px rgba(246, 196, 83, 0.25);
+  color: var(--ink);
+  animation: tooltipPopIn 0.12s ease-out;
+}
+
+@keyframes tooltipPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hover-tooltip-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: var(--gold);
+}
+
+.hover-tooltip-badge {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  padding: 2px 5px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  background: rgba(16, 46, 52, 0.65);
+}
+
+.hover-tooltip-body {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #dcebe7;
+}
+
+.hover-tooltip-arrow {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: #0c1a22;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.hover-tooltip-arrow.arrow-down {
+  bottom: -6px;
+  border-right: 2px solid var(--gold);
+  border-bottom: 2px solid var(--gold);
+}
+
+.hover-tooltip-arrow.arrow-up {
+  top: -6px;
+  border-left: 2px solid var(--gold);
+  border-top: 2px solid var(--gold);
+}
+
 .ending-gallery-list {
   list-style: none;
   margin: 0;

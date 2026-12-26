@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { RELICS } from '../data/relics.js';
 import { TOTAL_FLOORS } from '../data/stages.js';
 import { getSanityTier, MAX_SANITY } from '../engine/combat.js';
 import { MAX_DECK_SIZE } from '../engine/deck.js';
 import { t } from '../i18n/index.js';
+import HoverTooltip from './HoverTooltip.jsx';
 import PixelIcon from './PixelIcon.jsx';
 
 export default function HeaderBar({
@@ -18,6 +20,18 @@ export default function HeaderBar({
   onOpenGuide,
   onReturnTitle,
 }) {
+  const [relicTooltip, setRelicTooltip] = useState(null);
+
+  const showRelicTooltip = (id, el) => {
+    if (tutorialLocked) return;
+    setRelicTooltip({
+      icon: RELICS[id]?.icon,
+      title: t(lang, `relics.${id}.name`),
+      desc: t(lang, `relics.${id}.desc`),
+      rect: el?.getBoundingClientRect?.() || null,
+    });
+  };
+
   return (
     <header className="header-bar">
       <div className="header-left">
@@ -71,7 +85,12 @@ export default function HeaderBar({
                   <span
                     key={id}
                     className="relic-chip"
-                    title={`${t(lang, `relics.${id}.name`)}: ${t(lang, `relics.${id}.desc`)}`}
+                    tabIndex={0}
+                    aria-label={t(lang, `relics.${id}.name`)}
+                    onMouseEnter={(e) => showRelicTooltip(id, e.currentTarget)}
+                    onMouseLeave={() => setRelicTooltip(null)}
+                    onFocus={(e) => showRelicTooltip(id, e.currentTarget)}
+                    onBlur={() => setRelicTooltip(null)}
                   >
                     <PixelIcon name={RELICS[id]?.icon} size={16} />
                   </span>
@@ -138,6 +157,7 @@ export default function HeaderBar({
           {lang === 'ja' ? 'EN' : 'JP'}
         </button>
       </div>
+      <HoverTooltip tooltip={relicTooltip} />
     </header>
   );
 }
