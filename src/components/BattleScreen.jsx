@@ -157,6 +157,14 @@ function StatusRow({ entity, lang }) {
       </span>
     );
   }
+  if (entity.retainBlockHalf) {
+    items.push(
+      <span key="retain" className="status-tag status-retain icon-label">
+        <PixelIcon name="shield" size={12} />
+        <span>{t(lang, 'battle.retainBlock')}</span>
+      </span>
+    );
+  }
   if (!items.length) return null;
   return <div className="status-row">{items}</div>;
 }

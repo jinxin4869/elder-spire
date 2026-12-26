@@ -73,7 +73,7 @@ export const ENEMIES = {
     sprite: 'shoggoth',
     stage: 2,
     isBoss: false,
-    maxHp: 50,
+    maxHp: 48,
     pattern: [
       { kind: 'attack', damage: 11 },
       { kind: 'defend', block: 11 },
@@ -97,7 +97,7 @@ export const ENEMIES = {
     sprite: 'formless_spawn',
     stage: 2,
     isBoss: true,
-    maxHp: 86,
+    maxHp: 88,
     pattern: [
       { kind: 'attack', damage: 7, hits: 2 },
       { kind: 'buff', block: 12, strength: 2 },
@@ -148,7 +148,7 @@ export const ENEMIES = {
     sprite: 'avatar_of_cthulhu',
     stage: 3,
     isBoss: true,
-    maxHp: 128,
+    maxHp: 136,
     pattern: [
       { kind: 'buff', strength: 2, block: 12 },
       { kind: 'attack', damage: 9, hits: 2 },

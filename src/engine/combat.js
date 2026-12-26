@@ -135,6 +135,7 @@ export function createBattleState({ player, deck, enemyId, rng = Math.random }) 
       strength: totalStartStrength,
       weak: 0,
       poison: 0,
+      retainBlockHalf: false,
       awakening: Math.min(AWAKENING_MAX, (player.awakening ?? 0) + startAwakening),
     },
     enemy: {
@@ -236,6 +237,15 @@ export function playCard(battle, cardUid, runStats, rng = Math.random) {
   if (effects.poison) {
     nextEnemy.poison += effects.poison;
     events.push({ type: 'enemy_debuff', stat: 'poison', amount: effects.poison });
+  }
+  if (effects.poisonMultiplier && nextEnemy.poison > 0) {
+    const addedPoison = nextEnemy.poison * (effects.poisonMultiplier - 1);
+    nextEnemy.poison += addedPoison;
+    events.push({ type: 'enemy_debuff', stat: 'poison', amount: addedPoison });
+  }
+  if (effects.retainBlockHalf) {
+    nextPlayer.retainBlockHalf = true;
+    events.push({ type: 'player_buff', stat: 'retainBlock', amount: 1 });
   }
   if (effects.heal) {
     const before = nextPlayer.hp;
@@ -438,7 +448,8 @@ export function endPlayerTurn(battle, runStats, rng = Math.random) {
   // 5. End-of-round decay & start next player turn
   nextPlayer.weak = Math.max(0, nextPlayer.weak - 1);
   nextEnemy.weak = Math.max(0, nextEnemy.weak - 1);
-  nextPlayer.block = 0;
+  nextPlayer.block = nextPlayer.retainBlockHalf ? Math.floor(nextPlayer.block / 2) : 0;
+  nextPlayer.retainBlockHalf = false;
   nextPlayer.energy = nextPlayer.maxEnergy;
 
   const nextIntentIndex = (nextEnemy.intentIndex + 1) % nextEnemy.pattern.length;

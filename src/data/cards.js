@@ -97,6 +97,24 @@ export const CARDS = {
     effects: { damage: 12, block: 8 },
     upgraded: { effects: { damage: 16, block: 11 } },
   },
+  blood_war_cry: {
+    id: 'blood_war_cry',
+    type: 'skill',
+    rarity: 'rare',
+    classPool: 'warrior',
+    cost: 1,
+    effects: { strength: 2, draw: 1 },
+    upgraded: { effects: { strength: 3, draw: 2 } },
+  },
+  furious_flurry: {
+    id: 'furious_flurry',
+    type: 'attack',
+    rarity: 'common',
+    classPool: 'warrior',
+    cost: 1,
+    effects: { damage: 3, hits: 3 },
+    upgraded: { effects: { damage: 4, hits: 3 } },
+  },
 
   // === Occultist (Mage) Pool ===
   miasma_curse: {
@@ -144,6 +162,25 @@ export const CARDS = {
     effects: { strength: 3, draw: 1 },
     upgraded: { effects: { strength: 4, draw: 2 } },
   },
+  miasma_surge: {
+    id: 'miasma_surge',
+    type: 'skill',
+    rarity: 'rare',
+    classPool: 'occultist',
+    cost: 1,
+    exhaust: true,
+    effects: { poisonMultiplier: 2 },
+    upgraded: { effects: { poisonMultiplier: 3 } },
+  },
+  forbidden_chant: {
+    id: 'forbidden_chant',
+    type: 'skill',
+    rarity: 'common',
+    classPool: 'occultist',
+    cost: 0,
+    effects: { draw: 1, poison: 2 },
+    upgraded: { effects: { draw: 1, poison: 4 } },
+  },
 
   // === Warden (Guardian) Pool ===
   shield_bash: {
@@ -190,6 +227,24 @@ export const CARDS = {
     cost: 2,
     effects: { block: 10, damageFromBlock: true },
     upgraded: { effects: { block: 14, damageFromBlock: true } },
+  },
+  enduring_ward: {
+    id: 'enduring_ward',
+    type: 'defense',
+    rarity: 'rare',
+    classPool: 'warden',
+    cost: 1,
+    effects: { block: 8, retainBlockHalf: true },
+    upgraded: { effects: { block: 12, retainBlockHalf: true } },
+  },
+  sigil_hammer: {
+    id: 'sigil_hammer',
+    type: 'attack',
+    rarity: 'common',
+    classPool: 'warden',
+    cost: 1,
+    effects: { damage: 5, block: 5, weak: 1 },
+    upgraded: { effects: { damage: 7, block: 7, weak: 2 } },
   },
 
   // === Shared Draft Pool ===

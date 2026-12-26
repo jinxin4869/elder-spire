@@ -33,6 +33,7 @@ export default function CardView({
     strength: card.effects.strength ?? 0,
     weak: card.effects.weak ?? 0,
     poison: card.effects.poison ?? 0,
+    multiplier: card.effects.poisonMultiplier ?? 1,
     heal: card.effects.heal ?? 0,
   });
 
