@@ -102,6 +102,7 @@ export default function App() {
         {run?.screen === 'battle' && (
           <BattleScreen
             lang={lang}
+            floor={run.floor}
             stage={currentStage}
             battle={run.battle}
             animState={cinematics.animState}

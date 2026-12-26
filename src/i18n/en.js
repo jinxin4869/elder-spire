@@ -350,4 +350,68 @@ export const en = {
     playAgain: 'Retry Same Class',
     backToTitle: 'Return to Title',
   },
+  story: {
+    dismissNote: 'Dismiss note',
+    chapters: {
+      drowned_crypt: {
+        chapter: 'CHAPTER I · DROWNED CRYPT',
+        note: 'Field Note: Brine fills the stone steps. These foundations seem far older than any human harbor.',
+      },
+      forbidden_archive: {
+        chapter: 'CHAPTER II · FORBIDDEN ARCHIVE',
+        note: 'Field Note: Beyond the shattered shelves, a dry rustle of turning pages mimics whispering voices.',
+      },
+      rlyeh_abyss: {
+        chapter: 'CHAPTER III · R’LYEH ABYSS',
+        note: 'Field Note: The angles of the pillars reject sight itself. Something vast stirs above as the stars align.',
+      },
+    },
+    bossClear: {
+      1: {
+        title: 'Chronicle · Acolyte of Dagon Banished',
+        body: 'The trident shatters and the tide recedes. Beyond the drowned gate, a dry chill rises from the second tier of forbidden tomes.',
+      },
+      2: {
+        title: 'Chronicle · Formless Spawn Sealed',
+        body: 'The shifting void dissolves into silence. Past the broken archive seal, a non-Euclidean stair spirals toward the dreaming summit.',
+      },
+    },
+  },
+  endings: {
+    lucid_dawn: {
+      badge: 'END A · LUCID',
+      title: 'Horizon of Dawn',
+      epilogue:
+        'Final SAN {sanity}. Unbroken by the abyssal whispers, {name} sealed the dreaming shadow. As the spire collapsed into the sea, cold dawn broke clear across the horizon.',
+    },
+    frayed_whisper: {
+      badge: 'END B · FRAYED',
+      title: 'Echoes Beneath the Tide',
+      epilogue:
+        'Final SAN {sanity}. {name} conquered the summit and watched the temple sink beneath the waves. Yet even in quiet days ashore, a low R’lyeh chant lingers beneath every rainfall.',
+    },
+    madness_ascension: {
+      badge: 'SECRET END C · MADNESS',
+      title: 'Watcher of the Abyss',
+      epilogue:
+        'Final SAN {sanity}. Beyond the shattered cage of reason, {name} absorbed the dying star-essence of the avatar. The spire vanished, yet a new Watcher opened its eyes in the deep.',
+    },
+    classPostscript: {
+      warrior: {
+        lucid: 'The unbroken blade became a quiet legend along the misty harbor.',
+        frayed: 'Even sheathed, the steel hums faintly on moonless nights.',
+        madness: 'That greatsword now gleams with the pale silver of sunken thrones.',
+      },
+      occultist: {
+        lucid: 'Every salvaged page was sealed away, never to be opened again.',
+        frayed: 'Unfamiliar runes kept appearing in the margins of the field journal.',
+        madness: 'Eyes attuned to the drifting stars no longer heed mortal geometry.',
+      },
+      warden: {
+        lucid: 'The Elder Sign held fast, locking the abyssal gate beneath the sea.',
+        frayed: 'Damp sea salt still crystallizes along the carved wards of the shield.',
+        madness: 'The eternal ward no longer bars the deep—it cradles it.',
+      },
+    },
+  },
 };

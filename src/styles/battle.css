@@ -97,6 +97,46 @@
   color: var(--gold);
 }
 
+.chapter-journal-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px;
+  background: rgba(16, 22, 34, 0.88);
+  border: 1px solid #4d4568;
+  border-left: 3px solid var(--arcane);
+  font-size: 12px;
+  color: #dcd6f7;
+}
+
+.chapter-journal-tag {
+  color: var(--gold);
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.chapter-journal-text {
+  flex: 1;
+  font-style: italic;
+  line-height: 1.35;
+}
+
+.chapter-dismiss-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  width: 22px;
+  height: 22px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.chapter-dismiss-btn:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
 .ultimate-banner {
   justify-content: center;
   padding: 6px 12px;

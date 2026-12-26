@@ -18,10 +18,21 @@ export default function RewardScreen({
       <div className="panel-box reward-panel">
         <h2 className="panel-title">{t(lang, 'reward.victory', { floor })}</h2>
         {stageClearHeal > 0 && (
-          <p className="stage-clear-note icon-label">
-            <PixelIcon name="sparkle" size={15} />
-            <span>{t(lang, 'reward.stageClear', { stage: stageId, heal: stageClearHeal })}</span>
-          </p>
+          <>
+            <p className="stage-clear-note icon-label">
+              <PixelIcon name="sparkle" size={15} />
+              <span>{t(lang, 'reward.stageClear', { stage: stageId, heal: stageClearHeal })}</span>
+            </p>
+            {(stageId === 1 || stageId === 2) && (
+              <blockquote className="boss-chronicle-note">
+                <span className="icon-label">
+                  <PixelIcon name="scroll" size={14} />
+                  <strong>{t(lang, `story.bossClear.${stageId}.title`)}</strong>
+                </span>
+                <p>{t(lang, `story.bossClear.${stageId}.body`)}</p>
+              </blockquote>
+            )}
+          </>
         )}
         {newRelicId && (
           <div className="relic-reward-banner">
