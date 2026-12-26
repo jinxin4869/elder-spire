@@ -12,6 +12,7 @@ export default function HeaderBar({
   onToggleMute,
   run,
   equippedTitle = null,
+  tutorialLocked = false,
   onOpenDeck,
   onOpenSanity,
   onOpenGuide,
@@ -46,9 +47,12 @@ export default function HeaderBar({
               return (
                 <button
                   type="button"
+                  data-tutorial-target="san-btn"
                   className={`pill pill-san pill-san-btn san-${tier} icon-label`}
                   title={t(lang, `sanity.tooltip.${tier}`)}
-                  onClick={onOpenSanity}
+                  onClick={() => {
+                    if (!tutorialLocked) onOpenSanity?.();
+                  }}
                 >
                   <PixelIcon name="eye" size={12} />
                   <span>
@@ -77,10 +81,23 @@ export default function HeaderBar({
       <div className="header-actions">
         {run && (
           <>
-            <button type="button" className="pixel-btn btn-sm" onClick={onOpenDeck}>
+            <button
+              type="button"
+              data-tutorial-target="deck-btn"
+              className="pixel-btn btn-sm"
+              onClick={() => {
+                if (!tutorialLocked) onOpenDeck?.();
+              }}
+            >
               {t(lang, 'header.deck', { count: run.deck.length, max: MAX_DECK_SIZE })}
             </button>
-            <button type="button" className="pixel-btn btn-sm btn-ghost" onClick={onReturnTitle}>
+            <button
+              type="button"
+              className="pixel-btn btn-sm btn-ghost"
+              onClick={() => {
+                if (!tutorialLocked) onReturnTitle?.();
+              }}
+            >
               {t(lang, 'header.giveUp')}
             </button>
           </>
@@ -88,17 +105,32 @@ export default function HeaderBar({
         {onOpenGuide && (
           <button
             type="button"
+            data-tutorial-target="guide-btn"
             className="pixel-btn btn-sm btn-ghost icon-label"
-            onClick={onOpenGuide}
+            onClick={() => {
+              if (!tutorialLocked) onOpenGuide();
+            }}
           >
             <PixelIcon name="question" size={13} />
             <span>{t(lang, 'header.guide')}</span>
           </button>
         )}
-        <button type="button" className="pixel-btn btn-sm btn-ghost" onClick={onToggleMute}>
+        <button
+          type="button"
+          className="pixel-btn btn-sm btn-ghost"
+          onClick={() => {
+            if (!tutorialLocked) onToggleMute();
+          }}
+        >
           {muted ? t(lang, 'header.muteOn') : t(lang, 'header.muteOff')}
         </button>
-        <button type="button" className="pixel-btn btn-sm btn-ghost" onClick={onToggleLang}>
+        <button
+          type="button"
+          className="pixel-btn btn-sm btn-ghost"
+          onClick={() => {
+            if (!tutorialLocked) onToggleLang();
+          }}
+        >
           {lang === 'ja' ? 'EN' : 'JP'}
         </button>
       </div>

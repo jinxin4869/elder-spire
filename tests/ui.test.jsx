@@ -20,6 +20,10 @@ describe('App UI integration', () => {
     // Launch tower run
     fireEvent.click(screen.getByRole('button', { name: '尖塔へ挑む' }));
 
+    // Dismiss first-run locked spotlight tutorial via Skip button
+    expect(screen.getByRole('dialog', { name: '初回バトルチュートリアル' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'スキップしてすぐ遊ぶ' }));
+
     // Battle screen appears with player name, Turn 1, and hand cards
     expect(screen.getByText('TURN 1')).toBeInTheDocument();
     expect(screen.getAllByText(/カーター/).length).toBeGreaterThanOrEqual(1);

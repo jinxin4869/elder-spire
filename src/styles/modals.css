@@ -721,19 +721,204 @@
   justify-content: flex-end;
 }
 
-.tutorial-strip {
-  padding: 10px 14px;
-  background: linear-gradient(135deg, rgba(16, 44, 52, 0.94), rgba(14, 24, 34, 0.96));
-  border: 2px solid var(--accent);
-  box-shadow: 0 0 14px rgba(76, 214, 181, 0.22);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+/* Full-Screen Locked Spotlight Tutorial (Slay the Spire x Balatro inspired) */
+.tutorial-lock-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: auto;
+  cursor: not-allowed;
 }
 
-.tutorial-strip-head {
+.tutorial-lock-backdrop.is-centered {
+  background: rgba(4, 9, 14, 0.78);
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.tutorial-spotlight-svg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.tutorial-focus-ring {
+  position: fixed;
+  z-index: 61;
+  pointer-events: none;
+  border: 3px solid var(--accent);
+  box-shadow:
+    0 0 0 2px rgba(4, 9, 14, 0.9),
+    0 0 20px rgba(76, 214, 181, 0.65),
+    inset 0 0 10px rgba(76, 214, 181, 0.25);
+  animation: tutorialRingPulse 1.5s ease-in-out infinite;
+}
+
+.tutorial-focus-ring.tone-attack {
+  border-color: #ff5d73;
+  box-shadow:
+    0 0 0 2px rgba(4, 9, 14, 0.9),
+    0 0 22px rgba(255, 93, 115, 0.72),
+    inset 0 0 10px rgba(255, 93, 115, 0.28);
+}
+
+.tutorial-focus-ring.tone-energy {
+  border-color: #4cd6b5;
+  box-shadow:
+    0 0 0 2px rgba(4, 9, 14, 0.9),
+    0 0 22px rgba(76, 214, 181, 0.72),
+    inset 0 0 10px rgba(76, 214, 181, 0.28);
+}
+
+.tutorial-focus-ring.tone-defense {
+  border-color: #38bdf8;
+  box-shadow:
+    0 0 0 2px rgba(4, 9, 14, 0.9),
+    0 0 22px rgba(56, 189, 248, 0.72),
+    inset 0 0 10px rgba(56, 189, 248, 0.28);
+}
+
+.tutorial-focus-ring.tone-awakening {
+  border-color: #f6c453;
+  box-shadow:
+    0 0 0 2px rgba(4, 9, 14, 0.9),
+    0 0 24px rgba(246, 196, 83, 0.78),
+    inset 0 0 10px rgba(246, 196, 83, 0.28);
+}
+
+.tutorial-focus-ring.tone-sanity {
+  border-color: #c084fc;
+  box-shadow:
+    0 0 0 2px rgba(4, 9, 14, 0.9),
+    0 0 24px rgba(192, 132, 252, 0.78),
+    inset 0 0 10px rgba(192, 132, 252, 0.28);
+}
+
+@keyframes tutorialRingPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.015);
+    opacity: 0.86;
+  }
+}
+
+.tutorial-card {
+  position: fixed;
+  z-index: 62;
+  max-width: 440px;
+  padding: 14px 16px;
+  background: linear-gradient(155deg, rgba(12, 28, 36, 0.98), rgba(9, 16, 24, 0.98));
+  border: 2px solid var(--accent);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.72),
+    0 0 18px rgba(76, 214, 181, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: default;
+}
+
+.tutorial-card.placement-center {
+  position: relative;
+  width: 100%;
+}
+
+.tutorial-card.tone-attack {
+  border-color: #ff5d73;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75), 0 0 20px rgba(255, 93, 115, 0.3);
+}
+
+.tutorial-card.tone-defense {
+  border-color: #38bdf8;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75), 0 0 20px rgba(56, 189, 248, 0.3);
+}
+
+.tutorial-card.tone-awakening {
+  border-color: #f6c453;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75), 0 0 20px rgba(246, 196, 83, 0.32);
+}
+
+.tutorial-card.tone-sanity {
+  border-color: #c084fc;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75), 0 0 20px rgba(192, 132, 252, 0.32);
+}
+
+.tutorial-card.is-nudged {
+  animation: tutorialCardNudge 0.28s ease;
+}
+
+@keyframes tutorialCardNudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+
+.tutorial-arrow {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #0c1c24;
+  border-left: 2px solid inherit;
+  border-top: 2px solid inherit;
+  border-color: inherit;
+  transform: translateX(-50%) rotate(45deg);
+  pointer-events: none;
+}
+
+.tutorial-card .tutorial-arrow.arrow-up {
+  top: -8px;
+  border-right: none;
+  border-bottom: none;
+  border-left: 2px solid currentColor;
+  border-top: 2px solid currentColor;
+}
+
+.tutorial-card .tutorial-arrow.arrow-down {
+  bottom: -8px;
+  border-left: none;
+  border-top: none;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+}
+
+.tutorial-card.tone-attack .tutorial-arrow {
+  color: #ff5d73;
+}
+
+.tutorial-card.tone-energy .tutorial-arrow {
+  color: #4cd6b5;
+}
+
+.tutorial-card.tone-defense .tutorial-arrow {
+  color: #38bdf8;
+}
+
+.tutorial-card.tone-awakening .tutorial-arrow {
+  color: #f6c453;
+}
+
+.tutorial-card.tone-sanity .tutorial-arrow {
+  color: #c084fc;
+}
+
+.tutorial-card-head {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
   gap: 8px;
 }
@@ -742,27 +927,111 @@
   font-family: var(--font-pixel);
   font-size: 9px;
   color: var(--gold);
-  padding: 2px 6px;
+  padding: 3px 7px;
   border: 1px solid var(--gold);
   background: rgba(66, 52, 18, 0.45);
 }
 
+.tutorial-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tutorial-dot {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.tutorial-dot.is-done {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.tutorial-dot.is-current {
+  background: var(--gold);
+  border-color: var(--gold);
+  transform: scale(1.2);
+}
+
 .tutorial-step-title {
-  font-size: 14px;
+  margin: 0;
+  font-size: 15px;
   color: var(--ink);
+}
+
+.tutorial-role-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tutorial-role-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border: 1px solid currentColor;
+  letter-spacing: 0.3px;
+}
+
+.tutorial-role-badge.badge-attack,
+.tutorial-role-badge.badge-turn {
+  color: #ff8596;
+  background: rgba(122, 24, 42, 0.48);
+}
+
+.tutorial-role-badge.badge-defense,
+.tutorial-role-badge.badge-deck {
+  color: #7dd3fc;
+  background: rgba(14, 65, 99, 0.48);
+}
+
+.tutorial-role-badge.badge-energy {
+  color: #6ee7b7;
+  background: rgba(16, 78, 66, 0.5);
+}
+
+.tutorial-role-badge.badge-awakening,
+.tutorial-role-badge.badge-ultimate,
+.tutorial-role-badge.badge-guide {
+  color: #fde047;
+  background: rgba(94, 71, 16, 0.5);
+}
+
+.tutorial-role-badge.badge-sanity {
+  color: #d8b4fe;
+  background: rgba(78, 34, 118, 0.52);
 }
 
 .tutorial-step-body {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #d4e8e3;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #dcebe7;
 }
 
-.tutorial-strip-actions {
+.tutorial-lock-note {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+  border-top: 1px dashed rgba(140, 176, 184, 0.25);
+  padding-top: 6px;
+}
+
+.tutorial-card-actions {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
   gap: 8px;
+  margin-top: 2px;
+}
+
+.tutorial-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 /* My Page (Investigator Sanctuary) */

@@ -8,7 +8,6 @@ import CardView from './CardView.jsx';
 import PileModal from './PileModal.jsx';
 import PixelIcon from './PixelIcon.jsx';
 import PixelSprite from './PixelSprite.jsx';
-import TutorialOverlay from './TutorialOverlay.jsx';
 
 function EnemyIntent({ lang, enemy }) {
   const { intent } = enemy;
@@ -178,8 +177,7 @@ export default function BattleScreen({
   battle,
   animState,
   ultimateNotice,
-  showTutorial = false,
-  onDismissTutorial,
+  tutorialLocked = false,
   onPlayCard,
   onEndTurn,
 }) {
@@ -193,7 +191,7 @@ export default function BattleScreen({
 
   // Keyboard shortcuts for desktop: 1-6 to play hand card, E to end turn
   useEffect(() => {
-    if (activePile) return undefined;
+    if (activePile || tutorialLocked) return undefined;
     const onKeyDown = (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
       if (e.key === 'e' || e.key === 'E') {
@@ -213,7 +211,7 @@ export default function BattleScreen({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activePile, hand, player.energy, onPlayCard, onEndTurn]);
+  }, [activePile, tutorialLocked, hand, player.energy, onPlayCard, onEndTurn]);
 
   return (
     <main className="screen battle-screen">
@@ -221,10 +219,6 @@ export default function BattleScreen({
         <span className="stage-name">{t(lang, `stages.${stage.key}.name`)}</span>
         <span className="turn-badge">{t(lang, 'battle.turn', { turn })}</span>
       </div>
-
-      {showTutorial && onDismissTutorial && (
-        <TutorialOverlay lang={lang} onComplete={onDismissTutorial} />
-      )}
 
       {showChapterNote && (
         <aside className="chapter-journal-strip" aria-label="Chapter Chronicle">
@@ -239,7 +233,9 @@ export default function BattleScreen({
             type="button"
             className="chapter-dismiss-btn"
             aria-label={t(lang, 'story.dismissNote')}
-            onClick={() => setDismissedChapter(stage.key)}
+            onClick={() => {
+              if (!tutorialLocked) setDismissedChapter(stage.key);
+            }}
           >
             ×
           </button>
@@ -288,7 +284,7 @@ export default function BattleScreen({
 
         {/* Enemy Fighter */}
         <div className="combatant combatant-enemy">
-          <div className="enemy-intent-pill">
+          <div className="enemy-intent-pill" data-tutorial-target="enemy-intent">
             <EnemyIntent lang={lang} enemy={enemy} />
           </div>
           <div className="combatant-name">
@@ -318,25 +314,29 @@ export default function BattleScreen({
       {/* Unified Tactical HUD: Resources | Awakening Gauge | End Turn */}
       <section className="battle-hud" aria-label="Battle Controls">
         <div className="battle-hud-resources">
-          <div className="energy-orb">
+          <div className="energy-orb" data-tutorial-target="energy">
             <span className="energy-value">
               {player.energy}/{player.maxEnergy}
             </span>
             <span className="energy-label">{t(lang, 'battle.energy')}</span>
           </div>
 
-          <div className="pile-badges">
+          <div className="pile-badges" data-tutorial-target="piles">
             <button
               type="button"
               className="pile-chip pile-chip-btn"
-              onClick={() => setActivePile('draw')}
+              onClick={() => {
+                if (!tutorialLocked) setActivePile('draw');
+              }}
             >
               {t(lang, 'battle.drawPile')}: <strong>{drawPile.length}</strong>
             </button>
             <button
               type="button"
               className="pile-chip pile-chip-btn"
-              onClick={() => setActivePile('discard')}
+              onClick={() => {
+                if (!tutorialLocked) setActivePile('discard');
+              }}
             >
               {t(lang, 'battle.discardPile')}: <strong>{discardPile.length}</strong>
             </button>
@@ -344,7 +344,9 @@ export default function BattleScreen({
               <button
                 type="button"
                 className="pile-chip pile-chip-btn pile-chip-exhaust"
-                onClick={() => setActivePile('exhaust')}
+                onClick={() => {
+                  if (!tutorialLocked) setActivePile('exhaust');
+                }}
               >
                 {t(lang, 'battle.exhaustPile')}: <strong>{exhaustPile.length}</strong>
               </button>
@@ -352,7 +354,10 @@ export default function BattleScreen({
           </div>
         </div>
 
-        <div className={`awakening-bar-wrap ${hasUltimateInHand ? 'is-max' : ''}`}>
+        <div
+          className={`awakening-bar-wrap ${hasUltimateInHand ? 'is-max' : ''}`}
+          data-tutorial-target="awakening"
+        >
           <div className="awakening-label">
             <span className="icon-label">
               <PixelIcon name="lightning" size={14} />
@@ -372,13 +377,20 @@ export default function BattleScreen({
           </div>
         </div>
 
-        <button type="button" className="pixel-btn btn-end-turn" onClick={onEndTurn}>
+        <button
+          type="button"
+          data-tutorial-target="end-turn"
+          className="pixel-btn btn-end-turn"
+          onClick={() => {
+            if (!tutorialLocked) onEndTurn();
+          }}
+        >
           {t(lang, 'battle.endTurn')}
         </button>
       </section>
 
       {/* Hand of Cards */}
-      <section className="hand-area" aria-label="Hand">
+      <section className="hand-area" aria-label="Hand" data-tutorial-target="hand">
         {hand.map((cardInst, idx) => {
           const resolved = resolveCard(cardInst);
           const playable = player.energy >= resolved.cost;
@@ -390,7 +402,9 @@ export default function BattleScreen({
               disabled={!playable}
               shortcut={idx < 6 ? idx + 1 : null}
               battleContext={{ player, enemy }}
-              onClick={() => onPlayCard(cardInst.uid)}
+              onClick={() => {
+                if (!tutorialLocked) onPlayCard(cardInst.uid);
+              }}
             />
           );
         })}
