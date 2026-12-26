@@ -6,6 +6,7 @@ import {
 } from '../engine/compendium.js';
 import { t } from '../i18n/index.js';
 import CardView from './CardView.jsx';
+import PixelIcon from './PixelIcon.jsx';
 
 export default function CompendiumModal({ lang, lifetimeStats, onClose }) {
   const [filter, setFilter] = useState('all');
@@ -18,9 +19,12 @@ export default function CompendiumModal({ lang, lifetimeStats, onClose }) {
     <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
       <div className="panel-box modal-box compendium-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
-          <h2>
-            📖 {t(lang, 'compendium.title')} ({progress.discovered}/{progress.total} ·{' '}
-            {progress.percent}%)
+          <h2 className="icon-label">
+            <PixelIcon name="book" size={18} />
+            <span>
+              {t(lang, 'compendium.title')} ({progress.discovered}/{progress.total} ·{' '}
+              {progress.percent}%)
+            </span>
           </h2>
           <button type="button" className="pixel-btn btn-sm" onClick={onClose}>
             {t(lang, 'deckModal.close')}
@@ -45,11 +49,11 @@ export default function CompendiumModal({ lang, lifetimeStats, onClose }) {
 
           <button
             type="button"
-            className={`pixel-btn btn-sm ${showUpgraded ? 'btn-primary' : 'btn-ghost'}`}
+            className={`pixel-btn btn-sm icon-label ${showUpgraded ? 'btn-primary' : 'btn-ghost'}`}
             onClick={() => setShowUpgraded((v) => !v)}
           >
-            {showUpgraded ? '✓ ' : ''}
-            {t(lang, 'compendium.upgradePreview')}
+            {showUpgraded && <PixelIcon name="check" size={12} />}
+            <span>{t(lang, 'compendium.upgradePreview')}</span>
           </button>
         </div>
 

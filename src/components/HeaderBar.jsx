@@ -2,6 +2,7 @@ import { RELICS } from '../data/relics.js';
 import { TOTAL_FLOORS } from '../data/stages.js';
 import { getSanityTier, MAX_SANITY } from '../engine/combat.js';
 import { t } from '../i18n/index.js';
+import PixelIcon from './PixelIcon.jsx';
 
 export default function HeaderBar({
   lang,
@@ -56,7 +57,7 @@ export default function HeaderBar({
                     className="relic-chip"
                     title={`${t(lang, `relics.${id}.name`)}: ${t(lang, `relics.${id}.desc`)}`}
                   >
-                    {RELICS[id]?.icon}
+                    <PixelIcon name={RELICS[id]?.icon} size={16} />
                   </span>
                 ))}
               </span>

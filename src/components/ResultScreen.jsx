@@ -2,6 +2,7 @@ import { TOTAL_FLOORS } from '../data/stages.js';
 import { calculateRunScore } from '../engine/daily.js';
 import { getDamageBreakdown } from '../engine/stats.js';
 import { t } from '../i18n/index.js';
+import PixelIcon from './PixelIcon.jsx';
 import PixelSprite from './PixelSprite.jsx';
 
 export default function ResultScreen({
@@ -46,7 +47,10 @@ export default function ResultScreen({
 
         {newlyUnlockedTitles.length > 0 && (
           <div className="unlocked-titles-banner" role="status">
-            <strong>🏅 {t(lang, 'titlesModal.newlyUnlocked')}</strong>
+            <strong className="icon-label">
+              <PixelIcon name="medal" size={15} />
+              <span>{t(lang, 'titlesModal.newlyUnlocked')}</span>
+            </strong>
             <div className="unlocked-titles-chips">
               {newlyUnlockedTitles.map((titleId) => (
                 <span key={titleId} className="unlocked-title-chip">

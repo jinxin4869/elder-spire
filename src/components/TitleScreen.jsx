@@ -3,6 +3,7 @@ import { CLASS_LIST } from '../data/classes.js';
 import { AVATAR_PALETTES, DEFAULT_PALETTE_ID } from '../data/palettes.js';
 import { getDailyKey } from '../engine/daily.js';
 import { t } from '../i18n/index.js';
+import PixelIcon from './PixelIcon.jsx';
 import PixelSprite from './PixelSprite.jsx';
 
 function StatBars({ value }) {
@@ -202,7 +203,10 @@ export default function TitleScreen({
               className={`palette-swatch ${mode === 'normal' ? 'is-selected' : ''}`}
               onClick={() => setMode('normal')}
             >
-              ⚔️ {t(lang, 'daily.normalMode')}
+              <span className="icon-label">
+                <PixelIcon name="sword" size={14} />
+                <span>{t(lang, 'daily.normalMode')}</span>
+              </span>
             </button>
             <button
               type="button"
@@ -211,8 +215,13 @@ export default function TitleScreen({
               className={`palette-swatch ${mode === 'daily' ? 'is-selected' : ''}`}
               onClick={() => setMode('daily')}
             >
-              🌙 {t(lang, 'daily.dailyMode')} ({todayKey})
-              {todayBest > 0 ? ` · BEST ${todayBest}` : ''}
+              <span className="icon-label">
+                <PixelIcon name="moon" size={14} />
+                <span>
+                  {t(lang, 'daily.dailyMode')} ({todayKey})
+                  {todayBest > 0 ? ` · BEST ${todayBest}` : ''}
+                </span>
+              </span>
             </button>
           </div>
         </div>
@@ -237,18 +246,21 @@ export default function TitleScreen({
             {t(lang, 'title.bestFloor')}: <strong>{lifetimeStats.bestFloor}F</strong>
           </span>
           {onOpenAnalytics && (
-            <button type="button" className="pixel-btn btn-sm" onClick={onOpenAnalytics}>
-              📊 {t(lang, 'analytics.openBtn')}
+            <button type="button" className="pixel-btn btn-sm icon-label" onClick={onOpenAnalytics}>
+              <PixelIcon name="chart" size={14} />
+              <span>{t(lang, 'analytics.openBtn')}</span>
             </button>
           )}
           {onOpenCompendium && (
-            <button type="button" className="pixel-btn btn-sm" onClick={onOpenCompendium}>
-              📖 {t(lang, 'compendium.openBtn')}
+            <button type="button" className="pixel-btn btn-sm icon-label" onClick={onOpenCompendium}>
+              <PixelIcon name="book" size={14} />
+              <span>{t(lang, 'compendium.openBtn')}</span>
             </button>
           )}
           {onOpenTitles && (
-            <button type="button" className="pixel-btn btn-sm" onClick={onOpenTitles}>
-              🏅 {t(lang, 'titlesModal.openBtn')}
+            <button type="button" className="pixel-btn btn-sm icon-label" onClick={onOpenTitles}>
+              <PixelIcon name="medal" size={14} />
+              <span>{t(lang, 'titlesModal.openBtn')}</span>
             </button>
           )}
         </div>

@@ -1,6 +1,7 @@
 import { resolveCard } from '../data/cards.js';
 import { previewCardDamage } from '../engine/combat.js';
 import { t } from '../i18n/index.js';
+import PixelIcon from './PixelIcon.jsx';
 
 export default function CardView({
   cardInstance,
@@ -55,8 +56,11 @@ export default function CardView({
       <p className="card-desc">{desc}</p>
 
       {preview?.hasDamage && (
-        <div className={`card-dmg-preview trend-${preview.trend}`}>
-          ⚔️ {preview.hits > 1 ? `${preview.previewDamage}×${preview.hits}` : preview.previewDamage}
+        <div className={`card-dmg-preview icon-label trend-${preview.trend}`}>
+          <PixelIcon name="sword" size={12} />
+          <span>
+            {preview.hits > 1 ? `${preview.previewDamage}×${preview.hits}` : preview.previewDamage}
+          </span>
         </div>
       )}
     </button>

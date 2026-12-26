@@ -1,6 +1,7 @@
 import { CLASS_LIST } from '../data/classes.js';
 import { getClassWinRate, getLifetimeDamageRanking } from '../engine/stats.js';
 import { t } from '../i18n/index.js';
+import PixelIcon from './PixelIcon.jsx';
 import PixelSprite from './PixelSprite.jsx';
 
 export default function AnalyticsModal({ lang, lifetimeStats, onClose }) {
@@ -10,7 +11,10 @@ export default function AnalyticsModal({ lang, lifetimeStats, onClose }) {
     <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
       <div className="panel-box modal-box analytics-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
-          <h2>📊 {t(lang, 'analytics.title')}</h2>
+          <h2 className="icon-label">
+            <PixelIcon name="chart" size={18} />
+            <span>{t(lang, 'analytics.title')}</span>
+          </h2>
           <button type="button" className="pixel-btn btn-sm" onClick={onClose}>
             {t(lang, 'deckModal.close')}
           </button>
