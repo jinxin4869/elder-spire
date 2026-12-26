@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import App from '../src/App.jsx';
+import { saveActiveRun } from '../src/engine/persistence.js';
+import { createRun } from '../src/engine/run.js';
 
 describe('App UI integration', () => {
   it('starts a run with chosen name/class, plays a card, ends turn, and toggles language', () => {
@@ -41,5 +43,72 @@ describe('App UI integration', () => {
     // Switch language to English
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
     expect(screen.getByRole('button', { name: /End Turn/ })).toBeInTheDocument();
+  });
+
+  it('opens and closes Analytics, Compendium, and Titles modals from the title screen', () => {
+    render(<App />);
+
+    // Analytics modal
+    fireEvent.click(screen.getByRole('button', { name: /戦績・分析/ }));
+    expect(screen.getByText(/戦績 & ダメージソース分析/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '閉じる' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    // Compendium modal
+    fireEvent.click(screen.getByRole('button', { name: /カード図鑑/ }));
+    expect(screen.getByText(/ルーンカード図鑑/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '閉じる' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    // Titles modal
+    fireEvent.click(screen.getByRole('button', { name: /称号/ }));
+    expect(screen.getByText(/探索者の称号 & 実績/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '閉じる' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('resumes a saved camp run, enters the Stage 1 story event, and advances to floor 4 battle', () => {
+    const base = createRun({ playerName: '再開者', classId: 'warden', seed: 2026 });
+    saveActiveRun({
+      ...base,
+      floor: 3,
+      screen: 'camp',
+      battle: null,
+    });
+
+    render(<App />);
+
+    expect(screen.getByText('中断中の探索データがあります')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '続きから再開' }));
+
+    // Camp screen renders at 3F
+    expect(screen.getByText('深淵の休息地 (3F)')).toBeInTheDocument();
+
+    // Open Stage 1 Mythos story event from camp
+    fireEvent.click(screen.getByRole('button', { name: /濡れた祭壇を調べる/ }));
+    expect(screen.getByText('インスマスの濡れた祭壇')).toBeInTheDocument();
+
+    // Resolve event choice -> advances to 4F combat
+    fireEvent.click(screen.getByRole('button', { name: /静かに立ち去る/ }));
+    expect(screen.getByText('TURN 1')).toBeInTheDocument();
+    expect(screen.getByText('4F / 15F')).toBeInTheDocument();
+  });
+
+  it('discards a saved run and launches Daily Abyss mode cleanly', () => {
+    const base = createRun({ playerName: '破棄テスト', classId: 'warrior', seed: 99 });
+    saveActiveRun({ ...base, floor: 2 });
+
+    render(<App />);
+    expect(screen.getByText('中断中の探索データがあります')).toBeInTheDocument();
+
+    // Discard saved run
+    fireEvent.click(screen.getByRole('button', { name: '破棄' }));
+    expect(screen.queryByText('中断中の探索データがあります')).not.toBeInTheDocument();
+
+    // Switch to Daily Abyss mode and start
+    fireEvent.click(screen.getByRole('radio', { name: /デイリー・アビス/ }));
+    fireEvent.click(screen.getByRole('button', { name: '尖塔へ挑む' }));
+    expect(screen.getByText('TURN 1')).toBeInTheDocument();
+    expect(screen.getByText('1F / 15F')).toBeInTheDocument();
   });
 });
