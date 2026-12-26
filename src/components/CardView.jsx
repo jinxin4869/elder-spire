@@ -1,4 +1,5 @@
 import { resolveCard } from '../data/cards.js';
+import { resolveCardArtIcon, tokenizeCardDescription } from '../engine/cardText.js';
 import { previewCardDamage } from '../engine/combat.js';
 import { t } from '../i18n/index.js';
 import PixelIcon from './PixelIcon.jsx';
@@ -35,12 +36,15 @@ export default function CardView({
     heal: card.effects.heal ?? 0,
   });
 
+  const artIcon = resolveCardArtIcon(card);
+  const descSegments = tokenizeCardDescription(desc);
+
   return (
     <button
       type="button"
-      className={`card-tile type-${card.type} ${card.upgraded ? 'is-upgraded' : ''} ${
-        compact ? 'is-compact' : ''
-      }`}
+      className={`card-tile type-${card.type} rarity-${card.rarity} ${
+        card.upgraded ? 'is-upgraded' : ''
+      } ${compact ? 'is-compact' : ''}`}
       disabled={disabled}
       onClick={onClick}
     >
@@ -49,11 +53,28 @@ export default function CardView({
           {card.cost}
         </span>
         <span className="card-type-badge">{t(lang, `cardTypes.${card.type}`)}</span>
+        <span className={`card-rarity-pip pip-${card.rarity}`} aria-hidden="true" />
         {shortcut !== null && <span className="card-shortcut">[{shortcut}]</span>}
       </div>
 
-      <div className="card-name">{name}</div>
-      <p className="card-desc">{desc}</p>
+      <div className="card-header-row">
+        <span className="card-art-frame" aria-hidden="true">
+          <PixelIcon name={artIcon} size={compact ? 16 : 18} />
+        </span>
+        <div className="card-name">{name}</div>
+      </div>
+
+      <p className="card-desc">
+        {descSegments.map((seg, idx) =>
+          seg.tone ? (
+            <span key={idx} className={`kw kw-${seg.tone}`}>
+              {seg.text}
+            </span>
+          ) : (
+            seg.text
+          )
+        )}
+      </p>
 
       {preview?.hasDamage && (
         <div className={`card-dmg-preview icon-label trend-${preview.trend}`}>
