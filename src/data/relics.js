@@ -1,5 +1,6 @@
 /**
- * Cthulhu Mythos passive relics acquired from Stage Bosses (5F / 10F).
+ * Cthulhu Mythos passive relics acquired from Stage Bosses (5F / 10F) or My Page loadout.
+ * Relics with `scenarioId` drop with priority in their home scenario.
  */
 
 export const RELICS = {
@@ -28,6 +29,33 @@ export const RELICS = {
     icon: 'lantern',
     victoryHeal: 4,
     victorySanity: 8,
+  },
+  // === Scenario-Specific Lovecraft Relics ===
+  elder_star_crystal: {
+    id: 'elder_star_crystal',
+    scenarioId: 'mountains_of_madness',
+    icon: 'stars',
+    startBlock: 4,
+    startEnemyWeak: 1,
+  },
+  armitage_powder: {
+    id: 'armitage_powder',
+    scenarioId: 'dunwich_horror',
+    icon: 'potion',
+    startEnergy: 1,
+  },
+  federal_hill_lamp: {
+    id: 'federal_hill_lamp',
+    scenarioId: 'haunter_of_the_dark',
+    icon: 'flame',
+    lowSanTurnBlock: 4,
+    victorySanity: 5,
+  },
+  ulthar_cat_bell: {
+    id: 'ulthar_cat_bell',
+    scenarioId: 'dream_quest_kadath',
+    icon: 'moon',
+    zeroCostPlayBlock: 2,
   },
 };
 
