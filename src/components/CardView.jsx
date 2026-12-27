@@ -23,7 +23,10 @@ export default function CardView({
       ? preview.previewDamage
       : card.effects.damage ?? 0;
 
-  const name = t(lang, `cards.${card.id}.name`) + (card.upgraded ? '+' : '');
+  const name =
+    t(lang, `cards.${card.id}.name`) +
+    (card.upgraded ? '+' : '') +
+    (card.fused ? ' ★' : '');
   const desc = t(lang, `cards.${card.id}.desc`, {
     damage: displayDamage,
     hits: card.effects.hits ?? 1,
@@ -47,15 +50,19 @@ export default function CardView({
       type="button"
       className={`card-tile type-${card.type} rarity-${card.rarity} ${
         card.upgraded ? 'is-upgraded' : ''
-      } ${compact ? 'is-compact' : ''}`}
+      } ${card.fused ? 'is-fused' : ''} ${compact ? 'is-compact' : ''}`}
       disabled={disabled}
       onClick={onClick}
     >
       <div className="card-top">
-        <span className="card-cost" aria-label="Energy Cost">
+        <span
+          className={`card-cost ${card.costReduced ? 'is-reduced' : ''}`}
+          aria-label="Energy Cost"
+        >
           {card.cost}
         </span>
         <span className="card-type-badge">{t(lang, `cardTypes.${card.type}`)}</span>
+        {card.fused && <span className="card-fused-tag">★</span>}
         <span className={`card-rarity-pip pip-${card.rarity}`} aria-hidden="true" />
         {shortcut !== null && <span className="card-shortcut">[{shortcut}]</span>}
       </div>
@@ -78,6 +85,13 @@ export default function CardView({
           )
         )}
       </p>
+
+      {card.fused && card.fusionBonusKind === 'block' && (
+        <div className="card-fusion-bonus icon-label">
+          <PixelIcon name="shield" size={11} />
+          <span>{t(lang, 'camp.fusionAltBonusTag')}</span>
+        </div>
+      )}
 
       {preview?.hasDamage && (
         <div className={`card-dmg-preview icon-label trend-${preview.trend}`}>

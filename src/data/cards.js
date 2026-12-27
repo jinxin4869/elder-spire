@@ -352,8 +352,16 @@ export const CARDS = {
   },
 };
 
+const FUSION_COST_GUARD_IDS = new Set([
+  'forbidden_page',
+  'lunar_ritual',
+  'forbidden_vision',
+]);
+
+export const FUSION_ALT_BLOCK_BONUS = 4;
+
 /**
- * Resolves effective cost and effects for a card instance (base or '+' upgraded).
+ * Resolves effective cost and effects for a card instance (base, '+' upgraded, and '★' fused).
  */
 export function resolveCard(cardInstance) {
   const def = CARDS[cardInstance.cardId];
@@ -361,15 +369,38 @@ export function resolveCard(cardInstance) {
     throw new Error(`Unknown cardId: ${cardInstance.cardId}`);
   }
   const isUpgraded = Boolean(cardInstance.upgraded && def.upgraded);
+  const isFused = Boolean(cardInstance.fused);
+
+  const preFusionCost =
+    isUpgraded && def.upgraded.cost !== undefined ? def.upgraded.cost : def.cost;
+  const baseEffects = isUpgraded
+    ? { ...def.effects, ...def.upgraded.effects }
+    : { ...def.effects };
+
+  let finalCost = preFusionCost;
+  const finalEffects = { ...baseEffects };
+  let fusionBonusKind = null;
+
+  if (isFused) {
+    if (preFusionCost > 0 && !FUSION_COST_GUARD_IDS.has(def.id)) {
+      finalCost = Math.max(0, preFusionCost - 1);
+      fusionBonusKind = 'cost';
+    } else {
+      finalEffects.block = (finalEffects.block || 0) + FUSION_ALT_BLOCK_BONUS;
+      fusionBonusKind = 'block';
+    }
+  }
+
   return {
     ...def,
     uid: cardInstance.uid,
     cardId: def.id,
     upgraded: isUpgraded,
-    cost: isUpgraded && def.upgraded.cost !== undefined ? def.upgraded.cost : def.cost,
-    effects: isUpgraded
-      ? { ...def.effects, ...def.upgraded.effects }
-      : { ...def.effects },
+    fused: isFused,
+    fusionBonusKind,
+    costReduced: finalCost < def.cost,
+    cost: finalCost,
+    effects: finalEffects,
   };
 }
 
