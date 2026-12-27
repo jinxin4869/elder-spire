@@ -971,6 +971,10 @@ export const en = {
     next: 'Next',
     begin: 'Begin Expedition',
     replayEnding: 'Replay Ending Scene',
+    interludeStage1Kicker: 'INTERLUDE I · ROAD TO STAGE II',
+    interludeStage2Kicker: 'INTERLUDE II · ROAD TO THE SUMMIT',
+    interludeEffectWard: 'Recover +{hp} HP & +{san} SAN',
+    interludeEffectInsight: '+{awakening}% Awakening for Next Battle',
     openings: {
       elder_spire: {
         location: 'Innsmouth Harbor · Misty Pier & The Obsidian Spire',
@@ -996,6 +1000,118 @@ export const en = {
         location: 'The Dreamlands · Ulthar Harbor & The Star-Sea',
         p1: 'Seeking the fabled sunset city, you descend the steps of slumber to the lantern-lit shores of Ulthar.',
         p2: 'Beyond rose-tinted clouds looms the Onyx Castle of Unknown Kadath. Your Dream-Quest begins tonight.',
+      },
+    },
+    interludes: {
+      elder_spire: {
+        after_stage1: {
+          speaker: 'Old Zadok Allen',
+          location: 'Innsmouth Tunnel · Steps to the Archive',
+          p1: '"Hey, stranger! Drove back Dagon’s acolyte, did ye? Watch yerself upstairs—the Marsh family’s stolen tomes whisper on their own."',
+          p2: '"Take a swig o’ my warded tonic to steady yer hands, or lend an ear to the old harbor tales afore ye climb."',
+          choices: {
+            aid_ward: 'Accept Zadok’s warded tonic',
+            aid_insight: 'Listen to Zadok’s lore of the Spire',
+          },
+        },
+        after_stage2: {
+          speaker: 'Miskatonic Field Investigator',
+          location: 'Deep Archive · Threshold of R’lyeh',
+          p1: '"I’m the last survivor of the advance survey… Beyond this door the stairs twist at impossible angles, and the dreaming avatar stirs."',
+          p2: '"Take my spare medical kit and sedatives, or study the decoded R’lyeh star-charts before you ascend. Please make it back alive."',
+          choices: {
+            aid_ward: 'Take the medical kit & sedatives',
+            aid_insight: 'Study the decoded R’lyeh star-charts',
+          },
+        },
+      },
+      mountains_of_madness: {
+        after_stage1: {
+          speaker: 'Prof. William Dyer',
+          location: 'Mountains of Madness · Star-City Ramparts',
+          p1: '"Thank goodness you made it! Lake’s camp is lost, yet the Elder murals revealed the layout of this cyclopean city."',
+          p2: '"Mi-Go patrols circle the spires ahead. Use my polar rations and tonic, or review my notes on their weaknesses before pressing on."',
+          choices: {
+            aid_ward: 'Use Prof. Dyer’s rations & tonic',
+            aid_insight: 'Review the Elder mural field notes',
+          },
+        },
+        after_stage2: {
+          speaker: 'Graduate Student Danforth',
+          location: 'Star-City Abyss · Subglacial Descent',
+          p1: '"Did you hear it—that piping cry of ‘Tekeli-li’ from below?! The primordial Shoggoth Lord that even the Elder Things feared is awake!"',
+          p2: '"Take my emergency ampoules to steady your nerves, or memorize the tunnel sketch I drew from the air before descending!"',
+          choices: {
+            aid_ward: 'Use Danforth’s emergency ampoules',
+            aid_insight: 'Memorize the subglacial tunnel sketch',
+          },
+        },
+      },
+      dunwich_horror: {
+        after_stage1: {
+          speaker: 'Dr. Henry Armitage',
+          location: 'Outskirts of Dunwich · Whateley Road',
+          p1: '"Wilbur has fallen, yet his cipher diary revealed a far graver truth—an unseen twin still grows inside the Whateley farmhouse."',
+          p2: '"Take my calming draught to mend your strength, or commit my Necronomicon counter-incantation to memory right now."',
+          choices: {
+            aid_ward: 'Accept Dr. Armitage’s calming draught',
+            aid_insight: 'Study the counter-incantation notes',
+          },
+        },
+        after_stage2: {
+          speaker: 'Prof. Warren Rice',
+          location: 'Foot of Sentinel Hill · Monolith Path',
+          p1: '"The air above the stone ring is tearing apart! The unseen Horror is calling out to Yog-Sothoth from the summit!"',
+          p2: '"This is the final climb. Catch your breath with my field satchel, or lock in our sprayer-and-sigil timing before we face it!"',
+          choices: {
+            aid_ward: 'Tend wounds with Prof. Rice’s satchel',
+            aid_insight: 'Drill the counter-sigil battle plan',
+          },
+        },
+      },
+      haunter_of_the_dark: {
+        after_stage1: {
+          speaker: 'Echo of Robert Blake',
+          location: 'Federal Hill Church · Belfry Stair',
+          p1: '"…So the steeple called to you too. Take a look at my sketchbook—the moment the lights fail up there, the winged dark strikes."',
+          p2: '"Rest by the warm glow of my pocket lamp, or trace the Starry Wisdom diagrams I mapped before climbing higher."',
+          choices: {
+            aid_ward: 'Recover beside Blake’s pocket lamp',
+            aid_insight: 'Trace Blake’s Starry Wisdom diagrams',
+          },
+        },
+        after_stage2: {
+          speaker: 'Father Ambrose',
+          location: 'Upper Belfry · Sanctum Threshold',
+          p1: '"Merciful heavens… every streetlamp in Providence has gone dark. Beyond this door waits the Haunter with its three-lobed eye."',
+          p2: '"Receive a quiet blessing to fortify your body and mind, or take the consecrated oil ritual passed down to keep the dark at bay."',
+          choices: {
+            aid_ward: 'Receive Father Ambrose’s blessing',
+            aid_insight: 'Learn the consecrated light ritual',
+          },
+        },
+      },
+      dream_quest_kadath: {
+        after_stage1: {
+          speaker: 'Elder Black Cat of Ulthar',
+          location: 'Starlit Pier of Ulthar · Black Galley Dock',
+          p1: '"Well fought, dreamer. In gratitude for scattering the Zoogs, we shall guide you to the black galley bound across the Star-Sea."',
+          p2: '"Warm yourself with Ulthar’s tea and purring wards, or receive our clan’s secret lore against the Moon-Beasts ahead."',
+          choices: {
+            aid_ward: 'Rest with Ulthar’s tea & cat wards',
+            aid_insight: 'Learn feline lore on Moon-Beasts',
+          },
+        },
+        after_stage2: {
+          speaker: 'Randolph Carter',
+          location: 'Unknown Kadath · Gates of the Onyx Castle',
+          p1: '"You have reached the frozen summit of Kadath at last. Be wary—within the onyx halls waits not the mild Earth gods, but Crawling Chaos."',
+          p2: '"Let the Silver Key’s calm restore your vigor, or share my dreamer’s focus to pierce Nyarlathotep’s illusions."',
+          choices: {
+            aid_ward: 'Restore vigor with the Silver Key',
+            aid_insight: 'Learn Carter’s illusion-piercing focus',
+          },
+        },
       },
     },
   },

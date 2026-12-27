@@ -29,6 +29,7 @@ import TitlesModal from './components/TitlesModal.jsx';
 import TowerProgressBar from './components/TowerProgressBar.jsx';
 import TutorialOverlay from './components/TutorialOverlay.jsx';
 import UltimateCutIn from './components/UltimateCutIn.jsx';
+import { getInterlude } from './data/interludes.js';
 import { getScenario, getStageForScenarioFloor } from './data/scenarios.js';
 import { getSanityTier, MAX_SANITY } from './engine/sanity.js';
 import {
@@ -68,6 +69,7 @@ export default function App() {
     handleCampFuse,
     handleEventChoice,
     handleOpenCampEvent,
+    handleInterludeChoice,
     handleEquipTitle,
     handleUpdateLoadout,
     handleUpdateProfileName,
@@ -119,9 +121,15 @@ export default function App() {
     : MAX_SANITY;
   const sanityTier = run ? getSanityTier(currentSanity) : 'lucid';
   const isOpeningActive = Boolean(openingScenarioId && run?.screen === 'battle');
+  const activeInterlude =
+    run?.pendingInterlude && run.screen === 'battle' && !isOpeningActive
+      ? getInterlude(run.scenarioId, run.pendingInterlude)
+      : null;
+  const isInterludeActive = Boolean(activeInterlude);
   const isTutorialActive =
     !tutorialDone &&
     !isOpeningActive &&
+    !isInterludeActive &&
     run?.screen === 'battle' &&
     run.floor === 1 &&
     run.battle?.turn === 1 &&
@@ -142,7 +150,11 @@ export default function App() {
 
       <div
         className="app-foreground"
-        aria-hidden={isTutorialActive || isOpeningActive || Boolean(replayEnding) ? 'true' : undefined}
+        aria-hidden={
+          isTutorialActive || isOpeningActive || isInterludeActive || Boolean(replayEnding)
+            ? 'true'
+            : undefined
+        }
       >
         <HeaderBar
           lang={lang}
@@ -153,7 +165,7 @@ export default function App() {
           onToggleBgm={handleToggleBgm}
           run={run}
           equippedTitle={lifetimeStats.equippedTitle}
-          tutorialLocked={isTutorialActive || isOpeningActive}
+          tutorialLocked={isTutorialActive || isOpeningActive || isInterludeActive}
           onOpenDeck={() => modals.openModal('deck')}
           onOpenSanity={() => modals.openModal('sanity')}
           onOpenGuide={() => modals.openModal('guide')}
@@ -194,7 +206,7 @@ export default function App() {
             battle={run.battle}
             animState={cinematics.animState}
             ultimateNotice={cinematics.ultimateNotice}
-            tutorialLocked={isTutorialActive}
+            tutorialLocked={isTutorialActive || isOpeningActive || isInterludeActive}
             onPlayCard={handlePlayCard}
             onEndTurn={handleEndTurn}
           />
@@ -328,6 +340,7 @@ export default function App() {
 
       {isOpeningActive && (
         <CinematicSceneOverlay
+          key={`opening_${openingScenarioId}`}
           lang={lang}
           scenarioId={openingScenarioId}
           mood="opening"
@@ -339,6 +352,54 @@ export default function App() {
           ]}
           finishLabel={t(lang, 'cinema.begin')}
           onComplete={() => setOpeningScenarioId(null)}
+        />
+      )}
+
+      {activeInterlude && (
+        <CinematicSceneOverlay
+          key={activeInterlude.id}
+          lang={lang}
+          scenarioId={run.scenarioId}
+          mood={activeInterlude.mood}
+          kicker={t(
+            lang,
+            run.pendingInterlude === 'after_stage1'
+              ? 'cinema.interludeStage1Kicker'
+              : 'cinema.interludeStage2Kicker'
+          )}
+          locationTitle={t(
+            lang,
+            `cinema.interludes.${run.scenarioId}.${run.pendingInterlude}.location`
+          )}
+          portraitSprite={activeInterlude.npcSprite}
+          speakerName={t(
+            lang,
+            `cinema.interludes.${run.scenarioId}.${run.pendingInterlude}.speaker`
+          )}
+          pages={[
+            t(lang, `cinema.interludes.${run.scenarioId}.${run.pendingInterlude}.p1`),
+            t(lang, `cinema.interludes.${run.scenarioId}.${run.pendingInterlude}.p2`),
+          ]}
+          choices={activeInterlude.choices.map((ch) => ({
+            id: ch.id,
+            label: t(
+              lang,
+              `cinema.interludes.${run.scenarioId}.${run.pendingInterlude}.choices.${ch.id}`
+            ),
+            effect: t(
+              lang,
+              ch.id === 'aid_ward'
+                ? 'cinema.interludeEffectWard'
+                : 'cinema.interludeEffectInsight',
+              {
+                hp: ch.hpDelta,
+                san: ch.sanDelta,
+                awakening: ch.awakeningDelta,
+              }
+            ),
+          }))}
+          onChoose={(choiceId) => handleInterludeChoice(choiceId)}
+          onComplete={() => handleInterludeChoice(null)}
         />
       )}
 

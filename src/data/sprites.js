@@ -7,15 +7,17 @@
 import { BOSS_SPRITES } from './sprites/bosses.js';
 import { ENEMY_SPRITES } from './sprites/enemies.js';
 import { HERO_SPRITES } from './sprites/heroes.js';
+import { NPC_SPRITES } from './sprites/npcs.js';
 import { PROP_SPRITES } from './sprites/props.js';
 
-export { HERO_SPRITES, ENEMY_SPRITES, BOSS_SPRITES, PROP_SPRITES };
+export { HERO_SPRITES, ENEMY_SPRITES, BOSS_SPRITES, PROP_SPRITES, NPC_SPRITES };
 
 export const SPRITES = {
   ...HERO_SPRITES,
   ...ENEMY_SPRITES,
   ...BOSS_SPRITES,
   ...PROP_SPRITES,
+  ...NPC_SPRITES,
 };
 
 /**
