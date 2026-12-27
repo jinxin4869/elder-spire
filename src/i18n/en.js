@@ -602,6 +602,21 @@ export const en = {
     dailyMode: 'Daily Abyss',
     score: 'Score',
   },
+  ascension: {
+    heading: 'Abyss Depth (High Difficulty)',
+    badge: 'DEPTH {level}',
+    standard: 'Normal',
+    lockedHint: 'Clear Floor 15 once to unlock Depth Lv 1',
+    summary: 'Active: Lv {level} (Enemy HP +{hpPct}% / STR +{str} / XP +{xpPct}%)',
+    profileBest: 'Highest Cleared Abyss Depth: Lv {level} / 5',
+    levels: {
+      1: 'Lv 1 Shallow Abyss: All enemies +12% HP (+20% Class XP)',
+      2: 'Lv 2 Crawling Shadow: Enemies +18% HP & start with +1 STR (+35% Class XP)',
+      3: 'Lv 3 Spreading Dread: +24% HP, +1 STR, and +4 extra SAN loss on HP hit (+50% Class XP)',
+      4: 'Lv 4 Elder Pressure: +32% HP, +1 STR (+2 on Bosses), +4 SAN loss on hit (+70% Class XP)',
+      5: 'Lv 5 Astral Apex: +40% HP, +2 STR (+3 on Bosses), +6 SAN loss on hit (+100% Class XP)',
+    },
+  },
   compendium: {
     openBtn: 'Compendium',
     title: 'Rune Card Compendium',

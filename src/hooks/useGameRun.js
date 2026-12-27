@@ -80,6 +80,7 @@ export function useGameRun() {
       floorReached: finishedRun.floor,
       victory: finishedRun.outcome === 'victory',
       totalDamageDealt: finishedRun.stats.totalDamageDealt,
+      abyssDepth: finishedRun.abyssDepth || 0,
     });
     setLastRunXp(xpGained);
 
@@ -87,6 +88,7 @@ export function useGameRun() {
       playerName: finishedRun.player.name,
       classId: finishedRun.player.classId,
       scenarioId: finishedRun.scenarioId || 'elder_spire',
+      abyssDepth: finishedRun.abyssDepth || 0,
       victory: finishedRun.outcome === 'victory',
       endingId: ending?.id || null,
       floorReached: finishedRun.floor,
@@ -135,7 +137,14 @@ export function useGameRun() {
   );
 
   const startRun = useCallback(
-    ({ playerName, classId, colorTheme, mode = 'normal', scenarioId = 'elder_spire' }) => {
+    ({
+      playerName,
+      classId,
+      colorTheme,
+      mode = 'normal',
+      scenarioId = 'elder_spire',
+      abyssDepth = 0,
+    }) => {
       sfx.click();
       clearActiveRun();
       const isDaily = mode === 'daily';
@@ -158,6 +167,7 @@ export function useGameRun() {
           seed,
           progression,
           scenarioId: isDaily ? 'elder_spire' : scenarioId,
+          abyssDepth: isDaily ? 0 : abyssDepth,
         })
       );
     },

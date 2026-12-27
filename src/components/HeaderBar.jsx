@@ -41,6 +41,12 @@ export default function HeaderBar({
             <span className="pill pill-floor">
               {t(lang, 'header.floor', { floor: run.floor, total: TOTAL_FLOORS })}
             </span>
+            {run.abyssDepth > 0 && (
+              <span className="pill pill-depth icon-label">
+                <PixelIcon name="skull" size={11} />
+                <span>{t(lang, 'ascension.badge', { level: run.abyssDepth })}</span>
+              </span>
+            )}
             <span className="pill pill-player">
               {equippedTitle && (
                 <span className="equipped-title-prefix">

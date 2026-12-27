@@ -1,6 +1,7 @@
 import { resolveCard } from '../data/cards.js';
 import { ENEMIES } from '../data/enemies.js';
 import { CLASSES } from '../data/classes.js';
+import { clampAbyssDepth, getAbyssDepthModifiers } from './ascension.js';
 import { createCardInstance, drawCards } from './deck.js';
 import { computeBattleStartRelicBonuses } from './relics.js';
 import { shuffle } from './rng.js';
@@ -104,11 +105,23 @@ function tryGrantUltimate(player, hand, events, stats) {
   };
 }
 
-export function createBattleState({ player, deck, enemyId, rng = Math.random }) {
+export function createBattleState({
+  player,
+  deck,
+  enemyId,
+  rng = Math.random,
+  abyssDepth = 0,
+}) {
   const enemyDef = ENEMIES[enemyId];
   if (!enemyDef) {
     throw new Error(`Unknown enemyId: ${enemyId}`);
   }
+
+  const resolvedDepth = clampAbyssDepth(abyssDepth);
+  const depthMod = getAbyssDepthModifiers(resolvedDepth);
+  const scaledEnemyHp = Math.round(enemyDef.maxHp * depthMod.enemyHpMult);
+  const enemyStartStr =
+    depthMod.enemyStartStr + (enemyDef.isBoss ? depthMod.bossExtraStr : 0);
 
   const relics = player.relics || [];
   const { startBlock, startDraw, startAwakening, startStrength } =
@@ -127,6 +140,7 @@ export function createBattleState({ player, deck, enemyId, rng = Math.random }) 
   return {
     turn: 1,
     status: 'ongoing',
+    abyssDepth: resolvedDepth,
     player: {
       ...player,
       relics,
@@ -143,10 +157,10 @@ export function createBattleState({ player, deck, enemyId, rng = Math.random }) 
       id: enemyDef.id,
       sprite: enemyDef.sprite,
       isBoss: enemyDef.isBoss,
-      hp: enemyDef.maxHp,
-      maxHp: enemyDef.maxHp,
+      hp: scaledEnemyHp,
+      maxHp: scaledEnemyHp,
       block: 0,
-      strength: 0,
+      strength: enemyStartStr,
       weak: 0,
       poison: 0,
       pattern: enemyDef.pattern,
@@ -404,6 +418,13 @@ export function endPlayerTurn(battle, runStats, rng = Math.random) {
         nextPlayer.awakening = Math.min(AWAKENING_MAX, nextPlayer.awakening + AWAKENING_ON_HIT);
         const sanityPenalty = applySanityHitPenalty(nextPlayer, nextEnemy.isBoss);
         nextPlayer = sanityPenalty.player;
+        const depthMod = getAbyssDepthModifiers(battle.abyssDepth || 0);
+        if (depthMod.extraSanLoss > 0) {
+          nextPlayer = {
+            ...nextPlayer,
+            sanity: Math.max(0, (nextPlayer.sanity ?? MAX_SANITY) - depthMod.extraSanLoss),
+          };
+        }
         if (sanityPenalty.recoilDamage > 0) {
           nextStats = recordDamageTaken(nextStats, sanityPenalty.recoilDamage);
         }

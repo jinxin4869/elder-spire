@@ -8,6 +8,7 @@ import {
   getStageForScenarioFloor,
 } from '../data/scenarios.js';
 import { getFloorType, TOTAL_FLOORS } from '../data/stages.js';
+import { clampAbyssDepth } from './ascension.js';
 import { createBattleState } from './combat.js';
 import { applyVictoryRelics } from './relics.js';
 import { MAX_SANITY, restoreSanity } from './sanity.js';
@@ -39,12 +40,14 @@ export function createRun({
   seed = Date.now(),
   progression = null,
   scenarioId = DEFAULT_SCENARIO_ID,
+  abyssDepth = 0,
 }) {
   const cls = CLASSES[classId];
   if (!cls) {
     throw new Error(`Unknown classId: ${classId}`);
   }
   const resolvedScenarioId = getScenario(scenarioId).id;
+  const resolvedDepth = mode === 'daily' ? 0 : clampAbyssDepth(abyssDepth);
 
   const rng = createRng(seed);
   let deck = createStarterDeck(classId);
@@ -78,13 +81,20 @@ export function createRun({
   };
 
   const enemyId = selectEnemyForFloor(1, rng, resolvedScenarioId);
-  const battle = createBattleState({ player, deck, enemyId, rng });
+  const battle = createBattleState({
+    player,
+    deck,
+    enemyId,
+    rng,
+    abyssDepth: resolvedDepth,
+  });
 
   return {
     seed,
     mode,
     dailyKey,
     scenarioId: resolvedScenarioId,
+    abyssDepth: resolvedDepth,
     screen: 'battle',
     outcome: null,
     floor: 1,
@@ -206,6 +216,7 @@ function advanceToFloor(run, nextFloor, rng = Math.random) {
     deck: run.deck,
     enemyId,
     rng,
+    abyssDepth: run.abyssDepth || 0,
   });
 
   return {

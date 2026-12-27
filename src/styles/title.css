@@ -342,6 +342,85 @@
   background: rgba(88, 28, 135, 0.62);
 }
 
+/* Abyss Depth Selector */
+.abyss-depth-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.abyss-depth-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.abyss-depth-status {
+  font-size: 12px;
+  color: var(--gold);
+}
+
+.abyss-depth-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.abyss-depth-btn {
+  font-family: var(--font-body);
+  padding: 7px 6px;
+  background: rgba(11, 21, 27, 0.88);
+  border: 2px solid var(--border);
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+}
+
+.abyss-depth-btn.is-selected {
+  border-color: #f43f5e;
+  background: rgba(102, 20, 42, 0.55);
+  box-shadow: 0 0 10px rgba(244, 63, 94, 0.35);
+}
+
+.abyss-depth-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.abyss-depth-sub {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.abyss-depth-desc {
+  margin: 0;
+  font-size: 12px;
+  color: #fda4af;
+  padding: 6px 10px;
+  border-left: 3px solid #f43f5e;
+  background: rgba(88, 16, 40, 0.35);
+}
+
+.pill-depth {
+  color: #fecdd3;
+  border-color: #e11d48;
+  background: rgba(136, 19, 55, 0.55);
+}
+
+.mypage-depth-record {
+  padding: 8px 12px;
+  border: 1px solid #9f1239;
+  background: rgba(88, 16, 40, 0.35);
+  color: #fda4af;
+  font-size: 13px;
+}
+
 .lifetime-strip {
   display: flex;
   flex-wrap: wrap;
