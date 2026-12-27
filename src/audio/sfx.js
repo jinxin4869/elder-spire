@@ -3,8 +3,19 @@
  * Requires zero external audio assets and fails silently in non-browser environments.
  */
 
+const SFX_STORAGE_KEY = 'elder_spire_sfx_muted_v1';
+
+function readInitialSfxMuted() {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(SFX_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 let audioCtx = null;
-let muted = false;
+let muted = readInitialSfxMuted();
 
 function getAudioContext() {
   if (muted) return null;
@@ -79,6 +90,13 @@ function playNoiseBurst(duration, volume = 0.08, delay = 0, cutoffHz = 900) {
 
 export function setMuted(value) {
   muted = Boolean(value);
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem(SFX_STORAGE_KEY, muted ? '1' : '0');
+    } catch {
+      // Ignore storage quota issues
+    }
+  }
 }
 
 export function isMuted() {

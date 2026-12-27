@@ -12,6 +12,8 @@ export default function HeaderBar({
   onToggleLang,
   muted,
   onToggleMute,
+  bgmMuted = false,
+  onToggleBgm,
   run,
   equippedTitle = null,
   tutorialLocked = false,
@@ -142,6 +144,17 @@ export default function HeaderBar({
           >
             <PixelIcon name="question" size={13} />
             <span>{t(lang, 'header.guide')}</span>
+          </button>
+        )}
+        {onToggleBgm && (
+          <button
+            type="button"
+            className="pixel-btn btn-sm btn-ghost"
+            onClick={() => {
+              if (!tutorialLocked) onToggleBgm();
+            }}
+          >
+            {bgmMuted ? t(lang, 'header.bgmOff') : t(lang, 'header.bgmOn')}
           </button>
         )}
         <button

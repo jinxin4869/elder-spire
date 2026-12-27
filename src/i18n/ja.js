@@ -114,8 +114,10 @@ export const ja = {
     floor: '{floor}F / {total}F',
     deck: 'デッキ ({count}/{max})',
     guide: '遊び方',
-    muteOn: '音OFF',
-    muteOff: '音ON',
+    bgmOn: 'BGM ON',
+    bgmOff: 'BGM OFF',
+    muteOn: 'SE OFF',
+    muteOff: 'SE ON',
     giveUp: 'タイトルへ',
   },
   minimap: {
