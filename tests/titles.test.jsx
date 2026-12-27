@@ -12,11 +12,19 @@ describe('Titles & achievements system', () => {
     const first = applyTitleEvaluation({
       ...base,
       bestFloor: 15,
-      totalClears: 1,
+      totalClears: 5,
       maxBlockEver: 34,
       totalUltimates: 6,
-      classClears: { warrior: 1, occultist: 1, warden: 1 },
-      discoveredCards: Array.from({ length: 16 }, (_, i) => `c${i}`),
+      classClears: { warrior: 2, occultist: 2, warden: 1 },
+      discoveredCards: Array.from({ length: 26 }, (_, i) => `c${i}`),
+      unlockedEndings: ['lucid_dawn', 'frayed_whisper', 'madness_ascension'],
+      scenarioEndings: {
+        elder_spire: ['lucid_dawn', 'frayed_whisper'],
+        mountains_of_madness: ['lucid_dawn', 'madness_ascension'],
+        dunwich_horror: ['lucid_dawn', 'frayed_whisper'],
+        haunter_of_the_dark: ['lucid_dawn', 'frayed_whisper'],
+        dream_quest_kadath: ['lucid_dawn', 'madness_ascension'],
+      },
     });
 
     expect(first.newlyUnlocked).toHaveLength(TITLES.length);

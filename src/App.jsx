@@ -149,6 +149,7 @@ export default function App() {
             lang={lang}
             floor={run.floor}
             stageId={currentStage.id}
+            bossId={currentStage.bossId}
             stageClearHeal={run.stageClearHeal}
             newRelicId={run.newRelicId}
             deck={run.deck}

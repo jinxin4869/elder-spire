@@ -9,6 +9,7 @@ export default function RewardScreen({
   lang,
   floor,
   stageId,
+  bossId = null,
   stageClearHeal,
   newRelicId = null,
   deck = [],
@@ -36,15 +37,27 @@ export default function RewardScreen({
               <PixelIcon name="sparkle" size={15} />
               <span>{t(lang, 'reward.stageClear', { stage: stageId, heal: stageClearHeal })}</span>
             </p>
-            {(stageId === 1 || stageId === 2) && (
-              <blockquote className="boss-chronicle-note">
-                <span className="icon-label">
-                  <PixelIcon name="scroll" size={14} />
-                  <strong>{t(lang, `story.bossClear.${stageId}.title`)}</strong>
-                </span>
-                <p>{t(lang, `story.bossClear.${stageId}.body`)}</p>
-              </blockquote>
-            )}
+            {(stageId === 1 || stageId === 2) && (() => {
+              const bossTitleKey = bossId ? `story.bossClearByBoss.${bossId}.title` : '';
+              const bossBodyKey = bossId ? `story.bossClearByBoss.${bossId}.body` : '';
+              const hasBossChronicle =
+                bossId && t(lang, bossTitleKey) !== bossTitleKey;
+              const titleText = hasBossChronicle
+                ? t(lang, bossTitleKey)
+                : t(lang, `story.bossClear.${stageId}.title`);
+              const bodyText = hasBossChronicle
+                ? t(lang, bossBodyKey)
+                : t(lang, `story.bossClear.${stageId}.body`);
+              return (
+                <blockquote className="boss-chronicle-note">
+                  <span className="icon-label">
+                    <PixelIcon name="scroll" size={14} />
+                    <strong>{titleText}</strong>
+                  </span>
+                  <p>{bodyText}</p>
+                </blockquote>
+              );
+            })()}
           </>
         )}
         {newRelicId && (

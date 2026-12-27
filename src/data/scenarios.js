@@ -44,7 +44,7 @@ export const SCENARIOS = {
           particleMode: 'blizzard',
         },
         enemyPool: ['giant_penguin', 'mi_go', 'cultist'],
-        bossId: 'dagon_acolyte',
+        bossId: 'elder_scientist',
       },
       {
         id: 2,
@@ -58,7 +58,7 @@ export const SCENARIOS = {
           particleMode: 'blizzard',
         },
         enemyPool: ['shoggoth', 'nightgaunt', 'star_vampire'],
-        bossId: 'formless_spawn',
+        bossId: 'mi_go_warden',
       },
       {
         id: 3,
@@ -104,7 +104,7 @@ export const SCENARIOS = {
           particleMode: 'storm',
         },
         enemyPool: ['whateley_acolyte', 'cultist', 'mi_go'],
-        bossId: 'dagon_acolyte',
+        bossId: 'wilbur_whateley',
       },
       {
         id: 2,
@@ -118,7 +118,7 @@ export const SCENARIOS = {
           particleMode: 'storm',
         },
         enemyPool: ['nightgaunt', 'star_vampire', 'shoggoth'],
-        bossId: 'formless_spawn',
+        bossId: 'whateley_patriarch',
       },
       {
         id: 3,
@@ -164,7 +164,7 @@ export const SCENARIOS = {
           particleMode: 'void',
         },
         enemyPool: ['starry_acolyte', 'cultist', 'mi_go'],
-        bossId: 'dagon_acolyte',
+        bossId: 'starry_priest',
       },
       {
         id: 2,
@@ -178,7 +178,7 @@ export const SCENARIOS = {
           particleMode: 'void',
         },
         enemyPool: ['nightgaunt', 'star_vampire', 'shoggoth'],
-        bossId: 'formless_spawn',
+        bossId: 'shadow_stalker',
       },
       {
         id: 3,
@@ -224,7 +224,7 @@ export const SCENARIOS = {
           particleMode: 'starlight',
         },
         enemyPool: ['moon_beast', 'deep_one', 'cultist'],
-        bossId: 'dagon_acolyte',
+        bossId: 'zoog_chieftain',
       },
       {
         id: 2,
@@ -238,7 +238,7 @@ export const SCENARIOS = {
           particleMode: 'starlight',
         },
         enemyPool: ['nightgaunt', 'star_vampire', 'shoggoth'],
-        bossId: 'formless_spawn',
+        bossId: 'moon_beast_captain',
       },
       {
         id: 3,

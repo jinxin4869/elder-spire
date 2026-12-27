@@ -115,6 +115,7 @@ describe('modular sprite registry', () => {
 
     expect(Object.keys(SPRITES)).toHaveLength(totalSubEntries);
     expect(Object.keys(HERO_SPRITES)).toEqual(['warrior', 'occultist', 'warden']);
+    expect(Object.keys(BOSS_SPRITES)).toHaveLength(15);
     expect(Object.keys(BOSS_SPRITES)).toEqual(
       expect.arrayContaining([
         'dagon_acolyte',
@@ -124,6 +125,14 @@ describe('modular sprite registry', () => {
         'dunwich_horror',
         'haunter_of_the_dark',
         'nyarlathotep_chaos',
+        'elder_scientist',
+        'mi_go_warden',
+        'wilbur_whateley',
+        'whateley_patriarch',
+        'starry_priest',
+        'shadow_stalker',
+        'zoog_chieftain',
+        'moon_beast_captain',
       ])
     );
     expect(Object.keys(PROP_SPRITES)).toEqual(['campfire']);
