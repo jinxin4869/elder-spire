@@ -8,6 +8,14 @@ const BOSS_PALETTES = {
   dunwich_horror: { primary: '#a855f7', secondary: '#fde047', glow: 'rgba(168, 85, 247, 0.48)' },
   haunter_of_the_dark: { primary: '#9333ea', secondary: '#ff2e55', glow: 'rgba(147, 51, 234, 0.5)' },
   nyarlathotep_chaos: { primary: '#fbbf24', secondary: '#7c3aed', glow: 'rgba(251, 191, 36, 0.48)' },
+  elder_scientist: { primary: '#38bdf8', secondary: '#facc15', glow: 'rgba(56, 189, 248, 0.45)' },
+  mi_go_warden: { primary: '#db2777', secondary: '#38bdf8', glow: 'rgba(219, 39, 119, 0.48)' },
+  wilbur_whateley: { primary: '#a855f7', secondary: '#e11d48', glow: 'rgba(168, 85, 247, 0.45)' },
+  whateley_patriarch: { primary: '#fde047', secondary: '#7c3aed', glow: 'rgba(253, 224, 71, 0.45)' },
+  starry_priest: { primary: '#fbbf24', secondary: '#9333ea', glow: 'rgba(251, 191, 36, 0.45)' },
+  shadow_stalker: { primary: '#e879f9', secondary: '#f43f5e', glow: 'rgba(232, 121, 249, 0.48)' },
+  zoog_chieftain: { primary: '#4ade80', secondary: '#fde047', glow: 'rgba(74, 222, 128, 0.45)' },
+  moon_beast_captain: { primary: '#f472b6', secondary: '#f59e0b', glow: 'rgba(244, 114, 182, 0.48)' },
 };
 
 function drawLightningBolt(ctx, x1, y1, x2, y2, color, width = 3) {

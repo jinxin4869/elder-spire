@@ -256,6 +256,14 @@ export const en = {
     moon_beast: 'Moon-Beast',
     haunter_of_the_dark: 'The Haunter of the Dark',
     nyarlathotep_chaos: 'Nyarlathotep, Crawling Chaos',
+    elder_scientist: 'Awakened Elder Thing',
+    mi_go_warden: 'Alpine Mi-Go Warden',
+    wilbur_whateley: 'Wilbur Whateley',
+    whateley_patriarch: 'Old Wizard Whateley',
+    starry_priest: 'Starry Wisdom High Priest',
+    shadow_stalker: 'Belfry Shadow-Wing',
+    zoog_chieftain: 'Zoog Chieftain',
+    moon_beast_captain: 'Moon-Beast Galley Captain',
   },
   bossIntro: {
     warning: '⚠ WARNING · FLOOR {floor} BOSS ENCOUNTER ⚠',
@@ -288,6 +296,38 @@ export const en = {
       nyarlathotep_chaos: {
         epithet: 'The Crawling Chaos of a Thousand Forms',
         quote: '"Welcome, dreamer. Behold the true sovereign of Unknown Kadath!"',
+      },
+      elder_scientist: {
+        epithet: 'Star-Headed Relic Thawed from Antarctic Ice',
+        quote: '"Awakened from eons of frost... these strange specimens shall be dissected!"',
+      },
+      mi_go_warden: {
+        epithet: 'Winged Fungus Commander Beyond the Peaks',
+        quote: '"Prepare the brain cylinders... the Star-City belongs to our colony!"',
+      },
+      wilbur_whateley: {
+        epithet: 'Half-Eldritch Twin Seeking the Necronomicon',
+        quote: '"Hand over the library book... my brother upstairs grows hungrier by the hour!"',
+      },
+      whateley_patriarch: {
+        epithet: 'Occult Patriarch of the Dunwich Hills',
+        quote: '"The stars are right... none shall interrupt the Whateley summoning!"',
+      },
+      starry_priest: {
+        epithet: 'Fanatic Prelate of Federal Hill',
+        quote: '"Kneel before Starry Wisdom... the Trapezohedron will claim your sight!"',
+      },
+      shadow_stalker: {
+        epithet: 'Blackout Predator of the Church Belfry',
+        quote: '"Once every lamp goes dark, this entire belfry belongs to our wings!"',
+      },
+      zoog_chieftain: {
+        epithet: 'Cunning Elder of the Enchanted Wood',
+        quote: '"No dreamer crosses toward Ulthar without paying tribute to the Zoogs!"',
+      },
+      moon_beast_captain: {
+        epithet: 'Merciless Master of the Black Galley',
+        quote: '"Aboard the lunar galley, no dreamer ever reaches the heights of Kadath!"',
       },
     },
   },
@@ -591,6 +631,11 @@ export const en = {
     iron_bastion: { name: 'Iron Bastion', desc: 'Accumulate 30+ Block in a single battle' },
     awakened_herald: { name: 'Herald of Awakening', desc: 'Trigger 5+ Ultimate cards lifetime' },
     rune_collector: { name: 'Rune Archivist', desc: 'Discover 15+ unique rune cards' },
+    madness_seeker: { name: 'Gazer into Madness', desc: 'Clear any scenario on SECRET END C (Madness route)' },
+    mythos_voyager: { name: 'Voyager of All Mythos', desc: 'Clear all 5 Cthulhu Mythos scenarios at least once' },
+    chronicle_keeper: { name: 'Keeper of Ten Endings', desc: 'Unlock 10+ entries in the 15-Ending Gallery' },
+    master_archivist: { name: 'Grand Rune Archivist', desc: 'Discover 25+ unique rune cards' },
+    veteran_investigator: { name: 'Seasoned Investigator', desc: 'Clear Floor 15 a total of 5+ times' },
   },
   result: {
     victoryTitle: 'ELDER SPIRE CONQUERED!',
@@ -679,6 +724,40 @@ export const en = {
       2: {
         title: 'Chronicle · Formless Spawn Sealed',
         body: 'The shifting void dissolves into silence. Past the broken archive seal, a non-Euclidean stair spirals toward the dreaming summit.',
+      },
+    },
+    bossClearByBoss: {
+      elder_scientist: {
+        title: 'Chronicle · Awakened Elder Thing Subdued',
+        body: 'The star-shaped head sinks into the snowdrift as quiet returns to camp. Beyond the ridge, the five-pointed Star-City looms.',
+      },
+      mi_go_warden: {
+        title: 'Chronicle · Alpine Mi-Go Warden Downed',
+        body: 'Fungal wings crash against the basalt spires and the buzzing fades. From a subterranean chasm below rises the cry of "Tekeli-li!"',
+      },
+      wilbur_whateley: {
+        title: 'Chronicle · Wilbur Whateley Defeated',
+        body: 'The inhuman limbs beneath the tattered coat dissolve into mist. Yet his far larger twin still waits beyond the Whateley farmhouse.',
+      },
+      whateley_patriarch: {
+        title: 'Chronicle · Old Wizard Whateley Vanquished',
+        body: 'The cracked staff falls silent and the farmhouse wards collapse. Only the thunder-lit summit of Sentinel Hill remains.',
+      },
+      starry_priest: {
+        title: 'Chronicle · Starry Wisdom High Priest Fallen',
+        body: 'The golden sigil shatters across the nave floor. Above the ruined pews, lightning flashes across the blackout belfry.',
+      },
+      shadow_stalker: {
+        title: 'Chronicle · Belfry Shadow-Wing Banished',
+        body: 'The leathery dark recoils from your lamp and disperses. At the top of the spire, the three-lobed eye awaits.',
+      },
+      zoog_chieftain: {
+        title: 'Chronicle · Out of the Enchanted Wood',
+        body: 'The Zoog ambush scatters into the undergrowth, revealing the starlit road past Ulthar toward the lunar harbor.',
+      },
+      moon_beast_captain: {
+        title: 'Chronicle · Black Galley Seized',
+        body: 'With the pale captain cast into the star-sea, the galley sails straight toward the Onyx Castle of Unknown Kadath.',
       },
     },
   },

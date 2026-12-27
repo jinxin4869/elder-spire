@@ -256,6 +256,14 @@ export const ja = {
     moon_beast: '月獣',
     haunter_of_the_dark: '闇をさまようもの',
     nyarlathotep_chaos: '這いよる混沌ニャルラトホテプ',
+    elder_scientist: '覚醒した古のもの',
+    mi_go_warden: '極地のミ＝ゴ群隊長',
+    wilbur_whateley: '異形のウィルバー',
+    whateley_patriarch: '老魔術師ウェイトリー',
+    starry_priest: '星の智慧派の高司祭',
+    shadow_stalker: '鐘楼の影翼獣',
+    zoog_chieftain: '魅惑の森のズーグ長老',
+    moon_beast_captain: '月の黒船の月獣船長',
   },
   bossIntro: {
     warning: '⚠ WARNING · {floor}F BOSS ENCOUNTER · 深淵より現る ⚠',
@@ -288,6 +296,38 @@ export const ja = {
       nyarlathotep_chaos: {
         epithet: '千の顔を持つ這いよる混沌',
         quote: '「ようこそ、夢見人よ。カダスの玉座で我が真の姿を拝むがいい！」',
+      },
+      elder_scientist: {
+        epithet: '南極氷塊より蘇りし星型知性体',
+        quote: '「数億年の眠りから目覚めた……異邦の標本を解体する！」',
+      },
+      mi_go_warden: {
+        epithet: '狂気山脈の向こうより飛来せし甲殻隊長',
+        quote: '「脳髄を円筒へ収めよ……氷結都市の秘密は渡さん！」',
+      },
+      wilbur_whateley: {
+        epithet: 'ネクロノミコンを渇望する半神の双子',
+        quote: '「大学の本をよこせ……俺の兄弟が丘の上で飢えているんだ！」',
+      },
+      whateley_patriarch: {
+        epithet: 'ダニッチの丘に門を築きし老魔術師',
+        quote: '「星々が満ちた……ウェイトリー家の儀式を妨げる者は焼き払う！」',
+      },
+      starry_priest: {
+        epithet: 'プロヴィデンス廃教会の狂信導師',
+        quote: '「星の智慧に跪け……輝く多面体の光はお前を逃がさない！」',
+      },
+      shadow_stalker: {
+        epithet: '停電の鐘楼を舞う漆黒の眷属',
+        quote: '「灯りが消えれば、鐘楼の闇はすべて我が領土だ……！」',
+      },
+      zoog_chieftain: {
+        epithet: '魅惑の森を統べる狡猾なる長老',
+        quote: '「ウルタールへ通すものか！ 迷い込んだ夢見人を森の糧にしてやろう！」',
+      },
+      moon_beast_captain: {
+        epithet: '黒船を率いる無慈悲なる月獣船長',
+        quote: '「星海の奴隷船へようこそ……カダスへ辿り着く夢はここで終わる！」',
       },
     },
   },
@@ -591,6 +631,11 @@ export const ja = {
     iron_bastion: { name: '鉄壁の封印者', desc: '1バトル中にシールドを 30 以上蓄積する' },
     awakened_herald: { name: '覚醒の導き手', desc: '必殺カードを累計 5 回発動する' },
     rune_collector: { name: 'ルーン収集家', desc: 'ルーンカードを 15 種類以上発見する' },
+    madness_seeker: { name: '狂気の深淵を覗く者', desc: 'いずれかのシナリオで SECRET END C（狂気ルート）を達成する' },
+    mythos_voyager: { name: '神話全編の踏破者', desc: '全 5 つのクトゥルフ神話シナリオをすべて制覇する' },
+    chronicle_keeper: { name: '十五の結末を記す者', desc: 'シナリオ別エンディング図鑑を 10 種以上解放する' },
+    master_archivist: { name: '禁書庫の大収集家', desc: 'ルーンカードを 25 種類以上発見する' },
+    veteran_investigator: { name: '歴戦の探索者', desc: '累計 5 回以上 15F を制覇する' },
   },
   result: {
     victoryTitle: 'ELDER SPIRE 制覇！',
@@ -679,6 +724,40 @@ export const ja = {
       2: {
         title: '撃破手記 · 無形の落とし子を封ず',
         body: '黒い不定形の影が霧散し、禁書庫に静寂が戻った。残された石門の向こうでは、非ユークリッドの螺旋階段が最深部へと続いている。',
+      },
+    },
+    bossClearByBoss: {
+      elder_scientist: {
+        title: '撃破手記 · 古のものの覚醒個体を制圧',
+        body: '星型の頭部が氷雪へ沈み、ベースキャンプの通信機が静けさを取り戻した。吹雪の向こうに五芒星の氷結都市がそびえている。',
+      },
+      mi_go_warden: {
+        title: '撃破手記 · 極地のミ＝ゴ群隊長を撃墜',
+        body: '桃色の翼が氷壁へ叩きつけられ、山脈の上空から異様な羽音が遠ざかった。都市の地下へと続く氷穴から「テケリ・リ」の響きが昇ってくる。',
+      },
+      wilbur_whateley: {
+        title: '撃破手記 · 異形のウィルバーを打倒',
+        body: 'コートの下の異形が霧のように崩れ落ちた。しかし真の脅威はウェイトリー家の朽ちた屋敷の奥でまだ成長を続けている。',
+      },
+      whateley_patriarch: {
+        title: '撃破手記 · 老魔術師ウェイトリーを退く',
+        body: '呪術の杖が折れ、屋敷を覆っていた異臭が薄れた。残るは雷鳴渦巻くセンチネル・ヒルの頂上決戦のみだ。',
+      },
+      starry_priest: {
+        title: '撃破手記 · 星の智慧派の高司祭を退く',
+        body: '司祭の首飾りが砕け、廃教会の礼拝堂に束の間の静寂が戻った。鐘楼の上階から街の停電を告げる落雷が響き渡る。',
+      },
+      shadow_stalker: {
+        title: '撃破手記 · 鐘楼の影翼獣を払う',
+        body: '漆黒の翼が非常灯の光に焼かれて霧散した。最上階のトラペゾヘドロン聖域から紅い三葉の瞳がこちらを見下ろしている。',
+      },
+      zoog_chieftain: {
+        title: '撃破手記 · ズーグ長老を退け森を抜ける',
+        body: '魅惑の森の包囲が解け、ウルタールの灯りと星海へ続く港が視界に開けた。次は月の黒船が待つ星海航路へ乗り出す刻だ。',
+      },
+      moon_beast_captain: {
+        title: '撃破手記 · 月獣船長を制し黒船を奪取',
+        body: '無慈悲な船長が星海へ転落し、黒船は未知なるカダスの凍れる峰へと舵を切った。縞瑪瑙の城がすぐ目の前に迫っている。',
       },
     },
   },

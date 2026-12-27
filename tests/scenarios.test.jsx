@@ -20,6 +20,7 @@ describe('Scenario selection architecture & story-integrated camp', () => {
     expect(getScenario().id).toBe(DEFAULT_SCENARIO_ID);
     expect(getScenario('nonexistent').id).toBe(DEFAULT_SCENARIO_ID);
     expect(SCENARIO_LIST).toHaveLength(5);
+    const seenBossIds = new Set();
 
     for (const sc of SCENARIO_LIST) {
       expect(sc.stages).toHaveLength(3);
@@ -30,6 +31,8 @@ describe('Scenario selection architecture & story-integrated camp', () => {
 
       for (const stage of sc.stages) {
         expect(ENEMIES[stage.bossId]).toBeDefined();
+        expect(seenBossIds.has(stage.bossId), `Duplicate boss ${stage.bossId}`).toBe(false);
+        seenBossIds.add(stage.bossId);
         for (const eid of stage.enemyPool) {
           expect(ENEMIES[eid]).toBeDefined();
         }
