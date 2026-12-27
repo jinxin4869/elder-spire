@@ -1,6 +1,5 @@
 import { CLASSES } from '../data/classes.js';
 import { DEFAULT_PALETTE_ID } from '../data/palettes.js';
-import { RELIC_IDS } from '../data/relics.js';
 import {
   DEFAULT_SCENARIO_ID,
   getEventIdForScenarioStage,
@@ -10,7 +9,7 @@ import {
 import { getFloorType, TOTAL_FLOORS } from '../data/stages.js';
 import { clampAbyssDepth } from './ascension.js';
 import { createBattleState } from './combat.js';
-import { applyVictoryRelics } from './relics.js';
+import { applyVictoryRelics, pickBossDropRelic } from './relics.js';
 import { MAX_SANITY, restoreSanity } from './sanity.js';
 import {
   addOrReplaceDeckCard,
@@ -145,9 +144,7 @@ export function handleBattleVictory(run, battle, stats, rng = Math.random) {
     const nextHp = Math.min(updatedPlayer.maxHp, updatedPlayer.hp + healAmount);
     stageClearHeal = nextHp - updatedPlayer.hp;
 
-    const owned = new Set(updatedPlayer.relics || []);
-    const availableRelics = RELIC_IDS.filter((id) => !owned.has(id));
-    newRelicId = pickRandom(availableRelics, rng) || null;
+    newRelicId = pickBossDropRelic(updatedPlayer.relics, run.scenarioId, rng);
 
     healedPlayer = {
       ...updatedPlayer,

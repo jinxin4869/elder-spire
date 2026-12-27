@@ -107,4 +107,54 @@ describe('SAN sanity system & Cthulhu Mythos relics', () => {
       expect(t('en', `relics.${id}.name`)).not.toBe(`relics.${id}.name`);
     }
   });
+
+  it('triggers all 4 scenario-specific relics and prioritizes exclusive drops on boss clears', () => {
+    const dagger = createCardInstance('silver_dagger');
+    const battle = createBattleState({
+      player: {
+        name: 'Mythos',
+        classId: 'warrior',
+        sprite: 'warrior',
+        hp: 40,
+        maxHp: 50,
+        maxEnergy: 3,
+        handSize: 5,
+        awakening: 0,
+        sanity: 45, // frayed -> triggers federal_hill_lamp
+        relics: [
+          'elder_star_crystal',
+          'armitage_powder',
+          'federal_hill_lamp',
+          'ulthar_cat_bell',
+        ],
+      },
+      deck: [dagger],
+      enemyId: 'deep_one',
+      rng: createRng(30),
+    });
+
+    // elder_star_crystal (+4 block, +1 enemy weak) + federal_hill_lamp (+4 low-SAN block) + armitage_powder (+1 energy)
+    expect(battle.player.block).toBe(8);
+    expect(battle.player.energy).toBe(4);
+    expect(battle.enemy.weak).toBe(1);
+
+    // ulthar_cat_bell (+2 block on 0-cost card play)
+    const afterDagger = playCard(battle, dagger.uid, createRunStats(), createRng(31));
+    expect(afterDagger.battle.player.block).toBe(10);
+
+    // Boss drop in Mountains of Madness prioritizes elder_star_crystal
+    const mRun = createRun({
+      playerName: 'Dyer',
+      classId: 'warrior',
+      seed: 44,
+      scenarioId: 'mountains_of_madness',
+    });
+    const afterBoss = handleBattleVictory(
+      { ...mRun, floor: 5 },
+      mRun.battle,
+      mRun.stats,
+      createRng(45)
+    );
+    expect(afterBoss.newRelicId).toBe('elder_star_crystal');
+  });
 });

@@ -1,9 +1,10 @@
 /**
- * Cthulhu Mythos passive relic effect calculators for battle start and victory.
+ * Cthulhu Mythos passive relic effect calculators for battle start, turns, card plays, victory, and drops.
  */
 
-import { RELICS } from '../data/relics.js';
-import { restoreSanity } from './sanity.js';
+import { RELIC_IDS, RELICS } from '../data/relics.js';
+import { pickRandom } from './rng.js';
+import { getSanityTier, restoreSanity } from './sanity.js';
 
 export function computeBattleStartRelicBonuses(relicIds = []) {
   let startBlock = 0;
@@ -26,6 +27,60 @@ export function computeBattleStartRelicBonuses(relicIds = []) {
     startAwakening,
     startStrength,
   };
+}
+
+export function computeBattleStartExtraRelicEffects(relicIds = []) {
+  let startEnergy = 0;
+  let startEnemyWeak = 0;
+
+  for (const relicId of relicIds) {
+    const relic = RELICS[relicId];
+    if (!relic) continue;
+    startEnergy += relic.startEnergy || 0;
+    startEnemyWeak += relic.startEnemyWeak || 0;
+  }
+
+  return { startEnergy, startEnemyWeak };
+}
+
+export function computeTurnStartRelicBlock(relicIds = [], sanity = 100) {
+  const tier = getSanityTier(sanity);
+  if (tier === 'lucid') return 0;
+
+  let bonusBlock = 0;
+  for (const relicId of relicIds) {
+    const relic = RELICS[relicId];
+    if (!relic) continue;
+    bonusBlock += relic.lowSanTurnBlock || 0;
+  }
+  return bonusBlock;
+}
+
+export function computeZeroCostPlayRelicBlock(relicIds = []) {
+  let bonusBlock = 0;
+  for (const relicId of relicIds) {
+    const relic = RELICS[relicId];
+    if (!relic) continue;
+    bonusBlock += relic.zeroCostPlayBlock || 0;
+  }
+  return bonusBlock;
+}
+
+export function pickBossDropRelic(ownedRelics = [], scenarioId = 'elder_spire', rng = Math.random) {
+  const owned = new Set(ownedRelics || []);
+  const available = RELIC_IDS.filter((id) => !owned.has(id));
+  if (!available.length) return null;
+
+  const scenarioExclusive = available.filter(
+    (id) => RELICS[id]?.scenarioId && RELICS[id].scenarioId === scenarioId
+  );
+  if (scenarioExclusive.length > 0) {
+    return pickRandom(scenarioExclusive, rng);
+  }
+
+  // Prefer shared relics or any remaining relic
+  const sharedOrOther = available.filter((id) => !RELICS[id]?.scenarioId);
+  return pickRandom(sharedOrOther.length > 0 ? sharedOrOther : available, rng);
 }
 
 export function applyVictoryRelics(player) {

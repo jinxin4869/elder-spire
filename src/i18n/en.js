@@ -507,6 +507,22 @@ export const en = {
       name: 'Miskatonic Lantern',
       desc: 'Restore +4 HP and +8 SAN after every victory.',
     },
+    elder_star_crystal: {
+      name: 'Elder Star Crystal',
+      desc: '[Mountains of Madness] Start every battle with +4 Block and apply 1 Weak to the enemy.',
+    },
+    armitage_powder: {
+      name: 'Armitage’s Counter-Powder',
+      desc: '[Dunwich Horror] Gain +1 extra Energy on Turn 1 of every battle.',
+    },
+    federal_hill_lamp: {
+      name: 'Federal Hill Emergency Lamp',
+      desc: '[Haunter of the Dark] Gain +4 Block at turn start when SAN < 60, and restore +5 SAN on victory.',
+    },
+    ulthar_cat_bell: {
+      name: 'Bell of Ulthar Cats',
+      desc: '[Unknown Kadath] Gain +2 Block whenever you play a 0-Cost card.',
+    },
   },
   events: {
     kicker: 'MYTHOS STORY EVENT · FL {floor}',

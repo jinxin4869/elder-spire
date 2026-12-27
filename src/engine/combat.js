@@ -3,7 +3,12 @@ import { ENEMIES } from '../data/enemies.js';
 import { CLASSES } from '../data/classes.js';
 import { clampAbyssDepth, getAbyssDepthModifiers } from './ascension.js';
 import { createCardInstance, drawCards } from './deck.js';
-import { computeBattleStartRelicBonuses } from './relics.js';
+import {
+  computeBattleStartExtraRelicEffects,
+  computeBattleStartRelicBonuses,
+  computeTurnStartRelicBlock,
+  computeZeroCostPlayRelicBlock,
+} from './relics.js';
 import { shuffle } from './rng.js';
 import {
   applySanityHitPenalty,
@@ -126,8 +131,10 @@ export function createBattleState({
   const relics = player.relics || [];
   const { startBlock, startDraw, startAwakening, startStrength } =
     computeBattleStartRelicBonuses(relics);
+  const { startEnergy, startEnemyWeak } = computeBattleStartExtraRelicEffects(relics);
 
   const sanity = player.sanity ?? MAX_SANITY;
+  const lowSanBlock = computeTurnStartRelicBlock(relics, sanity);
   const totalStartStrength = startStrength + getSanityStartStrengthBonus(sanity);
 
   const initialDraw = shuffle(deck, rng);
@@ -145,8 +152,8 @@ export function createBattleState({
       ...player,
       relics,
       sanity,
-      block: startBlock,
-      energy: player.maxEnergy,
+      block: startBlock + lowSanBlock,
+      energy: player.maxEnergy + startEnergy,
       strength: totalStartStrength,
       weak: 0,
       poison: 0,
@@ -161,7 +168,7 @@ export function createBattleState({
       maxHp: scaledEnemyHp,
       block: 0,
       strength: enemyStartStr,
-      weak: 0,
+      weak: startEnemyWeak,
       poison: 0,
       pattern: enemyDef.pattern,
       intentIndex: 0,
@@ -214,11 +221,13 @@ export function playCard(battle, cardUid, runStats, rng = Math.random) {
   let totalBlockGained = 0;
   let totalHealDone = 0;
 
-  // 1. Block first (so block-scaling attacks benefit immediately)
-  if (effects.block) {
-    nextPlayer.block += effects.block;
-    totalBlockGained += effects.block;
-    events.push({ type: 'player_block', amount: effects.block });
+  // 1. Block first (so block-scaling attacks benefit immediately; includes 0-cost relic synergy)
+  const zeroCostBonus = card.cost === 0 ? computeZeroCostPlayRelicBlock(nextPlayer.relics) : 0;
+  const totalCardBlock = (effects.block || 0) + zeroCostBonus;
+  if (totalCardBlock > 0) {
+    nextPlayer.block += totalCardBlock;
+    totalBlockGained += totalCardBlock;
+    events.push({ type: 'player_block', amount: totalCardBlock });
   }
 
   // 2. Attack damage (standard or block-based)
@@ -477,7 +486,9 @@ export function endPlayerTurn(battle, runStats, rng = Math.random) {
   // 5. End-of-round decay & start next player turn
   nextPlayer.weak = Math.max(0, nextPlayer.weak - 1);
   nextEnemy.weak = Math.max(0, nextEnemy.weak - 1);
-  nextPlayer.block = nextPlayer.retainBlockHalf ? Math.floor(nextPlayer.block / 2) : 0;
+  const retainedBlock = nextPlayer.retainBlockHalf ? Math.floor(nextPlayer.block / 2) : 0;
+  const turnStartRelicBlock = computeTurnStartRelicBlock(nextPlayer.relics, nextPlayer.sanity);
+  nextPlayer.block = retainedBlock + turnStartRelicBlock;
   nextPlayer.retainBlockHalf = false;
   nextPlayer.energy = nextPlayer.maxEnergy;
 
