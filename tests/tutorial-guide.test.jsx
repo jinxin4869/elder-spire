@@ -116,8 +116,10 @@ describe('Tutorial onboarding & permanent GuideModal', () => {
     expect(screen.queryByRole('dialog', { name: '初回バトルチュートリアル' })).not.toBeInTheDocument();
     expect(isTutorialCompleted()).toBe(true);
 
-    // Now End Turn works normally
+    // Now End Turn works normally (arms guard when energy remains, 2nd click advances turn)
     fireEvent.click(screen.getByRole('button', { name: /ターン終了/ }));
+    const confirmBtn = screen.queryByRole('button', { name: /残エネあり/ });
+    if (confirmBtn) fireEvent.click(confirmBtn);
     expect(screen.getByText('TURN 2')).toBeInTheDocument();
   });
 });

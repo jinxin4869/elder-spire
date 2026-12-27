@@ -1,10 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { sfx } from '../audio/sfx.js';
 import { resolveCard } from '../data/cards.js';
+import {
+  calculateIncomingDamageForecast,
+  hasPlayableCardInHand,
+  summarizeBattleEvents,
+} from '../engine/battleUx.js';
 import { AWAKENING_MAX, calculateAttackDamage } from '../engine/combat.js';
 import { isStageOpeningFloor } from '../engine/ending.js';
 import { t } from '../i18n/index.js';
 import BattleVfx from './BattleVfx.jsx';
 import CardView from './CardView.jsx';
+import HoverTooltip from './HoverTooltip.jsx';
 import PileModal from './PileModal.jsx';
 import PixelIcon from './PixelIcon.jsx';
 import PixelSprite from './PixelSprite.jsx';
@@ -126,11 +133,33 @@ function HpBar({ hp, maxHp, block, color = 'player' }) {
   );
 }
 
-function StatusRow({ entity, lang }) {
+function StatusRow({ entity, lang, onShowTooltip, onHideTooltip }) {
   const items = [];
   if (entity.strength > 0) {
     items.push(
-      <span key="str" className="status-tag status-str icon-label">
+      <span
+        key="str"
+        className="status-tag status-str icon-label"
+        tabIndex={0}
+        onMouseEnter={(e) =>
+          onShowTooltip({
+            icon: 'flame',
+            title: `${t(lang, 'battle.strength')} +${entity.strength}`,
+            desc: t(lang, 'battle.statusDesc.strength', { value: entity.strength }),
+            rect: e.currentTarget.getBoundingClientRect(),
+          })
+        }
+        onMouseLeave={onHideTooltip}
+        onFocus={(e) =>
+          onShowTooltip({
+            icon: 'flame',
+            title: `${t(lang, 'battle.strength')} +${entity.strength}`,
+            desc: t(lang, 'battle.statusDesc.strength', { value: entity.strength }),
+            rect: e.currentTarget.getBoundingClientRect(),
+          })
+        }
+        onBlur={onHideTooltip}
+      >
         <PixelIcon name="flame" size={12} />
         <span>
           {t(lang, 'battle.strength')} +{entity.strength}
@@ -140,7 +169,29 @@ function StatusRow({ entity, lang }) {
   }
   if (entity.weak > 0) {
     items.push(
-      <span key="weak" className="status-tag status-weak icon-label">
+      <span
+        key="weak"
+        className="status-tag status-weak icon-label"
+        tabIndex={0}
+        onMouseEnter={(e) =>
+          onShowTooltip({
+            icon: 'eye',
+            title: `${t(lang, 'battle.weak')} ${entity.weak}`,
+            desc: t(lang, 'battle.statusDesc.weak', { value: entity.weak }),
+            rect: e.currentTarget.getBoundingClientRect(),
+          })
+        }
+        onMouseLeave={onHideTooltip}
+        onFocus={(e) =>
+          onShowTooltip({
+            icon: 'eye',
+            title: `${t(lang, 'battle.weak')} ${entity.weak}`,
+            desc: t(lang, 'battle.statusDesc.weak', { value: entity.weak }),
+            rect: e.currentTarget.getBoundingClientRect(),
+          })
+        }
+        onBlur={onHideTooltip}
+      >
         <PixelIcon name="eye" size={12} />
         <span>
           {t(lang, 'battle.weak')} {entity.weak}
@@ -150,7 +201,29 @@ function StatusRow({ entity, lang }) {
   }
   if (entity.poison > 0) {
     items.push(
-      <span key="poison" className="status-tag status-poison icon-label">
+      <span
+        key="poison"
+        className="status-tag status-poison icon-label"
+        tabIndex={0}
+        onMouseEnter={(e) =>
+          onShowTooltip({
+            icon: 'skull',
+            title: `${t(lang, 'battle.poison')} ${entity.poison}`,
+            desc: t(lang, 'battle.statusDesc.poison', { value: entity.poison }),
+            rect: e.currentTarget.getBoundingClientRect(),
+          })
+        }
+        onMouseLeave={onHideTooltip}
+        onFocus={(e) =>
+          onShowTooltip({
+            icon: 'skull',
+            title: `${t(lang, 'battle.poison')} ${entity.poison}`,
+            desc: t(lang, 'battle.statusDesc.poison', { value: entity.poison }),
+            rect: e.currentTarget.getBoundingClientRect(),
+          })
+        }
+        onBlur={onHideTooltip}
+      >
         <PixelIcon name="skull" size={12} />
         <span>
           {t(lang, 'battle.poison')} {entity.poison}
@@ -160,7 +233,29 @@ function StatusRow({ entity, lang }) {
   }
   if (entity.retainBlockHalf) {
     items.push(
-      <span key="retain" className="status-tag status-retain icon-label">
+      <span
+        key="retain"
+        className="status-tag status-retain icon-label"
+        tabIndex={0}
+        onMouseEnter={(e) =>
+          onShowTooltip({
+            icon: 'shield',
+            title: t(lang, 'battle.retainBlock'),
+            desc: t(lang, 'battle.statusDesc.retainBlock'),
+            rect: e.currentTarget.getBoundingClientRect(),
+          })
+        }
+        onMouseLeave={onHideTooltip}
+        onFocus={(e) =>
+          onShowTooltip({
+            icon: 'shield',
+            title: t(lang, 'battle.retainBlock'),
+            desc: t(lang, 'battle.statusDesc.retainBlock'),
+            rect: e.currentTarget.getBoundingClientRect(),
+          })
+        }
+        onBlur={onHideTooltip}
+      >
         <PixelIcon name="shield" size={12} />
         <span>{t(lang, 'battle.retainBlock')}</span>
       </span>
@@ -184,10 +279,46 @@ export default function BattleScreen({
   const { player, enemy, hand, drawPile, discardPile, exhaustPile = [], turn } = battle;
   const [activePile, setActivePile] = useState(null);
   const [dismissedChapter, setDismissedChapter] = useState(null);
+  const [statusTooltip, setStatusTooltip] = useState(null);
+  const [endTurnArmed, setEndTurnArmed] = useState(false);
+  const [logOpen, setLogOpen] = useState(false);
+  const [battleLog, setBattleLog] = useState([]);
+
   const showChapterNote =
     isStageOpeningFloor(floor) && turn === 1 && dismissedChapter !== stage.key;
   const awakeningPct = Math.min(100, Math.round((player.awakening / AWAKENING_MAX) * 100));
   const hasUltimateInHand = hand.some((c) => resolveCard(c).type === 'ultimate');
+  const damageForecast = calculateIncomingDamageForecast(enemy, player);
+  const hasPlayableCard = hasPlayableCardInHand(hand, player.energy);
+
+  // Reset Battle Log when entering a new floor/enemy encounter
+  useEffect(() => {
+    setBattleLog([]);
+    setEndTurnArmed(false);
+  }, [floor, enemy.id]);
+
+  // Append newly generated combat events into the collapsible battle log
+  useEffect(() => {
+    const summarized = summarizeBattleEvents(battle.events, turn);
+    if (!summarized.length) return;
+    setBattleLog((prev) => [...summarized, ...prev].slice(0, 12));
+  }, [battle.events, turn]);
+
+  // Reset End-Turn confirmation whenever player plays a card, turn changes, or no playable cards remain
+  useEffect(() => {
+    setEndTurnArmed(false);
+  }, [turn, player.energy, hand.length]);
+
+  const requestEndTurn = useCallback(() => {
+    if (tutorialLocked) return;
+    if (hasPlayableCard && !endTurnArmed) {
+      sfx.click();
+      setEndTurnArmed(true);
+      return;
+    }
+    setEndTurnArmed(false);
+    onEndTurn();
+  }, [tutorialLocked, hasPlayableCard, endTurnArmed, onEndTurn]);
 
   // Keyboard shortcuts for desktop: 1-6 to play hand card, E to end turn
   useEffect(() => {
@@ -195,7 +326,7 @@ export default function BattleScreen({
     const onKeyDown = (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
       if (e.key === 'e' || e.key === 'E') {
-        onEndTurn();
+        requestEndTurn();
         return;
       }
       const num = Number(e.key);
@@ -204,6 +335,7 @@ export default function BattleScreen({
         if (targetCard) {
           const resolved = resolveCard(targetCard);
           if (player.energy >= resolved.cost) {
+            setEndTurnArmed(false);
             onPlayCard(targetCard.uid);
           }
         }
@@ -211,7 +343,7 @@ export default function BattleScreen({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activePile, tutorialLocked, hand, player.energy, onPlayCard, onEndTurn]);
+  }, [activePile, tutorialLocked, hand, player.energy, onPlayCard, requestEndTurn]);
 
   return (
     <main className="screen battle-screen">
@@ -279,13 +411,50 @@ export default function BattleScreen({
             )}
           </div>
           <HpBar hp={player.hp} maxHp={player.maxHp} block={player.block} color="player" />
-          <StatusRow entity={player} lang={lang} />
+          <StatusRow
+            entity={player}
+            lang={lang}
+            onShowTooltip={setStatusTooltip}
+            onHideTooltip={() => setStatusTooltip(null)}
+          />
         </div>
 
         {/* Enemy Fighter */}
         <div className="combatant combatant-enemy">
-          <div className="enemy-intent-pill" data-tutorial-target="enemy-intent">
-            <EnemyIntent lang={lang} enemy={enemy} />
+          <div className="enemy-intent-row">
+            <div className="enemy-intent-pill" data-tutorial-target="enemy-intent">
+              <EnemyIntent lang={lang} enemy={enemy} />
+            </div>
+            {damageForecast && (
+              <span
+                className={`forecast-pill icon-label ${
+                  damageForecast.isFullyBlocked
+                    ? 'is-safe'
+                    : damageForecast.isLethal
+                      ? 'is-lethal'
+                      : 'is-danger'
+                }`}
+                aria-label={t(lang, 'battle.forecastLabel')}
+              >
+                <PixelIcon
+                  name={
+                    damageForecast.isFullyBlocked
+                      ? 'shield'
+                      : damageForecast.isLethal
+                        ? 'skull'
+                        : 'blood'
+                  }
+                  size={12}
+                />
+                <span>
+                  {damageForecast.isFullyBlocked
+                    ? t(lang, 'battle.forecastBlocked')
+                    : damageForecast.isLethal
+                      ? t(lang, 'battle.forecastLethal', { damage: damageForecast.unblocked })
+                      : t(lang, 'battle.forecastPierce', { damage: damageForecast.unblocked })}
+                </span>
+              </span>
+            )}
           </div>
           <div className="combatant-name">
             {enemy.isBoss && <span className="boss-chip">{t(lang, 'battle.bossTag')}</span>}
@@ -307,7 +476,12 @@ export default function BattleScreen({
             )}
           </div>
           <HpBar hp={enemy.hp} maxHp={enemy.maxHp} block={enemy.block} color="enemy" />
-          <StatusRow entity={enemy} lang={lang} />
+          <StatusRow
+            entity={enemy}
+            lang={lang}
+            onShowTooltip={setStatusTooltip}
+            onHideTooltip={() => setStatusTooltip(null)}
+          />
         </div>
       </section>
 
@@ -351,6 +525,16 @@ export default function BattleScreen({
                 {t(lang, 'battle.exhaustPile')}: <strong>{exhaustPile.length}</strong>
               </button>
             )}
+            <button
+              type="button"
+              className={`pile-chip pile-chip-btn ${logOpen ? 'is-active' : ''}`}
+              aria-expanded={logOpen}
+              onClick={() => {
+                if (!tutorialLocked) setLogOpen((prev) => !prev);
+              }}
+            >
+              {t(lang, 'battle.logToggle', { count: battleLog.length })}
+            </button>
           </div>
         </div>
 
@@ -380,14 +564,38 @@ export default function BattleScreen({
         <button
           type="button"
           data-tutorial-target="end-turn"
-          className="pixel-btn btn-end-turn"
-          onClick={() => {
-            if (!tutorialLocked) onEndTurn();
-          }}
+          className={`pixel-btn btn-end-turn ${
+            endTurnArmed ? 'is-confirm-armed' : hasPlayableCard ? 'has-playable' : ''
+          }`}
+          onClick={requestEndTurn}
         >
-          {t(lang, 'battle.endTurn')}
+          {endTurnArmed ? t(lang, 'battle.endTurnConfirm') : t(lang, 'battle.endTurn')}
         </button>
       </section>
+
+      {logOpen && (
+        <section className="battle-log-drawer" aria-label={t(lang, 'battle.logHeading')}>
+          {battleLog.length === 0 ? (
+            <p className="battle-log-empty">{t(lang, 'battle.logEmpty')}</p>
+          ) : (
+            <ul className="battle-log-list">
+              {battleLog.slice(0, 6).map((item, idx) => (
+                <li key={`${item.turn}-${item.key}-${idx}`} className={`battle-log-item kind-${item.kind}`}>
+                  <span className="battle-log-turn">T{item.turn}</span>
+                  <span>
+                    {t(lang, item.key, {
+                      ...item.params,
+                      card: item.params?.cardId
+                        ? t(lang, `cards.${item.params.cardId}.name`)
+                        : '',
+                    })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       {/* Hand of Cards */}
       <section className="hand-area" aria-label="Hand" data-tutorial-target="hand">
@@ -403,7 +611,10 @@ export default function BattleScreen({
               shortcut={idx < 6 ? idx + 1 : null}
               battleContext={{ player, enemy }}
               onClick={() => {
-                if (!tutorialLocked) onPlayCard(cardInst.uid);
+                if (!tutorialLocked) {
+                  setEndTurnArmed(false);
+                  onPlayCard(cardInst.uid);
+                }
               }}
             />
           );
@@ -423,6 +634,7 @@ export default function BattleScreen({
           onClose={() => setActivePile(null)}
         />
       )}
+      <HoverTooltip tooltip={statusTooltip} />
     </main>
   );
 }
