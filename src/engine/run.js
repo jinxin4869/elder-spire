@@ -15,6 +15,7 @@ import {
   addOrReplaceDeckCard,
   createCardInstance,
   createStarterDeck,
+  fuseDeckCards,
   generateDraftChoices,
   upgradeDeckCard,
 } from './deck.js';
@@ -188,6 +189,7 @@ function advanceToFloor(run, nextFloor, rng = Math.random) {
       screen: 'camp',
       battle: null,
       activeEventId: null,
+      campFused: false,
       rewardChoices: [],
       stageClearHeal: 0,
     };
@@ -265,4 +267,19 @@ export function applyCampRest(run, rng = Math.random) {
 export function applyCampUpgrade(run, cardUid, rng = Math.random) {
   const nextDeck = upgradeDeckCard(run.deck, cardUid);
   return advanceToFloor({ ...run, deck: nextDeck }, run.floor + 1, rng);
+}
+
+/**
+ * Option B Rune Fusion: merges 2 duplicate cards inside Camp (once per camp)
+ * WITHOUT consuming the player's primary Rest / Upgrade / Event action.
+ */
+export function applyCampFuse(run, cardId) {
+  if (run.screen !== 'camp' || run.campFused) return run;
+  const nextDeck = fuseDeckCards(run.deck, cardId);
+  if (nextDeck.length === run.deck.length) return run;
+  return {
+    ...run,
+    deck: nextDeck,
+    campFused: true,
+  };
 }

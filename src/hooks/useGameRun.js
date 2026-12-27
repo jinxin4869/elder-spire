@@ -8,6 +8,7 @@ import { clearActiveRun, loadActiveRun, saveActiveRun } from '../engine/persiste
 import { calculateRunXp, computeProgressionModifiers } from '../engine/progression.js';
 import { createRng } from '../engine/rng.js';
 import {
+  applyCampFuse,
   applyCampRest,
   applyCampUpgrade,
   applyEventChoice,
@@ -351,6 +352,11 @@ export function useGameRun() {
     setRun((prev) => applyCampUpgrade(prev, cardUid, rngRef.current));
   }, []);
 
+  const handleCampFuse = useCallback((cardId) => {
+    sfx.upgrade();
+    setRun((prev) => applyCampFuse(prev, cardId));
+  }, []);
+
   const handleEventChoice = useCallback((choiceId) => {
     sfx.skill();
     setRun((prev) => applyEventChoice(prev, choiceId, rngRef.current));
@@ -391,6 +397,7 @@ export function useGameRun() {
     handlePickReward,
     handleCampRest,
     handleCampUpgrade,
+    handleCampFuse,
     handleEventChoice,
     handleOpenCampEvent,
     handleEquipTitle,

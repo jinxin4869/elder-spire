@@ -825,3 +825,70 @@
   color: var(--muted);
 }
 
+/* Fused Card Styling & Camp Separate-Slot Fusion Banner */
+.card-tile.is-fused {
+  box-shadow: 0 0 12px rgba(246, 196, 83, 0.32), inset 0 0 8px rgba(192, 132, 252, 0.16);
+}
+
+.card-cost.is-reduced {
+  color: #6ee7b7;
+  border-color: #10b981;
+  background: rgba(16, 78, 66, 0.72);
+}
+
+.card-fused-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold);
+  margin-left: 2px;
+}
+
+.card-fusion-bonus {
+  font-size: 11px;
+  font-weight: 700;
+  color: #93c5fd;
+  padding: 2px 6px;
+  border: 1px solid #38bdf8;
+  background: rgba(14, 65, 99, 0.45);
+  align-self: flex-start;
+}
+
+.camp-fusion-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border: 2px solid #c084fc;
+  background: linear-gradient(135deg, rgba(46, 16, 82, 0.55), rgba(16, 26, 38, 0.85));
+  text-align: left;
+}
+
+.camp-fusion-banner-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  color: #e9d5ff;
+}
+
+.camp-fusion-banner-info strong {
+  font-size: 13px;
+  color: var(--gold);
+}
+
+.fused-pair-badge {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  z-index: 3;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  padding: 2px 6px;
+  background: #4c1d95;
+  border: 1px solid #c084fc;
+  color: #f3e8ff;
+}
+

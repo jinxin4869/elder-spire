@@ -61,6 +61,67 @@ export function getUpgradableCards(deck) {
 }
 
 /**
+ * Returns duplicate non-fused card groups (2+ copies of the same cardId) eligible for Rune Fusion.
+ */
+export function getFusableCardGroups(deck = []) {
+  const buckets = new Map();
+  for (const card of deck) {
+    if (card.fused || !CARDS[card.cardId]) continue;
+    const list = buckets.get(card.cardId) || [];
+    list.push(card);
+    buckets.set(card.cardId, list);
+  }
+
+  const groups = [];
+  for (const [cardId, cards] of buckets.entries()) {
+    if (cards.length < 2) continue;
+    // Prefer an already-upgraded copy as base so upgrades are never lost on fusion
+    const sorted = [...cards].sort((a, b) => Number(Boolean(b.upgraded)) - Number(Boolean(a.upgraded)));
+    const keeper = sorted[0];
+    const sacrifice = sorted[1];
+    const mergedUpgraded = Boolean(keeper.upgraded || sacrifice.upgraded);
+    groups.push({
+      cardId,
+      count: cards.length,
+      keeper,
+      sacrifice,
+      previewResult: {
+        ...keeper,
+        upgraded: mergedUpgraded,
+        fused: true,
+      },
+    });
+  }
+  return groups;
+}
+
+/**
+ * Fuses 2 non-fused copies of `cardId` into 1 fused ('★') copy, shrinking the deck by 1.
+ */
+export function fuseDeckCards(deck = [], cardId) {
+  const candidates = deck.filter((c) => c.cardId === cardId && !c.fused);
+  if (candidates.length < 2) return deck;
+
+  const sorted = [...candidates].sort(
+    (a, b) => Number(Boolean(b.upgraded)) - Number(Boolean(a.upgraded))
+  );
+  const keeper = sorted[0];
+  const sacrifice = sorted[1];
+  const mergedUpgraded = Boolean(keeper.upgraded || sacrifice.upgraded);
+
+  const next = [];
+  for (const card of deck) {
+    if (card.uid === sacrifice.uid) continue;
+    if (card.uid === keeper.uid) {
+      next.push({ ...card, upgraded: mergedUpgraded, fused: true });
+    } else {
+      next.push(card);
+    }
+  }
+  return next;
+}
+
+/**
  * Draws `count` cards from drawPile into hand, reshuffling discardPile if needed.
  */
 export function drawCards({ drawPile, hand, discardPile }, count, rng = Math.random, maxHand = 8) {

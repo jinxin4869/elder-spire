@@ -62,6 +62,7 @@ export default function App() {
     handlePickReward,
     handleCampRest,
     handleCampUpgrade,
+    handleCampFuse,
     handleEventChoice,
     handleOpenCampEvent,
     handleEquipTitle,
@@ -199,6 +200,7 @@ export default function App() {
             stage={currentStage}
             onRest={handleCampRest}
             onUpgrade={handleCampUpgrade}
+            onFuse={handleCampFuse}
             onExploreEvent={handleOpenCampEvent}
           />
         )}
