@@ -40,8 +40,10 @@ describe('App UI integration', () => {
     fireEvent.click(screen.getByRole('button', { name: '閉じる' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
-    // End turn -> Turn 2
+    // End turn -> Turn 2 (confirm once when playable cards remain in hand)
     fireEvent.click(screen.getByRole('button', { name: /ターン終了/ }));
+    const confirmBtn = screen.queryByRole('button', { name: /残エネあり/ });
+    if (confirmBtn) fireEvent.click(confirmBtn);
     expect(screen.getByText('TURN 2')).toBeInTheDocument();
 
     // Switch language to English
