@@ -3,6 +3,7 @@ import {
   BOSS_SPRITES,
   ENEMY_SPRITES,
   HERO_SPRITES,
+  NPC_SPRITES,
   PROP_SPRITES,
   SPRITES,
 } from '../src/data/sprites.js';
@@ -106,15 +107,17 @@ describe('relics engine module', () => {
 });
 
 describe('modular sprite registry', () => {
-  it('merges hero, enemy, boss, and prop sprites losslessly into SPRITES', () => {
+  it('merges hero, enemy, boss, prop, and npc sprites losslessly into SPRITES', () => {
     const totalSubEntries =
       Object.keys(HERO_SPRITES).length +
       Object.keys(ENEMY_SPRITES).length +
       Object.keys(BOSS_SPRITES).length +
-      Object.keys(PROP_SPRITES).length;
+      Object.keys(PROP_SPRITES).length +
+      Object.keys(NPC_SPRITES).length;
 
     expect(Object.keys(SPRITES)).toHaveLength(totalSubEntries);
     expect(Object.keys(HERO_SPRITES)).toEqual(['warrior', 'occultist', 'warden']);
+    expect(Object.keys(NPC_SPRITES)).toHaveLength(10);
     expect(Object.keys(BOSS_SPRITES)).toHaveLength(15);
     expect(Object.keys(BOSS_SPRITES)).toEqual(
       expect.arrayContaining([

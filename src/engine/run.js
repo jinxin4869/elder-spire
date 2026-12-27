@@ -1,4 +1,5 @@
 import { CLASSES } from '../data/classes.js';
+import { getInterlude } from '../data/interludes.js';
 import { DEFAULT_PALETTE_ID } from '../data/palettes.js';
 import {
   DEFAULT_SCENARIO_ID,
@@ -224,6 +225,7 @@ function advanceToFloor(run, nextFloor, rng = Math.random) {
     screen: 'battle',
     battle,
     activeEventId: null,
+    pendingInterlude: null,
     rewardChoices: [],
     stageClearHeal: 0,
   };
@@ -251,7 +253,68 @@ export function pickRewardCard(run, cardIdOrNull, rng = Math.random, replaceUid 
     ? addOrReplaceDeckCard(run.deck, cardIdOrNull, replaceUid)
     : run.deck;
 
-  return advanceToFloor({ ...run, deck: nextDeck }, run.floor + 1, rng);
+  const nextRun = advanceToFloor({ ...run, deck: nextDeck }, run.floor + 1, rng);
+
+  // Trigger Scenario NPC Interlude between Stage 1->2 (5F->6F) and Stage 2->3 (10F->11F)
+  if (run.mode !== 'daily' && (run.floor === 5 || run.floor === 10)) {
+    return {
+      ...nextRun,
+      pendingInterlude: run.floor === 5 ? 'after_stage1' : 'after_stage2',
+    };
+  }
+
+  return nextRun;
+}
+
+/**
+ * Resolves a Stage-transition Scenario NPC Interlude aid choice (or null for Skip).
+ * Applies any HP / SAN / Awakening aid to both run.player and active battle.player.
+ */
+export function applyInterludeChoice(run, choiceId) {
+  if (!run?.pendingInterlude) return run;
+
+  const interlude = getInterlude(run.scenarioId, run.pendingInterlude);
+  const choice = choiceId ? interlude?.choices?.find((c) => c.id === choiceId) : null;
+
+  if (!choice) {
+    return {
+      ...run,
+      pendingInterlude: null,
+    };
+  }
+
+  const nextHp = Math.min(run.player.maxHp, run.player.hp + (choice.hpDelta || 0));
+  const nextSanity = restoreSanity(run.player.sanity, choice.sanDelta || 0);
+  const nextAwakening = Math.min(100, (run.player.awakening || 0) + (choice.awakeningDelta || 0));
+
+  const nextPlayer = {
+    ...run.player,
+    hp: nextHp,
+    sanity: nextSanity,
+    awakening: nextAwakening,
+  };
+
+  const nextBattle = run.battle
+    ? {
+        ...run.battle,
+        player: {
+          ...run.battle.player,
+          hp: Math.min(run.battle.player.maxHp, run.battle.player.hp + (choice.hpDelta || 0)),
+          sanity: restoreSanity(run.battle.player.sanity, choice.sanDelta || 0),
+          awakening: Math.min(
+            100,
+            (run.battle.player.awakening || 0) + (choice.awakeningDelta || 0)
+          ),
+        },
+      }
+    : run.battle;
+
+  return {
+    ...run,
+    player: nextPlayer,
+    battle: nextBattle,
+    pendingInterlude: null,
+  };
 }
 
 export function applyCampRest(run, rng = Math.random) {

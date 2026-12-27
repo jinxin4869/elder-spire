@@ -12,6 +12,7 @@ import {
   applyCampRest,
   applyCampUpgrade,
   applyEventChoice,
+  applyInterludeChoice,
   createRun,
   handleBattleDefeat,
   handleBattleVictory,
@@ -367,6 +368,15 @@ export function useGameRun() {
     setRun((prev) => openStageEvent(prev));
   }, []);
 
+  const handleInterludeChoice = useCallback((choiceId) => {
+    if (choiceId) {
+      sfx.heal();
+    } else {
+      sfx.click();
+    }
+    setRun((prev) => applyInterludeChoice(prev, choiceId));
+  }, []);
+
   const handleEquipTitle = useCallback((titleId) => {
     sfx.click();
     setLifetimeStats((prev) => equipTitle(prev, titleId));
@@ -400,6 +410,7 @@ export function useGameRun() {
     handleCampFuse,
     handleEventChoice,
     handleOpenCampEvent,
+    handleInterludeChoice,
     handleEquipTitle,
     handleUpdateLoadout,
     handleUpdateProfileName,
