@@ -964,6 +964,41 @@ export const en = {
       },
     },
   },
+  cinema: {
+    dialogLabel: 'Cinematic Scene',
+    openingKicker: 'PROLOGUE · SCENARIO OPENING',
+    skip: 'Skip',
+    next: 'Next',
+    begin: 'Begin Expedition',
+    replayEnding: 'Replay Ending Scene',
+    openings: {
+      elder_spire: {
+        location: 'Innsmouth Harbor · Misty Pier & The Obsidian Spire',
+        p1: 'As the lighthouse beam slices through thick brine fog, a sunken obsidian spire rises from the churning tide.',
+        p2: 'Low chants tremble across the harbor stones. Gripping your deck of runes, you step onto the drowned threshold.',
+      },
+      mountains_of_madness: {
+        location: 'Antarctic Base Camp · Foot of the Black Peaks',
+        p1: 'Beyond the polar gale tower black peaks older than humankind, sheltering a cyclopean five-pointed Star-City.',
+        p2: 'Radio contact with Lake’s drilling camp went silent. Leaving the kerosene tents behind, you march into the blizzard.',
+      },
+      dunwich_horror: {
+        location: 'Massachusetts · Fog-Choked Dunwich Village',
+        p1: 'Summoned by Miskatonic University, you arrive in desolate Dunwich as thunder shakes the darkened hills.',
+        p2: 'From the decayed Whateley farmhouse to the standing stones of Sentinel Hill, the hunt for the unseen Spawn begins.',
+      },
+      haunter_of_the_dark: {
+        location: 'Providence · Abandoned Church on Federal Hill',
+        p1: 'When lightning kills every streetlamp in Providence, a crimson three-lobed flash flares inside the Federal Hill belfry.',
+        p2: 'Within the ruined steeple waits the Shining Trapezohedron. You must seal the winged darkness before your light fails.',
+      },
+      dream_quest_kadath: {
+        location: 'The Dreamlands · Ulthar Harbor & The Star-Sea',
+        p1: 'Seeking the fabled sunset city, you descend the steps of slumber to the lantern-lit shores of Ulthar.',
+        p2: 'Beyond rose-tinted clouds looms the Onyx Castle of Unknown Kadath. Your Dream-Quest begins tonight.',
+      },
+    },
+  },
   campScenes: {
     innsmouth_chapel: {
       location: 'Crumbling Chapel Alcove',

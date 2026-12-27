@@ -14,6 +14,7 @@ import BossFinisherOverlay from './components/BossFinisherOverlay.jsx';
 import BossIntroOverlay from './components/BossIntroOverlay.jsx';
 import CampScreen from './components/CampScreen.jsx';
 import CompendiumModal from './components/CompendiumModal.jsx';
+import CinematicSceneOverlay from './components/CinematicSceneOverlay.jsx';
 import DeckModal from './components/DeckModal.jsx';
 import EventScreen from './components/EventScreen.jsx';
 import GuideModal from './components/GuideModal.jsx';
@@ -37,13 +38,15 @@ import {
 } from './engine/tutorial.js';
 import { useGameRun } from './hooks/useGameRun.js';
 import { useModals } from './hooks/useModals.js';
-import { loadInitialLang, saveLang } from './i18n/index.js';
+import { loadInitialLang, saveLang, t } from './i18n/index.js';
 
 export default function App() {
   const [lang, setLang] = useState(loadInitialLang);
   const [muted, setMutedState] = useState(isMuted);
   const [bgmMuted, setBgmMutedState] = useState(isBgmMuted);
   const [tutorialDone, setTutorialDone] = useState(isTutorialCompleted);
+  const [openingScenarioId, setOpeningScenarioId] = useState(null);
+  const [replayEnding, setReplayEnding] = useState(null);
 
   const modals = useModals();
   const {
@@ -115,18 +118,32 @@ export default function App() {
       MAX_SANITY
     : MAX_SANITY;
   const sanityTier = run ? getSanityTier(currentSanity) : 'lucid';
+  const isOpeningActive = Boolean(openingScenarioId && run?.screen === 'battle');
   const isTutorialActive =
     !tutorialDone &&
+    !isOpeningActive &&
     run?.screen === 'battle' &&
     run.floor === 1 &&
     run.battle?.turn === 1 &&
     !cinematics.bossIntro;
 
+  const handleStartRunWithOpening = (options) => {
+    startRun(options);
+    if (options.mode !== 'daily') {
+      setOpeningScenarioId(options.scenarioId || 'elder_spire');
+    } else {
+      setOpeningScenarioId(null);
+    }
+  };
+
   return (
     <div className={`app-shell san-vignette-${sanityTier}`}>
       <StageBackdrop theme={currentStage.theme} />
 
-      <div className="app-foreground" aria-hidden={isTutorialActive ? 'true' : undefined}>
+      <div
+        className="app-foreground"
+        aria-hidden={isTutorialActive || isOpeningActive || Boolean(replayEnding) ? 'true' : undefined}
+      >
         <HeaderBar
           lang={lang}
           onToggleLang={handleToggleLang}
@@ -136,12 +153,13 @@ export default function App() {
           onToggleBgm={handleToggleBgm}
           run={run}
           equippedTitle={lifetimeStats.equippedTitle}
-          tutorialLocked={isTutorialActive}
+          tutorialLocked={isTutorialActive || isOpeningActive}
           onOpenDeck={() => modals.openModal('deck')}
           onOpenSanity={() => modals.openModal('sanity')}
           onOpenGuide={() => modals.openModal('guide')}
           onReturnTitle={() => {
             modals.closeModal();
+            setOpeningScenarioId(null);
             returnToTitle();
           }}
         />
@@ -155,8 +173,11 @@ export default function App() {
             lang={lang}
             lifetimeStats={lifetimeStats}
             savedRun={savedRun}
-            onStart={startRun}
-            onResume={resumeRun}
+            onStart={handleStartRunWithOpening}
+            onResume={() => {
+              setOpeningScenarioId(null);
+              resumeRun();
+            }}
             onDiscardSave={discardSave}
             onOpenAnalytics={() => modals.openModal('analytics')}
             onOpenCompendium={() => modals.openModal('compendium')}
@@ -221,7 +242,7 @@ export default function App() {
             newlyUnlockedTitles={newlyUnlockedTitles}
             xpGained={lastRunXp}
             onRetry={() =>
-              startRun({
+              handleStartRunWithOpening({
                 playerName: run.player.name,
                 classId: run.player.classId,
                 colorTheme: run.player.colorTheme,
@@ -284,6 +305,7 @@ export default function App() {
             lifetimeStats={lifetimeStats}
             onUpdateLoadout={handleUpdateLoadout}
             onUpdateProfileName={handleUpdateProfileName}
+            onReplayEnding={(payload) => setReplayEnding(payload)}
             onOpenAnalytics={() => modals.openModal('analytics')}
             onOpenCompendium={() => modals.openModal('compendium')}
             onOpenTitles={() => modals.openModal('titles')}
@@ -303,6 +325,35 @@ export default function App() {
           onDone={cinematics.completeBossFinisher}
         />
       </div>
+
+      {isOpeningActive && (
+        <CinematicSceneOverlay
+          lang={lang}
+          scenarioId={openingScenarioId}
+          mood="opening"
+          kicker={t(lang, 'cinema.openingKicker')}
+          locationTitle={t(lang, `cinema.openings.${openingScenarioId}.location`)}
+          pages={[
+            t(lang, `cinema.openings.${openingScenarioId}.p1`),
+            t(lang, `cinema.openings.${openingScenarioId}.p2`),
+          ]}
+          finishLabel={t(lang, 'cinema.begin')}
+          onComplete={() => setOpeningScenarioId(null)}
+        />
+      )}
+
+      {replayEnding && (
+        <CinematicSceneOverlay
+          lang={lang}
+          scenarioId={replayEnding.scenarioId}
+          mood={replayEnding.tier}
+          kicker={`${t(lang, `scenarios.${replayEnding.scenarioId}.title`)} · ${t(lang, `endings.${replayEnding.endingId}.badge`)}`}
+          locationTitle={replayEnding.title}
+          pages={[replayEnding.epilogue]}
+          finishLabel={t(lang, 'deckModal.close')}
+          onComplete={() => setReplayEnding(null)}
+        />
+      )}
 
       {isTutorialActive && (
         <TutorialOverlay

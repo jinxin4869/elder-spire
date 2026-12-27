@@ -86,8 +86,10 @@ describe('Tutorial onboarding & permanent GuideModal', () => {
     resetTutorialCompleted();
     render(<App />);
 
-    // Start fresh 1F run
+    // Start fresh 1F run and skip cinematic opening
     fireEvent.click(screen.getByRole('button', { name: '尖塔へ挑む' }));
+    const skipOpBtn = screen.queryByRole('button', { name: 'スキップ' });
+    if (skipOpBtn) fireEvent.click(skipOpBtn);
 
     // Spotlight tutorial dialog is active and blocking
     const dialog = screen.getByRole('dialog', { name: '初回バトルチュートリアル' });
