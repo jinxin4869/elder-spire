@@ -74,6 +74,7 @@ export function useGameRun() {
       outcome: finishedRun.outcome,
       sanity: finishedRun.player.sanity,
       classId: finishedRun.player.classId,
+      scenarioId: finishedRun.scenarioId,
     });
     const xpGained = calculateRunXp({
       floorReached: finishedRun.floor,
@@ -85,6 +86,7 @@ export function useGameRun() {
     const updated = commitRunToLifetime({
       playerName: finishedRun.player.name,
       classId: finishedRun.player.classId,
+      scenarioId: finishedRun.scenarioId || 'elder_spire',
       victory: finishedRun.outcome === 'victory',
       endingId: ending?.id || null,
       floorReached: finishedRun.floor,

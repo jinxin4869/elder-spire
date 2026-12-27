@@ -307,6 +307,41 @@
   color: var(--muted);
 }
 
+.scenario-routes-row {
+  margin-top: auto;
+  padding-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.scenario-route-chip {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  padding: 2px 5px;
+  border: 1px solid rgba(140, 176, 184, 0.28);
+  color: rgba(140, 176, 184, 0.45);
+  background: rgba(8, 16, 20, 0.6);
+}
+
+.scenario-route-chip.is-cleared.route-a {
+  border-color: #38bdf8;
+  color: #bae6fd;
+  background: rgba(14, 74, 110, 0.55);
+}
+
+.scenario-route-chip.is-cleared.route-b {
+  border-color: #f6c453;
+  color: #fef08a;
+  background: rgba(94, 71, 16, 0.58);
+}
+
+.scenario-route-chip.is-cleared.route-c {
+  border-color: #c084fc;
+  color: #f3e8ff;
+  background: rgba(88, 28, 135, 0.62);
+}
+
 .lifetime-strip {
   display: flex;
   flex-wrap: wrap;

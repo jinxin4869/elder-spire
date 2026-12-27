@@ -4,6 +4,7 @@
  * and run history to power result breakdowns, analytics, and compendium features.
  */
 
+import { DEFAULT_SCENARIO_ID, SCENARIO_LIST, SCENARIOS } from '../data/scenarios.js';
 import { calculateRunXp } from './progression.js';
 
 const STATS_STORAGE_KEY = 'elder_spire_stats_v1';
@@ -117,6 +118,29 @@ function emptyClassLoadout() {
   return { starterSwapCardId: null, startingRelicId: null };
 }
 
+function createEmptyScenarioEndings() {
+  const map = {};
+  for (const sc of SCENARIO_LIST) {
+    map[sc.id] = [];
+  }
+  return map;
+}
+
+function normalizeScenarioEndings(rawMap, legacyUnlocked = []) {
+  const base = createEmptyScenarioEndings();
+  if (rawMap && typeof rawMap === 'object') {
+    for (const sc of SCENARIO_LIST) {
+      const list = Array.isArray(rawMap[sc.id]) ? rawMap[sc.id] : [];
+      base[sc.id] = [...new Set(list)];
+    }
+    return base;
+  }
+  if (Array.isArray(legacyUnlocked) && legacyUnlocked.length > 0) {
+    base[DEFAULT_SCENARIO_ID] = [...new Set(legacyUnlocked)];
+  }
+  return base;
+}
+
 export function createEmptyLifetimeStats() {
   return {
     totalRuns: 0,
@@ -132,6 +156,7 @@ export function createEmptyLifetimeStats() {
       warden: emptyClassLoadout(),
     },
     unlockedEndings: [],
+    scenarioEndings: createEmptyScenarioEndings(),
     classClears: { warrior: 0, occultist: 0, warden: 0 },
     classStats: {
       warrior: emptyClassStat(),
@@ -168,6 +193,7 @@ export function loadLifetimeStats() {
         warden: { ...emptyClassLoadout(), ...(parsed.classLoadouts?.warden || {}) },
       },
       unlockedEndings: Array.isArray(parsed.unlockedEndings) ? parsed.unlockedEndings : [],
+      scenarioEndings: normalizeScenarioEndings(parsed.scenarioEndings, parsed.unlockedEndings),
       classClears: {
         ...empty.classClears,
         ...(parsed.classClears || {}),
@@ -285,9 +311,20 @@ export function commitRunToLifetime(
     [summary.classId]: (current.classXp?.[summary.classId] || 0) + xpGained,
   };
 
+  const scenarioId =
+    summary.scenarioId && SCENARIOS[summary.scenarioId]
+      ? summary.scenarioId
+      : DEFAULT_SCENARIO_ID;
+  const nextScenarioEndings = normalizeScenarioEndings(
+    current.scenarioEndings,
+    current.unlockedEndings
+  );
   const endingSet = new Set(current.unlockedEndings || []);
   if (summary.victory && summary.endingId) {
     endingSet.add(summary.endingId);
+    const scenarioSet = new Set(nextScenarioEndings[scenarioId] || []);
+    scenarioSet.add(summary.endingId);
+    nextScenarioEndings[scenarioId] = [...scenarioSet];
   }
 
   const next = {
@@ -299,6 +336,7 @@ export function commitRunToLifetime(
     maxBlockEver: Math.max(current.maxBlockEver || 0, summary.maxBlockInBattle || 0),
     classXp: nextClassXp,
     unlockedEndings: [...endingSet],
+    scenarioEndings: nextScenarioEndings,
     classClears: {
       ...current.classClears,
       [summary.classId]:
@@ -312,6 +350,8 @@ export function commitRunToLifetime(
       {
         playerName: summary.playerName,
         classId: summary.classId,
+        scenarioId,
+        endingId: summary.victory ? summary.endingId || null : null,
         victory: Boolean(summary.victory),
         floorReached: summary.floorReached,
         totalDamageDealt: summary.totalDamageDealt,

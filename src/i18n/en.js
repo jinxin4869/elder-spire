@@ -720,6 +720,7 @@ export const en = {
   },
   scenarios: {
     selectHeading: 'Select Mythos Scenario',
+    clearedRoutes: 'Cleared Ending Routes',
     elder_spire: {
       title: 'Shadow over Innsmouth & The Elder Spire',
       summary: 'Classic 15F ascent from Innsmouth Crypts through the Archive to R’lyeh.',
@@ -739,6 +740,76 @@ export const en = {
     dream_quest_kadath: {
       title: 'The Dream-Quest of Unknown Kadath',
       summary: 'Cross the Dreamlands and Star-Sea to challenge Nyarlathotep in the Onyx Castle.',
+    },
+  },
+  scenarioEndings: {
+    mountains_of_madness: {
+      lucid_dawn: {
+        title: 'Polar Flight Home',
+        epilogue:
+          'Final SAN {sanity}. Sealing the Shoggoth Lord beneath the glacier, {name} escaped the Antarctic gale with Lake’s records intact. Below the plane’s wings, the black peaks returned to white, forbidden silence.',
+      },
+      frayed_whisper: {
+        title: 'Tekeli-li in the Snowdrift',
+        epilogue:
+          'Final SAN {sanity}. {name} survived the frozen Star-City and warned the world never to return. Yet whenever winter winds howl past the glass, a faint piping "Tekeli-li!" still threads the storm.',
+      },
+      madness_ascension: {
+        title: 'Sovereign of the Star-City',
+        epilogue:
+          'Final SAN {sanity}. Beyond mortal frost and reason, {name} carved a final chapter onto the Elder murals. Deep below the polar ice, a new watcher now commands the boiling, thousand-eyed tide.',
+      },
+    },
+    dunwich_horror: {
+      lucid_dawn: {
+        title: 'Clear Morning over Dunwich',
+        epilogue:
+          'Final SAN {sanity}. With Armitage’s powder and steadfast wards, {name} banished the unseen Spawn and shut the Sentinel Hill gate. At sunrise, ordinary birdsong finally returned to the Dunwich hills.',
+      },
+      frayed_whisper: {
+        title: 'Echoes on Sentinel Hill',
+        epilogue:
+          'Final SAN {sanity}. {name} felled the Dunwich Horror and locked the Whateley cipher back inside Miskatonic Library. Still, whenever thunder rolls, a distant cry to "Father" trembles at the edge of hearing.',
+      },
+      madness_ascension: {
+        title: 'Heir to the Gate-Key',
+        epilogue:
+          'Final SAN {sanity}. Stepping past the ruin of sanity, {name} grasped the threshold law of Yog-Sothoth from the dying Spawn. Sentinel Hill stands quiet, yet the dimensional seam remains open in their gaze.',
+      },
+    },
+    haunter_of_the_dark: {
+      lucid_dawn: {
+        title: 'Dawn over Federal Hill',
+        epilogue:
+          'Final SAN {sanity}. Driving back the winged shadow, {name} sealed the Shining Trapezohedron in lead and sank it deep into Narragansett Bay. Across Providence, the streetlights flickered back to life.',
+      },
+      frayed_whisper: {
+        title: 'Afterimage of the Three-Lobed Eye',
+        epilogue:
+          'Final SAN {sanity}. {name} walked out of the abandoned steeple and closed Robert Blake’s sketchbook. Even so, every pitch-dark room seems to hold a faint, burning crimson spark in the corner.',
+      },
+      madness_ascension: {
+        title: 'Herald of the Shining Facets',
+        epilogue:
+          'Final SAN {sanity}. No longer afraid of the dark, {name} answered every alien star reflected inside the Trapezohedron. When storm clouds drown Providence, a new herald watches from the obsidian spire.',
+      },
+    },
+    dream_quest_kadath: {
+      lucid_dawn: {
+        title: 'Return to the Sunset City',
+        epilogue:
+          'Final SAN {sanity}. Defying the Crawling Chaos, {name} ascended the waking steps with the cats of Ulthar watching over them. The fabled sunset city had waited within memory and waking life all along.',
+      },
+      frayed_whisper: {
+        title: 'Voyager of the Star-Sea',
+        epilogue:
+          'Final SAN {sanity}. {name} escaped the Onyx Castle and greeted a quiet mortal morning. Yet every night in slumber, the rose clouds of Celephais and black star-galleys call back toward distant Kadath.',
+      },
+      madness_ascension: {
+        title: 'Dream-Monarch of Onyx Kadath',
+        epilogue:
+          'Final SAN {sanity}. Outlasting even Nyarlathotep’s smile, {name} chose never to wake and claimed the onyx throne atop Kadath. Beneath drifting nebulae, a new monarch now rules the Dreamlands.',
+      },
     },
   },
   campScenes: {

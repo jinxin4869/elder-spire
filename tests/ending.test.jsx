@@ -2,8 +2,14 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import HeaderBar from '../src/components/HeaderBar.jsx';
 import ResultScreen from '../src/components/ResultScreen.jsx';
+import { SCENARIO_LIST } from '../src/data/scenarios.js';
 import { STAGES } from '../src/data/stages.js';
-import { ENDING_IDS, isStageOpeningFloor, resolveEnding } from '../src/engine/ending.js';
+import {
+  ENDING_IDS,
+  getEndingCopyKeys,
+  isStageOpeningFloor,
+  resolveEnding,
+} from '../src/engine/ending.js';
 import { createRunStats } from '../src/engine/stats.js';
 import { t } from '../src/i18n/index.js';
 
@@ -54,12 +60,13 @@ describe('Mythos story chronicles & SAN-tier endings', () => {
 
   it('has complete JP and EN translations for all endings, class postscripts, chapter notes, and boss logs', () => {
     for (const lang of ['ja', 'en']) {
-      for (const id of ENDING_IDS) {
-        expect(t(lang, `endings.${id}.badge`)).not.toBe(`endings.${id}.badge`);
-        expect(t(lang, `endings.${id}.title`)).not.toBe(`endings.${id}.title`);
-        expect(t(lang, `endings.${id}.epilogue`, { name: 'A', sanity: 50 })).not.toBe(
-          `endings.${id}.epilogue`
-        );
+      for (const sc of SCENARIO_LIST) {
+        for (const id of ENDING_IDS) {
+          const { titleKey, epilogueKey } = getEndingCopyKeys(sc.id, id);
+          expect(t(lang, `endings.${id}.badge`)).not.toBe(`endings.${id}.badge`);
+          expect(t(lang, titleKey)).not.toBe(titleKey);
+          expect(t(lang, epilogueKey, { name: 'A', sanity: 50 })).not.toBe(epilogueKey);
+        }
       }
 
       for (const cls of ['warrior', 'occultist', 'warden']) {
@@ -117,6 +124,18 @@ describe('Mythos story chronicles & SAN-tier endings', () => {
     expect(screen.getByText('Watcher of the Abyss')).toBeInTheDocument();
     expect(screen.getByText(/Final SAN 15/)).toBeInTheDocument();
     expect(screen.getByText(/mortal geometry/)).toBeInTheDocument();
+
+    // Scenario-specific ending epilogue for Mountains of Madness
+    rerender(
+      <ResultScreen
+        lang="ja"
+        run={{ ...makeVictoryRun(85, 'warrior'), scenarioId: 'mountains_of_madness' }}
+        onRetry={vi.fn()}
+        onBackToTitle={vi.fn()}
+      />
+    );
+    expect(screen.getByText('狂気の山脈にて')).toBeInTheDocument();
+    expect(screen.getByText('極光の帰還便')).toBeInTheDocument();
   });
 
   it('keeps HeaderBar and ResultScreen SAN/HP in sync even if a stale battle object exists on result screen', () => {

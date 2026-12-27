@@ -2,8 +2,13 @@ import { useEffect, useState } from 'react';
 import { resolveCard } from '../data/cards.js';
 import { CLASS_LIST } from '../data/classes.js';
 import { RELIC_IDS, RELICS } from '../data/relics.js';
+import { DEFAULT_SCENARIO_ID, SCENARIO_LIST } from '../data/scenarios.js';
 import { resolveCardArtIcon } from '../engine/cardText.js';
-import { ENDING_IDS } from '../engine/ending.js';
+import {
+  ENDING_IDS,
+  getEndingCopyKeys,
+  getScenarioEndingProgress,
+} from '../engine/ending.js';
 import {
   CLASS_RANK_BONUSES,
   CLASS_SWAP_OPTIONS,
@@ -33,6 +38,7 @@ export default function MyPageModal({
 }) {
   const [tab, setTab] = useState('classes');
   const [selectedClass, setSelectedClass] = useState('warrior');
+  const [selectedEndingScenario, setSelectedEndingScenario] = useState(DEFAULT_SCENARIO_ID);
   const [tooltip, setTooltip] = useState(null);
 
   const showRelicTooltip = (relicId, el) => {
@@ -73,7 +79,10 @@ export default function MyPageModal({
   const mods = computeProgressionModifiers(selectedClass, lifetimeStats);
   const perks = CLASS_RANK_BONUSES[selectedClass];
   const swapConfig = CLASS_SWAP_OPTIONS[selectedClass];
-  const unlockedEndings = new Set(lifetimeStats.unlockedEndings || []);
+  const endingProgress = getScenarioEndingProgress(lifetimeStats);
+  const activeScenarioUnlocked = new Set(
+    endingProgress.byScenario[selectedEndingScenario] || []
+  );
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
@@ -109,8 +118,8 @@ export default function MyPageModal({
             <PixelIcon name="scroll" size={13} />
             <span>
               {t(lang, 'mypage.tabEndings', {
-                unlocked: unlockedEndings.size,
-                total: ENDING_IDS.length,
+                unlocked: endingProgress.totalUnlocked,
+                total: endingProgress.totalPossible,
               })}
             </span>
           </button>
@@ -286,13 +295,48 @@ export default function MyPageModal({
 
         {tab === 'endings' && (
           <section className="mypage-section">
+            <div
+              className="mypage-scenario-tabs"
+              role="tablist"
+              aria-label={t(lang, 'scenarios.selectHeading')}
+            >
+              {SCENARIO_LIST.map((sc) => {
+                const clearedCount = (endingProgress.byScenario[sc.id] || []).length;
+                const isComplete = clearedCount >= ENDING_IDS.length;
+                return (
+                  <button
+                    key={sc.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selectedEndingScenario === sc.id}
+                    className={`mypage-scenario-pill ${
+                      selectedEndingScenario === sc.id ? 'is-selected' : ''
+                    } ${isComplete ? 'is-complete' : ''}`}
+                    onClick={() => setSelectedEndingScenario(sc.id)}
+                  >
+                    <span className="icon-label">
+                      <PixelIcon name={sc.icon} size={13} />
+                      <strong>{t(lang, `scenarios.${sc.id}.title`)}</strong>
+                    </span>
+                    <span className="mypage-scenario-count">
+                      {clearedCount}/{ENDING_IDS.length}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
             <ul className="ending-gallery-list">
               {ENDING_IDS.map((endingId) => {
-                const unlocked = unlockedEndings.has(endingId);
+                const unlocked = activeScenarioUnlocked.has(endingId);
                 const meta = ENDING_META[endingId];
+                const { titleKey, epilogueKey } = getEndingCopyKeys(
+                  selectedEndingScenario,
+                  endingId
+                );
                 return (
                   <li
-                    key={endingId}
+                    key={`${selectedEndingScenario}-${endingId}`}
                     className={`ending-gallery-card ${unlocked ? 'is-unlocked' : 'is-locked'}`}
                   >
                     <div className="ending-gallery-head">
@@ -301,14 +345,19 @@ export default function MyPageModal({
                         <strong>{t(lang, `endings.${endingId}.badge`)}</strong>
                       </span>
                       <span className="ending-gallery-title">
-                        {unlocked ? t(lang, `endings.${endingId}.title`) : '???'}
+                        {unlocked ? t(lang, titleKey) : '???'}
                       </span>
                     </div>
                     <p className="ending-gallery-body">
                       {unlocked
-                        ? t(lang, `endings.${endingId}.epilogue`, {
+                        ? t(lang, epilogueKey, {
                             name: lifetimeStats.profileName || t(lang, 'title.defaultName'),
-                            sanity: endingId === 'lucid_dawn' ? 80 : endingId === 'frayed_whisper' ? 45 : 15,
+                            sanity:
+                              endingId === 'lucid_dawn'
+                                ? 80
+                                : endingId === 'frayed_whisper'
+                                  ? 45
+                                  : 15,
                           })
                         : t(lang, meta.reqKey)}
                     </p>

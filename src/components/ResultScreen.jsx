@@ -1,6 +1,7 @@
+import { DEFAULT_SCENARIO_ID } from '../data/scenarios.js';
 import { TOTAL_FLOORS } from '../data/stages.js';
 import { calculateRunScore } from '../engine/daily.js';
-import { resolveEnding } from '../engine/ending.js';
+import { getEndingCopyKeys, resolveEnding } from '../engine/ending.js';
 import { MAX_SANITY } from '../engine/sanity.js';
 import { getDamageBreakdown } from '../engine/stats.js';
 import { t } from '../i18n/index.js';
@@ -19,11 +20,14 @@ export default function ResultScreen({
   const breakdown = getDamageBreakdown(run.stats);
   const displayName = run.player.name || t(lang, 'title.defaultName');
   const finalSanity = run.player.sanity ?? MAX_SANITY;
+  const scenarioId = run.scenarioId || DEFAULT_SCENARIO_ID;
   const ending = resolveEnding({
     outcome: run.outcome,
     sanity: finalSanity,
     classId: run.player.classId,
+    scenarioId,
   });
+  const endingCopy = ending ? getEndingCopyKeys(ending.scenarioId, ending.id) : null;
   const score = calculateRunScore({
     floorReached: run.floor,
     victory: isVictory,
@@ -54,17 +58,20 @@ export default function ResultScreen({
             : t(lang, 'result.defeatSub', { name: displayName, floor: run.floor })}
         </p>
 
-        {ending && (
+        {ending && endingCopy && (
           <section className={`ending-chronicle-box ending-${ending.tone}`}>
             <div className="ending-badge-row">
+              <span className="ending-scenario-chip">
+                {t(lang, `scenarios.${ending.scenarioId}.title`)}
+              </span>
               <span className={`ending-badge badge-${ending.tone} icon-label`}>
                 <PixelIcon name={ending.icon} size={14} />
                 <span>{t(lang, `endings.${ending.id}.badge`)}</span>
               </span>
-              <strong className="ending-title">{t(lang, `endings.${ending.id}.title`)}</strong>
+              <strong className="ending-title">{t(lang, endingCopy.titleKey)}</strong>
             </div>
             <p className="ending-epilogue">
-              {t(lang, `endings.${ending.id}.epilogue`, {
+              {t(lang, endingCopy.epilogueKey, {
                 name: displayName,
                 sanity: finalSanity,
               })}

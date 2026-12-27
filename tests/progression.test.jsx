@@ -11,6 +11,7 @@ import { createRun } from '../src/engine/run.js';
 import {
   commitRunToLifetime,
   createEmptyLifetimeStats,
+  loadLifetimeStats,
   updateClassLoadout,
 } from '../src/engine/stats.js';
 
@@ -61,11 +62,21 @@ describe('My Page meta-progression, class ranks, loadouts & ending gallery', () 
     expect(dailyRun.player.relics).toEqual([]);
   });
 
-  it('commits earned XP and unlocked endings into lifetime stats', () => {
+  it('commits earned XP and stores unlocked endings independently per scenario with legacy migration', () => {
     window.localStorage.clear();
+    // Simulate legacy save before scenarioEndings existed
+    window.localStorage.setItem(
+      'elder_spire_stats_v1',
+      JSON.stringify({ unlockedEndings: ['lucid_dawn'] })
+    );
+    const migrated = loadLifetimeStats();
+    expect(migrated.scenarioEndings.elder_spire).toEqual(['lucid_dawn']);
+    expect(migrated.scenarioEndings.mountains_of_madness).toEqual([]);
+
     const updated = commitRunToLifetime({
       playerName: 'Seeker',
       classId: 'occultist',
+      scenarioId: 'mountains_of_madness',
       victory: true,
       endingId: 'madness_ascension',
       floorReached: 15,
@@ -75,12 +86,16 @@ describe('My Page meta-progression, class ranks, loadouts & ending gallery', () 
     });
     expect(updated.classXp.occultist).toBeGreaterThan(200);
     expect(updated.unlockedEndings).toContain('madness_ascension');
+    expect(updated.scenarioEndings.mountains_of_madness).toEqual(['madness_ascension']);
+    expect(updated.scenarioEndings.elder_spire).toEqual(['lucid_dawn']);
+    expect(updated.scenarioEndings.dunwich_horror).toEqual([]);
   });
 
-  it('renders MyPageModal class ranks, loadout controls, and ending gallery tabs', () => {
+  it('renders MyPageModal class ranks, loadout controls, and per-scenario ending gallery tabs', () => {
     const stats = createEmptyLifetimeStats();
     stats.classXp.warrior = 240; // Rank 3 -> swap unlocked
-    stats.unlockedEndings = ['lucid_dawn'];
+    stats.scenarioEndings.elder_spire = ['lucid_dawn'];
+    stats.scenarioEndings.mountains_of_madness = ['madness_ascension'];
     const onUpdateLoadout = vi.fn();
 
     render(
@@ -102,9 +117,19 @@ describe('My Page meta-progression, class ranks, loadouts & ending gallery', () 
     fireEvent.click(screen.getByRole('button', { name: '二連斬り' }));
     expect(onUpdateLoadout).toHaveBeenCalledWith('warrior', { starterSwapCardId: 'twin_strike' });
 
-    fireEvent.click(screen.getByRole('tab', { name: /エンディング図鑑 \(1\/3\)/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /エンディング図鑑 \(2\/15\)/ }));
+    // Default selected scenario is elder_spire (1/3 unlocked)
     expect(screen.getByText('夜明けの水平線')).toBeInTheDocument();
     expect(screen.getAllByText('???')).toHaveLength(2);
+
+    // Switch to Mountains of Madness (1/3 unlocked: Secret End C)
+    fireEvent.click(screen.getByRole('tab', { name: /狂気の山脈にて/ }));
+    expect(screen.getByText('星型都市の新たな主')).toBeInTheDocument();
+    expect(screen.getAllByText('???')).toHaveLength(2);
+
+    // Switch to Dunwich Horror (0/3 unlocked)
+    fireEvent.click(screen.getByRole('tab', { name: /ダニッチの怪/ }));
+    expect(screen.getAllByText('???')).toHaveLength(3);
   });
 
   it('shows instant hover tooltip with relic and starter-card effects in MyPageModal', () => {

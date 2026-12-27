@@ -3,6 +3,11 @@ import { CLASS_LIST } from '../data/classes.js';
 import { AVATAR_PALETTES, DEFAULT_PALETTE_ID } from '../data/palettes.js';
 import { DEFAULT_SCENARIO_ID, SCENARIO_LIST } from '../data/scenarios.js';
 import { getDailyKey } from '../engine/daily.js';
+import {
+  ENDING_IDS,
+  ENDING_ROUTE_CODES,
+  getScenarioUnlockedEndings,
+} from '../engine/ending.js';
 import { getClassRank } from '../engine/progression.js';
 import { t } from '../i18n/index.js';
 import PixelIcon from './PixelIcon.jsx';
@@ -244,6 +249,7 @@ export default function TitleScreen({
           >
             {SCENARIO_LIST.map((sc) => {
               const selected = scenarioId === sc.id;
+              const clearedRoutes = new Set(getScenarioUnlockedEndings(lifetimeStats, sc.id));
               return (
                 <button
                   key={sc.id}
@@ -265,6 +271,22 @@ export default function TitleScreen({
                     </span>
                   </div>
                   <p className="scenario-card-desc">{t(lang, `scenarios.${sc.id}.summary`)}</p>
+                  <div className="scenario-routes-row" aria-label={t(lang, 'scenarios.clearedRoutes')}>
+                    {ENDING_IDS.map((endId) => {
+                      const code = ENDING_ROUTE_CODES[endId];
+                      const cleared = clearedRoutes.has(endId);
+                      return (
+                        <span
+                          key={endId}
+                          className={`scenario-route-chip route-${code.toLowerCase()} ${
+                            cleared ? 'is-cleared' : ''
+                          }`}
+                        >
+                          END {code}
+                        </span>
+                      );
+                    })}
+                  </div>
                 </button>
               );
             })}
