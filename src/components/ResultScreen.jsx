@@ -7,6 +7,7 @@ import { getDamageBreakdown } from '../engine/stats.js';
 import { t } from '../i18n/index.js';
 import PixelIcon from './PixelIcon.jsx';
 import PixelSprite from './PixelSprite.jsx';
+import SceneIllustrationCanvas from './SceneIllustrationCanvas.jsx';
 
 export default function ResultScreen({
   lang,
@@ -65,6 +66,15 @@ export default function ResultScreen({
 
         {ending && endingCopy && (
           <section className={`ending-chronicle-box ending-${ending.tone}`}>
+            <div className="ending-cinema-frame">
+              <div className="ending-cinema-bar" aria-hidden="true" />
+              <SceneIllustrationCanvas
+                scenarioId={ending.scenarioId}
+                mood={ending.tier}
+                className="ending-cinema-canvas"
+              />
+              <div className="ending-cinema-bar" aria-hidden="true" />
+            </div>
             <div className="ending-badge-row">
               <span className="ending-scenario-chip">
                 {t(lang, `scenarios.${ending.scenarioId}.title`)}

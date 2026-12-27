@@ -20,6 +20,10 @@ describe('App UI integration', () => {
     // Launch tower run
     fireEvent.click(screen.getByRole('button', { name: '尖塔へ挑む' }));
 
+    // Skip cinematic opening scene cleanly
+    const skipOpBtn = screen.queryByRole('button', { name: 'スキップ' });
+    if (skipOpBtn) fireEvent.click(skipOpBtn);
+
     // Dismiss first-run locked spotlight tutorial via Skip button
     expect(screen.getByRole('dialog', { name: '初回バトルチュートリアル' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'スキップしてすぐ遊ぶ' }));
