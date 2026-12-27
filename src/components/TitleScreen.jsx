@@ -2,6 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { CLASS_LIST } from '../data/classes.js';
 import { AVATAR_PALETTES, DEFAULT_PALETTE_ID } from '../data/palettes.js';
 import { DEFAULT_SCENARIO_ID, SCENARIO_LIST } from '../data/scenarios.js';
+import {
+  ABYSS_DEPTH_LEVELS,
+  getAbyssDepthModifiers,
+  getMaxUnlockedAbyssDepth,
+} from '../engine/ascension.js';
 import { getDailyKey } from '../engine/daily.js';
 import {
   ENDING_IDS,
@@ -40,10 +45,14 @@ export default function TitleScreen({
   const [colorTheme, setColorTheme] = useState(DEFAULT_PALETTE_ID);
   const [mode, setMode] = useState('normal');
   const [scenarioId, setScenarioId] = useState(DEFAULT_SCENARIO_ID);
+  const [abyssDepth, setAbyssDepth] = useState(0);
   const [previewAnim, setPreviewAnim] = useState('idle');
   const previewTimerRef = useRef(null);
   const todayKey = getDailyKey();
   const todayBest = lifetimeStats.dailyScores?.[todayKey] || 0;
+  const maxUnlockedDepth = getMaxUnlockedAbyssDepth(lifetimeStats);
+  const effectiveDepth = mode === 'daily' ? 0 : Math.min(abyssDepth, maxUnlockedDepth);
+  const activeDepthMod = getAbyssDepthModifiers(effectiveDepth);
 
   useEffect(
     () => () => {
@@ -69,6 +78,7 @@ export default function TitleScreen({
       colorTheme,
       mode,
       scenarioId,
+      abyssDepth: effectiveDepth,
     });
   };
 
@@ -291,6 +301,61 @@ export default function TitleScreen({
               );
             })}
           </div>
+        </div>
+
+        <div className="abyss-depth-picker">
+          <div className="abyss-depth-head">
+            <span className="section-heading icon-label">
+              <PixelIcon name="skull" size={14} />
+              <span>{t(lang, 'ascension.heading')}</span>
+            </span>
+            <span className="abyss-depth-status">
+              {maxUnlockedDepth === 0
+                ? t(lang, 'ascension.lockedHint')
+                : t(lang, 'ascension.summary', {
+                    level: effectiveDepth,
+                    hpPct: Math.round((activeDepthMod.enemyHpMult - 1) * 100),
+                    str: activeDepthMod.enemyStartStr,
+                    xpPct: activeDepthMod.xpBonusPct,
+                  })}
+            </span>
+          </div>
+          <div
+            className="abyss-depth-row"
+            role="radiogroup"
+            aria-label={t(lang, 'ascension.heading')}
+          >
+            {ABYSS_DEPTH_LEVELS.map((lv) => {
+              const unlocked = lv.level <= maxUnlockedDepth;
+              const selected = effectiveDepth === lv.level;
+              return (
+                <button
+                  key={lv.level}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  disabled={mode === 'daily' || !unlocked}
+                  className={`abyss-depth-btn ${selected ? 'is-selected' : ''} ${
+                    !unlocked ? 'is-locked' : ''
+                  }`}
+                  onClick={() => setAbyssDepth(lv.level)}
+                >
+                  <span className="icon-label">
+                    {!unlocked && <PixelIcon name="lock" size={11} />}
+                    <strong>Lv {lv.level}</strong>
+                  </span>
+                  <span className="abyss-depth-sub">
+                    {lv.level === 0 ? t(lang, 'ascension.standard') : `XP +${lv.xpBonusPct}%`}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {effectiveDepth > 0 && (
+            <p className="abyss-depth-desc">
+              {t(lang, `ascension.levels.${effectiveDepth}`)}
+            </p>
+          )}
         </div>
 
         <div className="start-action">

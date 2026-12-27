@@ -5,6 +5,7 @@
  */
 
 import { DEFAULT_SCENARIO_ID, SCENARIO_LIST, SCENARIOS } from '../data/scenarios.js';
+import { clampAbyssDepth } from './ascension.js';
 import { calculateRunXp } from './progression.js';
 
 const STATS_STORAGE_KEY = 'elder_spire_stats_v1';
@@ -146,6 +147,7 @@ export function createEmptyLifetimeStats() {
     totalRuns: 0,
     totalClears: 0,
     bestFloor: 0,
+    maxAbyssDepthCleared: 0,
     totalUltimates: 0,
     maxBlockEver: 0,
     profileName: '',
@@ -183,6 +185,7 @@ export function loadLifetimeStats() {
       ...empty,
       ...parsed,
       profileName: typeof parsed.profileName === 'string' ? parsed.profileName : '',
+      maxAbyssDepthCleared: clampAbyssDepth(parsed.maxAbyssDepthCleared || 0),
       classXp: {
         ...empty.classXp,
         ...(parsed.classXp || {}),
@@ -327,11 +330,15 @@ export function commitRunToLifetime(
     nextScenarioEndings[scenarioId] = [...scenarioSet];
   }
 
+  const clearedDepth =
+    summary.victory && summary.mode !== 'daily' ? clampAbyssDepth(summary.abyssDepth || 0) : 0;
+
   const next = {
     ...current,
     totalRuns: current.totalRuns + 1,
     totalClears: current.totalClears + (summary.victory ? 1 : 0),
     bestFloor: Math.max(current.bestFloor, summary.floorReached || 1),
+    maxAbyssDepthCleared: Math.max(current.maxAbyssDepthCleared || 0, clearedDepth),
     totalUltimates: (current.totalUltimates || 0) + (summary.ultimatesTriggered || 0),
     maxBlockEver: Math.max(current.maxBlockEver || 0, summary.maxBlockInBattle || 0),
     classXp: nextClassXp,
@@ -351,6 +358,7 @@ export function commitRunToLifetime(
         playerName: summary.playerName,
         classId: summary.classId,
         scenarioId,
+        abyssDepth: clampAbyssDepth(summary.abyssDepth || 0),
         endingId: summary.victory ? summary.endingId || null : null,
         victory: Boolean(summary.victory),
         floorReached: summary.floorReached,

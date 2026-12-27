@@ -602,6 +602,21 @@ export const ja = {
     dailyMode: 'デイリー・アビス',
     score: 'スコア',
   },
+  ascension: {
+    heading: '深淵深度（高難易度オプション）',
+    badge: '深淵 Lv{level}',
+    standard: '標準',
+    lockedHint: '15F を 1 回制覇すると Lv 1 が解放されます',
+    summary: '選択中: Lv {level}（敵HP +{hpPct}% / 敵筋力 +{str} / XP +{xpPct}%）',
+    profileBest: '最高クリア深淵深度：Lv {level} / 5',
+    levels: {
+      1: 'Lv 1 浅き深淵：すべての敵の HP +12%（クラスXP +20%）',
+      2: 'Lv 2 蠢く影：敵HP +18%・全敵の開始時 筋力 +1（クラスXP +35%）',
+      3: 'Lv 3 侵食する狂気：敵HP +24%・筋力 +1・HP被弾時のSAN減少 +4（クラスXP +50%）',
+      4: 'Lv 4 旧支配者の威圧：敵HP +32%・通常敵 筋力+1 / ボス 筋力+2・被弾SAN減少 +4（クラスXP +70%）',
+      5: 'Lv 5 星辰の極致：敵HP +40%・通常敵 筋力+2 / ボス 筋力+3・被弾SAN減少 +6（クラスXP +100%）',
+    },
+  },
   compendium: {
     openBtn: 'カード図鑑',
     title: 'ルーンカード図鑑',

@@ -383,6 +383,15 @@ export default function MyPageModal({
               />
             </div>
 
+            <div className="mypage-depth-record icon-label">
+              <PixelIcon name="skull" size={14} />
+              <span>
+                {t(lang, 'ascension.profileBest', {
+                  level: lifetimeStats.maxAbyssDepthCleared || 0,
+                })}
+              </span>
+            </div>
+
             <div className="mypage-shortcuts">
               <button
                 type="button"

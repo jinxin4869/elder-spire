@@ -5,6 +5,7 @@
 
 import { CARDS } from '../data/cards.js';
 import { RELICS } from '../data/relics.js';
+import { getAbyssDepthModifiers } from './ascension.js';
 
 export const MAX_CLASS_RANK = 5;
 export const RANK_XP_THRESHOLDS = [0, 80, 200, 380, 620];
@@ -28,14 +29,20 @@ export const CLASS_RANK_BONUSES = {
 };
 
 /**
- * Calculates Abyssal Knowledge XP earned at the end of a run.
+ * Calculates Abyssal Knowledge XP earned at the end of a run (with Abyss Depth bonus).
  */
-export function calculateRunXp({ floorReached = 1, victory = false, totalDamageDealt = 0 }) {
-  return (
+export function calculateRunXp({
+  floorReached = 1,
+  victory = false,
+  totalDamageDealt = 0,
+  abyssDepth = 0,
+}) {
+  const base =
     Math.max(1, floorReached) * 14 +
     (victory ? 120 : 0) +
-    Math.min(80, Math.floor((totalDamageDealt || 0) / 10))
-  );
+    Math.min(80, Math.floor((totalDamageDealt || 0) / 10));
+  const { xpBonusPct } = getAbyssDepthModifiers(abyssDepth);
+  return Math.round(base * (1 + xpBonusPct / 100));
 }
 
 /**

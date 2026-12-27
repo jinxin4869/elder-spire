@@ -50,6 +50,11 @@ export default function ResultScreen({
 
         <h2 className="panel-title">
           {run.mode === 'daily' && <span className="daily-chip">DAILY {run.dailyKey}</span>}{' '}
+          {run.abyssDepth > 0 && (
+            <span className="daily-chip depth-chip">
+              {t(lang, 'ascension.badge', { level: run.abyssDepth })}
+            </span>
+          )}{' '}
           {isVictory ? t(lang, 'result.victoryTitle') : t(lang, 'result.defeatTitle')}
         </h2>
         <p className="panel-subtitle">

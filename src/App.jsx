@@ -191,6 +191,7 @@ export default function App() {
                 colorTheme: run.player.colorTheme,
                 mode: run.mode || 'normal',
                 scenarioId: run.scenarioId || 'elder_spire',
+                abyssDepth: run.abyssDepth || 0,
               })
             }
             onBackToTitle={returnToTitle}
