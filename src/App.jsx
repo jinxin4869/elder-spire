@@ -1,4 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import {
+  isBgmMuted,
+  resolveBgmTrack,
+  setBgmMuted,
+  setBgmTrack,
+  stopBgm,
+  unlockBgmPlayback,
+} from './audio/bgm.js';
 import { isMuted, setMuted, sfx } from './audio/sfx.js';
 import AnalyticsModal from './components/AnalyticsModal.jsx';
 import BattleScreen from './components/BattleScreen.jsx';
@@ -34,6 +42,7 @@ import { loadInitialLang, saveLang } from './i18n/index.js';
 export default function App() {
   const [lang, setLang] = useState(loadInitialLang);
   const [muted, setMutedState] = useState(isMuted);
+  const [bgmMuted, setBgmMutedState] = useState(isBgmMuted);
   const [tutorialDone, setTutorialDone] = useState(isTutorialCompleted);
 
   const modals = useModals();
@@ -74,6 +83,29 @@ export default function App() {
     if (!next) sfx.click();
   };
 
+  const handleToggleBgm = () => {
+    const next = setBgmMuted(!bgmMuted);
+    setBgmMutedState(next);
+    sfx.click();
+  };
+
+  // Unlock Web Audio BGM on first user gesture and switch tracks by game screen
+  useEffect(() => {
+    const onGesture = () => unlockBgmPlayback();
+    window.addEventListener('pointerdown', onGesture, { once: true });
+    window.addEventListener('keydown', onGesture, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', onGesture);
+      window.removeEventListener('keydown', onGesture);
+      stopBgm();
+    };
+  }, []);
+
+  const bgmTrack = resolveBgmTrack(run);
+  useEffect(() => {
+    setBgmTrack(bgmTrack);
+  }, [bgmTrack]);
+
   const currentStage = run
     ? getStageForScenarioFloor(run.scenarioId, run.floor)
     : getScenario().stages[0];
@@ -99,6 +131,8 @@ export default function App() {
           onToggleLang={handleToggleLang}
           muted={muted}
           onToggleMute={handleToggleMute}
+          bgmMuted={bgmMuted}
+          onToggleBgm={handleToggleBgm}
           run={run}
           equippedTitle={lifetimeStats.equippedTitle}
           tutorialLocked={isTutorialActive}

@@ -114,8 +114,10 @@ export const en = {
     floor: 'FL {floor}/{total}',
     deck: 'Deck ({count}/{max})',
     guide: 'Guide',
-    muteOn: 'SFX OFF',
-    muteOff: 'SFX ON',
+    bgmOn: 'BGM ON',
+    bgmOff: 'BGM OFF',
+    muteOn: 'SE OFF',
+    muteOff: 'SE ON',
     giveUp: 'Title',
   },
   minimap: {
