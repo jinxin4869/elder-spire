@@ -911,6 +911,13 @@ export const ja = {
     shareCopied: '戦績をコピーしました！',
     backToTitle: 'タイトルに戻る',
   },
+  floorTransition: {
+    ascending: '尖塔を昇る...',
+    battle: '戦闘フロア',
+    camp: '休息キャンプ',
+    event: '神話イベント',
+    boss: 'ボス階層',
+  },
   story: {
     dismissNote: '手記を閉じる',
     chapters: {

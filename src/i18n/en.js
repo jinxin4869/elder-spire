@@ -911,6 +911,13 @@ export const en = {
     shareCopied: 'Copied to Clipboard!',
     backToTitle: 'Return to Title',
   },
+  floorTransition: {
+    ascending: 'ASCENDING THE SPIRE...',
+    battle: 'COMBAT FLOOR',
+    camp: 'SANCTUARY CAMP',
+    event: 'MYTHOS EVENT',
+    boss: 'BOSS CHAMBER',
+  },
   story: {
     dismissNote: 'Dismiss note',
     chapters: {
