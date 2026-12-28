@@ -957,6 +957,22 @@
   padding: 6px;
   border: 2px solid var(--gold);
   background: rgba(12, 20, 28, 0.9);
+  box-shadow: 0 0 14px rgba(246, 196, 83, 0.28);
+}
+
+.cinema-portrait-frame.is-speaking {
+  animation: npc-talk-bob 0.42s ease-in-out infinite;
+  box-shadow: 0 0 18px rgba(76, 214, 181, 0.5);
+}
+
+@keyframes npc-talk-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
 }
 
 .cinema-dialogue-content {

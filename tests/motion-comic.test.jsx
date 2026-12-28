@@ -29,8 +29,13 @@ describe('Motion-Comic Opening Stage & High-Detail Artworks (#112)', () => {
       expect(MOTION_SCENES[sc.id]).toBeDefined();
       const cut0 = resolveMotionScene(sc.id, 0);
       const cut1 = resolveMotionScene(sc.id, 1);
-      expect(existsSync(resolve(publicDir, cut0.image.slice(1))), cut0.image).toBe(true);
+      const cut2 = resolveMotionScene(sc.id, 2);
+      const cut3 = resolveMotionScene(sc.id, 3);
+      for (const cut of [cut0, cut1, cut2, cut3]) {
+        expect(existsSync(resolve(publicDir, cut.image.slice(1))), cut.image).toBe(true);
+      }
       expect(cut0.camera).not.toEqual(cut1.camera);
+      expect(cut2.camera).not.toEqual(cut3.camera);
     }
   });
 

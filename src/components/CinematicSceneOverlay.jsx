@@ -16,6 +16,7 @@ export default function CinematicSceneOverlay({
   lang,
   scenarioId = 'elder_spire',
   mood = 'opening',
+  stageCutOffset = 0,
   kicker = '',
   locationTitle = '',
   pages = [],
@@ -28,9 +29,17 @@ export default function CinematicSceneOverlay({
 }) {
   const [pageIdx, setPageIdx] = useState(0);
   const textBoxRef = useRef(null);
+  const portraitRef = useRef(null);
   const isLast = pageIdx >= Math.max(0, pages.length - 1);
   const currentPage = pages[pageIdx] || pages[0] || '';
   const { displayedText, isTyping, finishNow } = useTypewriter(currentPage);
+  const resolvedCutIndex = stageCutOffset + pageIdx;
+
+  useEffect(() => {
+    if (portraitSprite) {
+      sfx.skill();
+    }
+  }, [portraitSprite]);
 
   useEffect(() => {
     if (!textBoxRef.current) return undefined;
@@ -40,9 +49,16 @@ export default function CinematicSceneOverlay({
         { opacity: 0, y: 12 },
         { opacity: 1, y: 0, duration: 0.32, ease: 'power2.out' }
       );
+      if (portraitRef.current) {
+        gsap.fromTo(
+          portraitRef.current,
+          { opacity: 0, x: -28, scale: 0.86 },
+          { opacity: 1, x: 0, scale: 1, duration: 0.42, ease: 'back.out(1.6)' }
+        );
+      }
     }, textBoxRef);
     return () => ctx.revert();
-  }, [pageIdx]);
+  }, [pageIdx, portraitSprite]);
 
   const handleAdvance = () => {
     if (isTyping) {
@@ -89,7 +105,7 @@ export default function CinematicSceneOverlay({
         <div className="cinema-canvas-frame is-widescreen">
           <MotionSceneStage
             sceneKey={scenarioId}
-            cutIndex={pageIdx}
+            cutIndex={resolvedCutIndex}
             mood={mood}
             playSfx={mood === 'opening' && !portraitSprite}
           />
@@ -110,7 +126,10 @@ export default function CinematicSceneOverlay({
           }}
         >
           {portraitSprite && (
-            <div className="cinema-portrait-frame">
+            <div
+              ref={portraitRef}
+              className={`cinema-portrait-frame ${isTyping ? 'is-speaking' : ''}`}
+            >
               <PixelSprite name={portraitSprite} size={64} anim="idle" />
             </div>
           )}
