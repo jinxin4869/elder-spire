@@ -81,7 +81,7 @@ export function useBattleCinematics(run) {
     setCutIn(payload);
     cutInTimerRef.current = setTimeout(() => {
       setCutIn(null);
-    }, 720);
+    }, 960);
   }, []);
 
   const startBossFinisher = useCallback(
