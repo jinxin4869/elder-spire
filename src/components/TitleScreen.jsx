@@ -33,6 +33,8 @@ export default function TitleScreen({
   lang,
   lifetimeStats,
   savedRun = null,
+  selectedScenarioId = DEFAULT_SCENARIO_ID,
+  onSelectScenario,
   onStart,
   onResume,
   onDiscardSave,
@@ -45,7 +47,7 @@ export default function TitleScreen({
   const [playerName, setPlayerName] = useState(() => lifetimeStats.profileName || '');
   const [selectedClass, setSelectedClass] = useState('warrior');
   const [colorTheme, setColorTheme] = useState(DEFAULT_PALETTE_ID);
-  const [scenarioId, setScenarioId] = useState(DEFAULT_SCENARIO_ID);
+  const [scenarioId, setScenarioId] = useState(selectedScenarioId);
   const [abyssDepth, setAbyssDepth] = useState(0);
   const [previewAnim, setPreviewAnim] = useState('idle');
   const previewTimerRef = useRef(null);
@@ -245,7 +247,10 @@ export default function TitleScreen({
                   aria-checked={selected}
                   className={`scenario-card ${selected ? 'is-selected' : ''}`}
                   style={{ '--scenario-accent': sc.accent }}
-                  onClick={() => setScenarioId(sc.id)}
+                  onClick={() => {
+                    setScenarioId(sc.id);
+                    onSelectScenario?.(sc.id);
+                  }}
                 >
                   <div className="scenario-card-top">
                     <span className="icon-label">
