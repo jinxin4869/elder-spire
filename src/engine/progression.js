@@ -1,14 +1,15 @@
 /**
- * Meta-progression engine: class-specific Rank 1-5 XP leveling, passive perks,
- * starter deck loadout swaps, and starting relic slots.
+ * Meta-progression engine: class-specific Rank 1-5 XP leveling (expanded to Rank 6 upon
+ * clearing Abyss Depth Lv5), passive perks, starter deck loadout swaps, and starting relic slots.
  */
 
 import { CARDS } from '../data/cards.js';
 import { RELICS } from '../data/relics.js';
-import { getAbyssDepthModifiers } from './ascension.js';
+import { getAbyssDepthModifiers, isTrueArchiveUnlocked } from './ascension.js';
 
 export const MAX_CLASS_RANK = 5;
-export const RANK_XP_THRESHOLDS = [0, 80, 200, 380, 620];
+export const TRUTH_MAX_CLASS_RANK = 6;
+export const RANK_XP_THRESHOLDS = [0, 80, 200, 380, 620, 950];
 
 export const CLASS_SWAP_OPTIONS = {
   warrior: { replaceTarget: 'strike', choices: ['twin_strike', 'pommel_blow', 'furious_flurry'] },
@@ -56,18 +57,19 @@ export function calculateRunXp({
 }
 
 /**
- * Resolves Rank (1..5) and progress toward next rank from cumulative class XP.
+ * Resolves Rank (1..5, or 1..6 when Abyss Depth Lv5 Truth is unlocked) and XP progress.
  */
-export function getClassRank(xp = 0) {
+export function getClassRank(xp = 0, { truthUnlocked = false } = {}) {
   const safeXp = Math.max(0, xp || 0);
+  const maxRank = truthUnlocked ? TRUTH_MAX_CLASS_RANK : MAX_CLASS_RANK;
   let rank = 1;
-  for (let i = 1; i < RANK_XP_THRESHOLDS.length; i += 1) {
+  for (let i = 1; i < maxRank; i += 1) {
     if (safeXp >= RANK_XP_THRESHOLDS[i]) {
       rank = i + 1;
     }
   }
 
-  const isMax = rank >= MAX_CLASS_RANK;
+  const isMax = rank >= maxRank;
   const currentFloorXp = RANK_XP_THRESHOLDS[rank - 1];
   const nextRankXp = isMax ? currentFloorXp : RANK_XP_THRESHOLDS[rank];
   const progressPct = isMax
@@ -76,6 +78,7 @@ export function getClassRank(xp = 0) {
 
   return {
     rank,
+    maxRank,
     xp: safeXp,
     currentFloorXp,
     nextRankXp,
@@ -89,14 +92,17 @@ export function getClassRank(xp = 0) {
  */
 export function computeProgressionModifiers(classId, lifetimeStats) {
   const xp = lifetimeStats?.classXp?.[classId] || 0;
-  const { rank } = getClassRank(xp);
+  const truthUnlocked = isTrueArchiveUnlocked(lifetimeStats);
+  const { rank, maxRank } = getClassRank(xp, { truthUnlocked });
   const totalClears = lifetimeStats?.totalClears || 0;
   const perk = CLASS_RANK_BONUSES[classId] || CLASS_RANK_BONUSES.warrior;
   const swapConfig = CLASS_SWAP_OPTIONS[classId] || CLASS_SWAP_OPTIONS.warrior;
   const savedLoadout = lifetimeStats?.classLoadouts?.[classId] || {};
 
   const swapUnlocked = rank >= 3 || totalClears >= 1;
-  const relicSlotUnlocked = rank >= 5 || totalClears >= 2;
+  const relicSlotUnlocked = rank >= 5 || totalClears >= 2 || truthUnlocked;
+  const maxRelicSlots = relicSlotUnlocked ? (truthUnlocked ? 2 : 1) : 0;
+  const starterUpgradeBonus = truthUnlocked && rank >= TRUTH_MAX_CLASS_RANK;
 
   const bonusMaxHp = (rank >= 2 ? perk.rank2Hp : 0) + (rank >= 4 ? perk.rank4Hp : 0);
   const bonusAwakening = rank >= 4 ? perk.rank4Awakening : 0;
@@ -109,20 +115,38 @@ export function computeProgressionModifiers(classId, lifetimeStats) {
       ? savedLoadout.starterSwapCardId
       : null;
 
-  const startingRelicId =
-    relicSlotUnlocked && savedLoadout.startingRelicId && RELICS[savedLoadout.startingRelicId]
-      ? savedLoadout.startingRelicId
-      : null;
+  const rawRelicIds = Array.isArray(savedLoadout.startingRelicIds)
+    ? savedLoadout.startingRelicIds
+    : savedLoadout.startingRelicId
+      ? [savedLoadout.startingRelicId]
+      : [];
+
+  const uniqueValidRelics = [];
+  for (const id of rawRelicIds) {
+    const relic = RELICS[id];
+    if (!relic) continue;
+    if (relic.requiresTruthClear && !truthUnlocked) continue;
+    if (!uniqueValidRelics.includes(id)) {
+      uniqueValidRelics.push(id);
+    }
+  }
+  const startingRelicIds = relicSlotUnlocked ? uniqueValidRelics.slice(0, maxRelicSlots) : [];
+  const startingRelicId = startingRelicIds[0] || null;
 
   return {
     rank,
+    maxRank,
     xp,
+    truthUnlocked,
     bonusMaxHp,
     bonusAwakening,
     swapUnlocked,
     relicSlotUnlocked,
+    maxRelicSlots,
+    starterUpgradeBonus,
     replaceTargetCardId: swapConfig.replaceTarget,
     starterSwapCardId,
     startingRelicId,
+    startingRelicIds,
   };
 }

@@ -8,7 +8,7 @@
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=000)
 ![Vite](https://img.shields.io/badge/Vite-6-646cff?logo=vite&logoColor=fff)
 ![GSAP](https://img.shields.io/badge/GSAP-3-88ce02?logo=greensock&logoColor=000)
-![Vitest](https://img.shields.io/badge/Tests-44_files_%2F_147_passed-6e9f18?logo=vitest&logoColor=fff)
+![Vitest](https://img.shields.io/badge/Tests-44_files_%2F_150_passed-6e9f18?logo=vitest&logoColor=fff)
 
 **Play Now:** [https://elder-spire.vercel.app](https://elder-spire.vercel.app)
 
@@ -87,7 +87,7 @@ src/
 ├── hooks/            # Stateful orchestration hooks (useGameRun, useBattleCinematics, useModals)
 ├── i18n/             # Full JP / EN localization dictionaries with automated coverage tests
 └── styles/           # Design tokens + modular role-based stylesheets (tokens, base, title, battle, cinematics, modals)
-tests/                # 44 Vitest suites / 147 tests (pure engine unit tests + Testing Library UI integration tests)
+tests/                # 44 Vitest suites / 150 tests (pure engine unit tests + Testing Library UI integration tests)
 ```
 
 ---
@@ -101,7 +101,7 @@ npm run dev
 
 ### Scripts
 - `npm run dev` — Start local Vite dev server
-- `npm test` — Run all 44 Vitest suites (147 tests)
+- `npm test` — Run all 44 Vitest suites (150 tests)
 - `npm run lint` — Run ESLint checks (0 errors / 0 warnings)
 - `npm run build` — Create production bundle in `dist/`
 
@@ -117,3 +117,4 @@ npm run dev
 - [x] **Phase H (Boss Dread, Abyss Truth Archive, 5-Class Roster & Grand Opening)**: 覚醒ゲージ頻度調整（半減持ち越し・0 コスト半減）＆ボス戦「神話的威圧 (-40%)」、深淵深度 Lv0〜Lv5 の物語解説＆「深淵の真実アーカイブ（全 5 断片＋Lv5 シネマティック真実演出）」、新規クラス 2 種（異端の司祭・私立探偵／計 5 クラス・55 カード・14 称号）、初回起動グランドオープニング＆ミスカトニック探索者名簿への署名演出
 - [x] **Phase I (Motion-Comic Cinematics, Per-Scenario Truth Archive & Streamlined Mode)**: デイリー・アビス削除＆通常探索への一本化（リザルトスコア評価維持）、高精細ダークファンタジー・ピクセルイラスト 8 枚（グランド OP 3 カット＋全 5 シナリオ）× GSAP カメラワーク × 透過 Canvas パーティクル × タイプライター字幕、シナリオ別「深淵の真実アーカイブ（全 5 シナリオ×5 深度＝計 25 断片）」
 - [x] **Phase J (Mobile Portrait UX, Multi-Cut NPC Cinematics & GSAP/Canvas Combat Upgrade)**: スマホ縦画面 UX 完全対応（`viewport-fit=cover`・`touch-action: manipulation`・`100dvh`＋safe-area・ツールチップのタップ開閉・3×2 深淵深度グリッド）、全 5 シナリオ 4 カット構成＆NPC スライドイン／発話モーション、15F 最終ボス 5 体の高精細背景連動登場＆スローモーション Canvas 粉砕フィニッシュ、全 5 クラス固有 GSAP＋60fps Canvas 必殺技カットイン演出
+- [x] **Phase K (High-Depth Madness Loss & Lv5 Truth Endgame Rewards)**: 深淵深度 Lv3〜Lv5 での戦闘中 SAN 0 発狂ロスト（専用リザルト・致死 SAN カード警告・イベント下限 1）、および Lv5 真実到達の特別報酬 3 点セット（初期持ち込みレリック 2 枠解放・特別レリック『ネクロノミコン原典』追加・クラス Rank 6 上限解放＆初期カード 1 枚最初から `+` 強化）

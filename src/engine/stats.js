@@ -116,7 +116,22 @@ function emptyClassStat() {
 }
 
 function emptyClassLoadout() {
-  return { starterSwapCardId: null, startingRelicId: null };
+  return { starterSwapCardId: null, startingRelicId: null, startingRelicIds: [] };
+}
+
+function normalizeClassLoadout(raw) {
+  const merged = { ...emptyClassLoadout(), ...(raw || {}) };
+  const rawList = Array.isArray(merged.startingRelicIds)
+    ? merged.startingRelicIds
+    : merged.startingRelicId
+      ? [merged.startingRelicId]
+      : [];
+  const startingRelicIds = [...new Set(rawList.filter(Boolean))];
+  return {
+    starterSwapCardId: merged.starterSwapCardId || null,
+    startingRelicId: startingRelicIds[0] || null,
+    startingRelicIds,
+  };
 }
 
 function createEmptyScenarioEndings() {
@@ -221,11 +236,11 @@ export function loadLifetimeStats() {
         ...(parsed.classXp || {}),
       },
       classLoadouts: {
-        warrior: { ...emptyClassLoadout(), ...(parsed.classLoadouts?.warrior || {}) },
-        occultist: { ...emptyClassLoadout(), ...(parsed.classLoadouts?.occultist || {}) },
-        warden: { ...emptyClassLoadout(), ...(parsed.classLoadouts?.warden || {}) },
-        heretic: { ...emptyClassLoadout(), ...(parsed.classLoadouts?.heretic || {}) },
-        detective: { ...emptyClassLoadout(), ...(parsed.classLoadouts?.detective || {}) },
+        warrior: normalizeClassLoadout(parsed.classLoadouts?.warrior),
+        occultist: normalizeClassLoadout(parsed.classLoadouts?.occultist),
+        warden: normalizeClassLoadout(parsed.classLoadouts?.warden),
+        heretic: normalizeClassLoadout(parsed.classLoadouts?.heretic),
+        detective: normalizeClassLoadout(parsed.classLoadouts?.detective),
       },
       unlockedEndings: Array.isArray(parsed.unlockedEndings) ? parsed.unlockedEndings : [],
       scenarioEndings: normalizeScenarioEndings(parsed.scenarioEndings, parsed.unlockedEndings),
@@ -256,15 +271,21 @@ export function updateClassLoadout(
   patch,
   storage = typeof window !== 'undefined' ? window.localStorage : null
 ) {
-  const prevLoadout = stats.classLoadouts?.[classId] || emptyClassLoadout();
+  const prevLoadout = normalizeClassLoadout(stats.classLoadouts?.[classId]);
+  const nextDraft = { ...prevLoadout, ...patch };
+  if ('startingRelicIds' in patch) {
+    const deduped = [...new Set((patch.startingRelicIds || []).filter(Boolean))];
+    nextDraft.startingRelicIds = deduped;
+    nextDraft.startingRelicId = deduped[0] || null;
+  } else if ('startingRelicId' in patch) {
+    nextDraft.startingRelicId = patch.startingRelicId || null;
+    nextDraft.startingRelicIds = patch.startingRelicId ? [patch.startingRelicId] : [];
+  }
   const next = {
     ...stats,
     classLoadouts: {
       ...stats.classLoadouts,
-      [classId]: {
-        ...prevLoadout,
-        ...patch,
-      },
+      [classId]: nextDraft,
     },
   };
   return saveLifetimeStats(next, storage);

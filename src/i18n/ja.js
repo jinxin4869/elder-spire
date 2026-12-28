@@ -580,6 +580,10 @@ export const ja = {
       name: 'ウルタールの猫の鈴',
       desc: '【カダス夢求】0 コストのカードを使用するたび、シールド +2 を得る。',
     },
+    necronomicon_codex: {
+      name: 'ネクロノミコン原典',
+      desc: '【深淵Lv5真実報酬】毎戦闘 1 ターン目にエナジー +1・覚醒 +15 を得る（代償：戦闘開始時に SAN -5、下限 1）。',
+    },
   },
   events: {
     kicker: 'クトゥルフ神話イベント · {floor}F',
@@ -725,6 +729,9 @@ export const ja = {
     trueArchiveLockedDesc: 'いずれかのシナリオで深淵深度 Lv 5 を制覇すると、全5シナリオを繋ぐシネマティック真実演出が解放されます。',
     trueArchiveUnlockedDesc: '深淵の最奥へ到達した探索者へ贈られる最終記録。いつでもシネマティック画面で再生できます。',
     watchTrueArchive: '真の深淵手記を再生する',
+    lv5RewardsLabel: 'Lv5 真実到達報酬を解放',
+    lv5RewardsBody:
+      '初期持ち込みレリック 2 枠解放・特別レリック『ネクロノミコン原典』・全クラス Rank 6 上限解放（初期カード 1 枚最初から「+」強化）',
     byScenario: {
       elder_spire: {
         1: {
@@ -1070,10 +1077,14 @@ export const ja = {
     perkSwap: '初期カード1枚をクラスカードへ換装可能',
     perkRank4: 'さらに最大HP +{hp} / 開始時覚醒 +{awakening}',
     perkRelic: '初期レリック1つを持ち込み可能',
+    perkRank6: 'Lv5 真実到達で解放：初期カード 1 枚を最初から「+」強化済みで開始（累計 950 XP）',
     loadoutSwapTitle: '初期デッキ換装（初期カード1枚を置換）',
     loadoutSwapLocked: 'クラス Rank 3 または 1回制覇で解放',
     loadoutDefault: '標準（初期のまま）',
     loadoutRelicTitle: '初期持ち込みレリック',
+    loadoutRelicSlotBadge: '{selected}/{max} 枠',
+    loadoutRelicTruthHint: 'いずれかのシナリオを深淵深度 Lv5 で制覇すると 2 枠解放＆『ネクロノミコン原典』が解禁されます',
+    loadoutRelicTruthActive: 'Lv5 真実報酬適用中：別種のレリックを最大 2 つまで持ち込めます',
     loadoutRelicLocked: 'クラス Rank 5 または 2回制覇で解放',
     loadoutNone: '持ち込みなし',
     endReqLucid: '解放条件：SAN 60 以上（明晰）で 15F を制覇する',

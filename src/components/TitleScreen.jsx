@@ -7,6 +7,7 @@ import {
   getAbyssDepthModifiers,
   getMaxUnlockedAbyssDepth,
   getScenarioMaxAbyssDepth,
+  isTrueArchiveUnlocked,
 } from '../engine/ascension.js';
 import {
   ENDING_IDS,
@@ -167,7 +168,12 @@ export default function TitleScreen({
                       <span className="class-name">{t(lang, `classes.${cls.id}.name`)}</span>
                       <span className="class-role">{t(lang, `classes.${cls.id}.role`)}</span>
                       <span className="class-hp">
-                        HP {cls.maxHp} · Rank {getClassRank(lifetimeStats.classXp?.[cls.id] || 0).rank}
+                        HP {cls.maxHp} · Rank{' '}
+                        {
+                          getClassRank(lifetimeStats.classXp?.[cls.id] || 0, {
+                            truthUnlocked: isTrueArchiveUnlocked(lifetimeStats),
+                          }).rank
+                        }
                       </span>
                     </div>
                   </div>

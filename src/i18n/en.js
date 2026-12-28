@@ -580,6 +580,10 @@ export const en = {
       name: 'Bell of Ulthar Cats',
       desc: '[Unknown Kadath] Gain +2 Block whenever you play a 0-Cost card.',
     },
+    necronomicon_codex: {
+      name: 'Original Necronomicon',
+      desc: '[Depth 5 Truth Reward] Gain +1 Energy and +15 Awakening on Turn 1 of every battle (Cost: -5 SAN at battle start, min 1).',
+    },
   },
   events: {
     kicker: 'MYTHOS STORY EVENT · FL {floor}',
@@ -725,6 +729,9 @@ export const en = {
     trueArchiveLockedDesc: 'Conquer Abyss Depth Lv 5 in any scenario to unlock the culminating cinematic scene tying all 5 scenarios together.',
     trueArchiveUnlockedDesc: 'The final chronicle earned by those who conquered Depth 5. Replay the cinematic sequence anytime.',
     watchTrueArchive: 'Watch True Archive Scene',
+    lv5RewardsLabel: 'Depth 5 Truth Rewards Unlocked',
+    lv5RewardsBody:
+      '2 Starting Relic Slots · Special Relic "Original Necronomicon" · Class Rank 6 Cap (Start runs with 1 pre-upgraded "+" card)',
     byScenario: {
       elder_spire: {
         1: {
@@ -1070,10 +1077,14 @@ export const en = {
     perkSwap: 'Unlock 1 starter card loadout swap',
     perkRank4: 'Extra Max HP +{hp} & Start Awakening +{awakening}',
     perkRelic: 'Unlock 1 starting Mythos Relic slot',
+    perkRank6: 'Depth 5 Truth Unlock: Start runs with 1 pre-upgraded "+" starter card (950 XP)',
     loadoutSwapTitle: 'Starter Card Swap (Replaces 1 starter card)',
     loadoutSwapLocked: 'Unlock at Class Rank 3 or 1 Spire Clear',
     loadoutDefault: 'Default Starter',
     loadoutRelicTitle: 'Starting Mythos Relic',
+    loadoutRelicSlotBadge: '{selected}/{max} Slots',
+    loadoutRelicTruthHint: 'Clear Depth Lv 5 in any scenario to unlock 2 relic slots & Original Necronomicon',
+    loadoutRelicTruthActive: 'Depth 5 Truth Active: Bring up to 2 distinct Mythos Relics',
     loadoutRelicLocked: 'Unlock at Class Rank 5 or 2 Spire Clears',
     loadoutNone: 'None',
     endReqLucid: 'Unlock: Clear Floor 15 with SAN 60+ (Lucid)',
