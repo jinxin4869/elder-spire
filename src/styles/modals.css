@@ -1528,6 +1528,103 @@
   font-size: 12px;
 }
 
+/* Abyss Truth Archive (MyPage & ResultScreen) */
+.truth-fragment-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.truth-fragment-card,
+.truth-cinema-card {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  background: rgba(10, 16, 26, 0.85);
+}
+
+.truth-fragment-card.is-unlocked {
+  border-color: rgba(192, 132, 252, 0.55);
+  border-left: 3px solid #c084fc;
+}
+
+.truth-fragment-card.is-locked,
+.truth-cinema-card.is-locked {
+  opacity: 0.62;
+}
+
+.truth-cinema-card.is-unlocked {
+  border: 2px solid var(--gold);
+  background: linear-gradient(155deg, rgba(46, 18, 52, 0.72), rgba(14, 16, 26, 0.92));
+}
+
+.truth-fragment-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+  font-size: 13px;
+  color: #e9d5ff;
+}
+
+.truth-fragment-title {
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.truth-fragment-body {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: #dbe8e4;
+}
+
+.unlocked-truth-banner {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 2px solid #c084fc;
+  background: linear-gradient(155deg, rgba(64, 20, 82, 0.55), rgba(14, 16, 28, 0.92));
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.unlocked-truth-banner > strong {
+  color: #f3e8ff;
+}
+
+.unlocked-truth-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.unlocked-truth-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #e2e8f0;
+}
+
+.unlocked-truth-list li strong {
+  color: var(--gold);
+}
+
+.unlocked-truth-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
 /* Responsive (Mobile & Tablet) */
 @media (max-width: 760px) {
   .app-foreground {

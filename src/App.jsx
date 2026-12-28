@@ -48,6 +48,7 @@ export default function App() {
   const [tutorialDone, setTutorialDone] = useState(isTutorialCompleted);
   const [openingScenarioId, setOpeningScenarioId] = useState(null);
   const [replayEnding, setReplayEnding] = useState(null);
+  const [showTrueArchive, setShowTrueArchive] = useState(false);
 
   const modals = useModals();
   const {
@@ -55,6 +56,7 @@ export default function App() {
     savedRun,
     lifetimeStats,
     newlyUnlockedTitles,
+    newlyUnlockedTruthLevels,
     lastRunXp,
     cinematics,
     startRun,
@@ -151,7 +153,11 @@ export default function App() {
       <div
         className="app-foreground"
         aria-hidden={
-          isTutorialActive || isOpeningActive || isInterludeActive || Boolean(replayEnding)
+          isTutorialActive ||
+          isOpeningActive ||
+          isInterludeActive ||
+          Boolean(replayEnding) ||
+          showTrueArchive
             ? 'true'
             : undefined
         }
@@ -252,7 +258,9 @@ export default function App() {
             lang={lang}
             run={run}
             newlyUnlockedTitles={newlyUnlockedTitles}
+            newlyUnlockedTruthLevels={newlyUnlockedTruthLevels}
             xpGained={lastRunXp}
+            onOpenTrueArchive={() => setShowTrueArchive(true)}
             onRetry={() =>
               handleStartRunWithOpening({
                 playerName: run.player.name,
@@ -318,6 +326,7 @@ export default function App() {
             onUpdateLoadout={handleUpdateLoadout}
             onUpdateProfileName={handleUpdateProfileName}
             onReplayEnding={(payload) => setReplayEnding(payload)}
+            onReplayTrueArchive={() => setShowTrueArchive(true)}
             onOpenAnalytics={() => modals.openModal('analytics')}
             onOpenCompendium={() => modals.openModal('compendium')}
             onOpenTitles={() => modals.openModal('titles')}
@@ -405,6 +414,7 @@ export default function App() {
 
       {replayEnding && (
         <CinematicSceneOverlay
+          key={`replay_${replayEnding.scenarioId}_${replayEnding.endingId}`}
           lang={lang}
           scenarioId={replayEnding.scenarioId}
           mood={replayEnding.tier}
@@ -413,6 +423,24 @@ export default function App() {
           pages={[replayEnding.epilogue]}
           finishLabel={t(lang, 'deckModal.close')}
           onComplete={() => setReplayEnding(null)}
+        />
+      )}
+
+      {showTrueArchive && (
+        <CinematicSceneOverlay
+          key="true_archive_cinema"
+          lang={lang}
+          scenarioId="dream_quest_kadath"
+          mood="madness"
+          kicker={t(lang, 'truthArchive.cinema.kicker')}
+          locationTitle={t(lang, 'truthArchive.cinema.location')}
+          pages={[
+            t(lang, 'truthArchive.cinema.p1'),
+            t(lang, 'truthArchive.cinema.p2'),
+            t(lang, 'truthArchive.cinema.p3'),
+          ]}
+          finishLabel={t(lang, 'deckModal.close')}
+          onComplete={() => setShowTrueArchive(false)}
         />
       )}
 

@@ -4,6 +4,7 @@
  */
 
 export const MAX_ABYSS_DEPTH = 5;
+export const ABYSS_TRUTH_LEVELS = [1, 2, 3, 4, 5];
 
 export const ABYSS_DEPTH_LEVELS = [
   {
@@ -74,4 +75,27 @@ export function getMaxUnlockedAbyssDepth(lifetimeStats) {
   }
   const highestCleared = clampAbyssDepth(lifetimeStats.maxAbyssDepthCleared || 0);
   return Math.min(MAX_ABYSS_DEPTH, Math.max(1, highestCleared + 1));
+}
+
+/**
+ * Returns the list of Abyss Truth Archive fragment levels (1..5) unlocked so far.
+ * Clearing Depth N unlocks all fragments up to N.
+ */
+export function getUnlockedTruthFragments(lifetimeStats) {
+  const highestCleared = clampAbyssDepth(lifetimeStats?.maxAbyssDepthCleared || 0);
+  return ABYSS_TRUTH_LEVELS.filter((lv) => lv <= highestCleared);
+}
+
+/**
+ * Returns Truth Fragment levels newly unlocked by advancing maxAbyssDepthCleared.
+ */
+export function getNewlyUnlockedTruthLevels(prevMaxDepth = 0, nextMaxDepth = 0) {
+  const prev = clampAbyssDepth(prevMaxDepth);
+  const next = clampAbyssDepth(nextMaxDepth);
+  if (next <= prev) return [];
+  return ABYSS_TRUTH_LEVELS.filter((lv) => lv > prev && lv <= next);
+}
+
+export function isTrueArchiveUnlocked(lifetimeStats) {
+  return clampAbyssDepth(lifetimeStats?.maxAbyssDepthCleared || 0) >= MAX_ABYSS_DEPTH;
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { sfx } from '../audio/sfx.js';
 import { resolveCard } from '../data/cards.js';
+import { getNewlyUnlockedTruthLevels } from '../engine/ascension.js';
 import { endPlayerTurn, playCard } from '../engine/combat.js';
 import { calculateRunScore, getDailyKey, getDailySeed } from '../engine/daily.js';
 import { resolveEnding } from '../engine/ending.js';
@@ -39,6 +40,7 @@ export function useGameRun() {
   const [savedRun, setSavedRun] = useState(() => loadActiveRun());
   const [lifetimeStats, setLifetimeStats] = useState(loadLifetimeStats);
   const [newlyUnlockedTitles, setNewlyUnlockedTitles] = useState([]);
+  const [newlyUnlockedTruthLevels, setNewlyUnlockedTruthLevels] = useState([]);
   const [lastRunXp, setLastRunXp] = useState(0);
 
   const rngRef = useRef(createRng(Date.now()));
@@ -86,6 +88,7 @@ export function useGameRun() {
     });
     setLastRunXp(xpGained);
 
+    const prevMaxDepth = loadLifetimeStats().maxAbyssDepthCleared || 0;
     const updated = commitRunToLifetime({
       playerName: finishedRun.player.name,
       classId: finishedRun.player.classId,
@@ -107,6 +110,9 @@ export function useGameRun() {
     const evaluated = applyTitleEvaluation(updated);
     setLifetimeStats(evaluated.stats);
     setNewlyUnlockedTitles(evaluated.newlyUnlocked);
+    setNewlyUnlockedTruthLevels(
+      getNewlyUnlockedTruthLevels(prevMaxDepth, evaluated.stats.maxAbyssDepthCleared)
+    );
   }, []);
 
   const transitionVictory = useCallback(
@@ -154,6 +160,7 @@ export function useGameRun() {
       const seed = isDaily ? getDailySeed() : Date.now();
       rngRef.current = createRng(seed + 1);
       setNewlyUnlockedTitles([]);
+      setNewlyUnlockedTruthLevels([]);
       setLastRunXp(0);
       resetCinematics();
       const progression = isDaily
@@ -181,6 +188,7 @@ export function useGameRun() {
     sfx.click();
     rngRef.current = createRng((savedRun.seed || Date.now()) + savedRun.floor);
     setNewlyUnlockedTitles([]);
+    setNewlyUnlockedTruthLevels([]);
     resetCinematics();
     setRun(savedRun);
   }, [savedRun, resetCinematics]);
@@ -396,6 +404,7 @@ export function useGameRun() {
     savedRun,
     lifetimeStats,
     newlyUnlockedTitles,
+    newlyUnlockedTruthLevels,
     lastRunXp,
     cinematics,
     startRun,
