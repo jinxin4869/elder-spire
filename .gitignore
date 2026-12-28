@@ -11,6 +11,11 @@ dist
 dist-ssr
 .vercel
 
+# Playwright E2E
+playwright-report
+test-results
+blob-report
+
 # Editor / OS
 .DS_Store
 .vscode/*
