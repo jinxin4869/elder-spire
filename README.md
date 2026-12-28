@@ -8,7 +8,7 @@
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=000)
 ![Vite](https://img.shields.io/badge/Vite-6-646cff?logo=vite&logoColor=fff)
 ![GSAP](https://img.shields.io/badge/GSAP-3-88ce02?logo=greensock&logoColor=000)
-![Vitest](https://img.shields.io/badge/Tests-42_files_%2F_142_passed-6e9f18?logo=vitest&logoColor=fff)
+![Vitest](https://img.shields.io/badge/Tests-42_files_%2F_140_passed-6e9f18?logo=vitest&logoColor=fff)
 
 **Play Now:** [https://elder-spire.vercel.app](https://elder-spire.vercel.app)
 
@@ -72,7 +72,7 @@
   - GSAP 4 段階タイムライン＋HTML5 Canvas（触手・収束パーティクル・稲妻・衝撃波）＋ Web Audio 雷鳴/咆哮 SE によるボス登場演出＆スローモーション崩壊フィニッシュ
   - 外部音声ファイル不要の **Web Audio API 8-bit ループ BGM（タイトル・通常戦・ボス戦の 3 曲自動切替）**＋ヘッダーの **BGM / SE 個別ミュート**
 - **SAN Branches, 14 Titles & Bilingual UI（SAN 値分岐・全 14 称号・日英対応）**
-  - 禁断 SAN 消費カード＆SAN 分岐ガイドモーダル、全 55 枚カード図鑑（`+` 強化プレビュー付き）、全 14 種の称号・実績、戦績＆ダメージソース分析、途中セーブ再開、**デイリー・アビス**
+  - 禁断 SAN 消費カード＆SAN 分岐ガイドモーダル、全 55 枚カード図鑑（`+` 強化プレビュー付き）、全 14 種の称号・実績、戦績＆ダメージソース分析、途中セーブ再開、リザルトスコア評価
 
 ---
 
@@ -88,7 +88,7 @@ src/
 ├── hooks/            # Stateful orchestration hooks (useGameRun, useBattleCinematics, useModals)
 ├── i18n/             # Full JP / EN localization dictionaries with automated coverage tests
 └── styles/           # Design tokens + modular role-based stylesheets (tokens, base, title, battle, cinematics, modals)
-tests/                # 42 Vitest suites / 142 tests (pure engine unit tests + Testing Library UI integration tests)
+tests/                # 42 Vitest suites / 140 tests (pure engine unit tests + Testing Library UI integration tests)
 ```
 
 ---
@@ -102,7 +102,7 @@ npm run dev
 
 ### Scripts
 - `npm run dev` — Start local Vite dev server
-- `npm test` — Run all 42 Vitest suites (142 tests)
+- `npm test` — Run all 42 Vitest suites (140 tests)
 - `npm run lint` — Run ESLint checks (0 errors / 0 warnings)
 - `npm run build` — Create production bundle in `dist/`
 

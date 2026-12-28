@@ -110,7 +110,7 @@ describe('App UI integration', () => {
     expect(screen.getByText('4F / 15F')).toBeInTheDocument();
   });
 
-  it('discards a saved run and launches Daily Abyss mode cleanly', () => {
+  it('discards a saved run and launches a fresh run cleanly', () => {
     const base = createRun({ playerName: '破棄テスト', classId: 'warrior', seed: 99 });
     saveActiveRun({ ...base, floor: 2 });
 
@@ -121,9 +121,12 @@ describe('App UI integration', () => {
     fireEvent.click(screen.getByRole('button', { name: '破棄' }));
     expect(screen.queryByText('中断中の探索データがあります')).not.toBeInTheDocument();
 
-    // Switch to Daily Abyss mode and start
-    fireEvent.click(screen.getByRole('radio', { name: /デイリー・アビス/ }));
+    // Start fresh run and skip opening + tutorial
     fireEvent.click(screen.getByRole('button', { name: '尖塔へ挑む' }));
+    const skipOpBtn = screen.queryByRole('button', { name: 'スキップ' });
+    if (skipOpBtn) fireEvent.click(skipOpBtn);
+    const skipTutBtn = screen.queryByRole('button', { name: 'スキップしてすぐ遊ぶ' });
+    if (skipTutBtn) fireEvent.click(skipTutBtn);
     expect(screen.getByText('TURN 1')).toBeInTheDocument();
     expect(screen.getByText('1F / 15F')).toBeInTheDocument();
   });

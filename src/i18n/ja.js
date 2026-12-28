@@ -666,12 +666,6 @@ export const ja = {
     win: '制覇',
     loss: '敗北',
   },
-  daily: {
-    modeLabel: '挑戦モード',
-    normalMode: '通常探索',
-    dailyMode: 'デイリー・アビス',
-    score: 'スコア',
-  },
   ascension: {
     heading: '深淵深度（高難易度オプション）',
     badge: '深淵 Lv{level}',
@@ -803,6 +797,7 @@ export const ja = {
     totalTurns: '総ターン数',
     totalDamage: '累計与ダメージ',
     totalBlock: '累計ブロック',
+    score: 'スコア',
     damageSources: 'ダメージソース記録（カード別与ダメージ）',
     noDamageData: '記録されたダメージデータはありません',
     uses: '{count}回使用',
@@ -983,7 +978,6 @@ export const ja = {
     loadoutRelicTitle: '初期持ち込みレリック',
     loadoutRelicLocked: 'クラス Rank 5 または 2回制覇で解放',
     loadoutNone: '持ち込みなし',
-    dailyNote: '※ 公平性のため、デイリー・アビスではクラス育成・初期持ち込み補正は適用されません。',
     endReqLucid: '解放条件：SAN 60 以上（明晰）で 15F を制覇する',
     endReqFrayed: '解放条件：SAN 30〜59（揺らぎ）で 15F を制覇する',
     endReqMadness: '解放条件：SAN 29 以下（狂気）で 15F を制覇する',

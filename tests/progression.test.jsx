@@ -16,7 +16,7 @@ import {
 } from '../src/engine/stats.js';
 
 describe('My Page meta-progression, class ranks, loadouts & ending gallery', () => {
-  it('computes class XP, rank thresholds, and applies progression perks only in Normal mode', () => {
+  it('computes class XP, rank thresholds, and applies progression perks to runs', () => {
     expect(calculateRunXp({ floorReached: 5, victory: false, totalDamageDealt: 100 })).toBe(80);
     expect(getClassRank(0).rank).toBe(1);
     expect(getClassRank(80).rank).toBe(2);
@@ -38,28 +38,16 @@ describe('My Page meta-progression, class ranks, loadouts & ending gallery', () 
     expect(mods.starterSwapCardId).toBe('twin_strike');
     expect(mods.startingRelicId).toBe('silver_key');
 
-    // Normal mode applies rank HP, awakening, starter swap, and starting relic
+    // Run applies rank HP, awakening, starter swap, and starting relic
     const normalRun = createRun({
       playerName: 'Veteran',
       classId: 'warrior',
       seed: 100,
-      mode: 'normal',
       progression: mods,
     });
     expect(normalRun.player.maxHp).toBe(56 + 8);
     expect(normalRun.player.relics).toContain('silver_key');
     expect(normalRun.deck.some((c) => c.cardId === 'twin_strike')).toBe(true);
-
-    // Daily Abyss stays standardized (ignores meta-progression)
-    const dailyRun = createRun({
-      playerName: 'FairDaily',
-      classId: 'warrior',
-      seed: 100,
-      mode: 'daily',
-      progression: mods,
-    });
-    expect(dailyRun.player.maxHp).toBe(56);
-    expect(dailyRun.player.relics).toEqual([]);
   });
 
   it('commits earned XP and stores unlocked endings independently per scenario with legacy migration', () => {

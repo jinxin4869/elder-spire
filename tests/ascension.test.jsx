@@ -54,17 +54,6 @@ describe('Abyss Depth (Ascension Lv0-Lv5) high-difficulty system', () => {
       afterNormalTurn.battle.player.sanity
     );
 
-    // Daily Abyss forces depth 0 for leaderboard fairness
-    const dailyRun = createRun({
-      playerName: 'Daily',
-      classId: 'warrior',
-      seed: 500,
-      mode: 'daily',
-      abyssDepth: 5,
-    });
-    expect(dailyRun.abyssDepth).toBe(0);
-    expect(dailyRun.battle.enemy.strength).toBe(0);
-
     // XP bonus doubles at Depth 5
     const baseXp = calculateRunXp({ floorReached: 15, victory: true, totalDamageDealt: 200, abyssDepth: 0 });
     const depth5Xp = calculateRunXp({ floorReached: 15, victory: true, totalDamageDealt: 200, abyssDepth: 5 });

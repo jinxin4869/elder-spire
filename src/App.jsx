@@ -153,11 +153,7 @@ export default function App() {
 
   const handleStartRunWithOpening = (options) => {
     startRun(options);
-    if (options.mode !== 'daily') {
-      setOpeningScenarioId(options.scenarioId || 'elder_spire');
-    } else {
-      setOpeningScenarioId(null);
-    }
+    setOpeningScenarioId(options.scenarioId || 'elder_spire');
   };
 
   return (
@@ -282,7 +278,6 @@ export default function App() {
                 playerName: run.player.name,
                 classId: run.player.classId,
                 colorTheme: run.player.colorTheme,
-                mode: run.mode || 'normal',
                 scenarioId: run.scenarioId || 'elder_spire',
                 abyssDepth: run.abyssDepth || 0,
               })

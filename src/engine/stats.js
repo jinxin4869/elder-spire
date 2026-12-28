@@ -173,7 +173,6 @@ export function createEmptyLifetimeStats() {
     discoveredCards: [],
     unlockedTitles: [],
     equippedTitle: null,
-    dailyScores: {},
     recentRuns: [],
   };
 }
@@ -217,7 +216,6 @@ export function loadLifetimeStats() {
       lifetimeByCard: parsed.lifetimeByCard || {},
       discoveredCards: parsed.discoveredCards || [],
       unlockedTitles: parsed.unlockedTitles || [],
-      dailyScores: parsed.dailyScores || {},
       recentRuns: parsed.recentRuns || [],
     };
   } catch {
@@ -308,17 +306,9 @@ export function commitRunToLifetime(
     },
   };
 
-  const nextDailyScores = { ...(current.dailyScores || {}) };
-  if (summary.mode === 'daily' && summary.dailyKey && typeof summary.score === 'number') {
-    nextDailyScores[summary.dailyKey] = Math.max(
-      nextDailyScores[summary.dailyKey] || 0,
-      summary.score
-    );
-  }
-
   const xpGained = calculateRunXp(summary);
   const nextClassXp = {
-    ...(current.classXp || { warrior: 0, occultist: 0, warden: 0 }),
+    ...(current.classXp || { warrior: 0, occultist: 0, warden: 0, heretic: 0, detective: 0 }),
     [summary.classId]: (current.classXp?.[summary.classId] || 0) + xpGained,
   };
 
@@ -338,8 +328,7 @@ export function commitRunToLifetime(
     nextScenarioEndings[scenarioId] = [...scenarioSet];
   }
 
-  const clearedDepth =
-    summary.victory && summary.mode !== 'daily' ? clampAbyssDepth(summary.abyssDepth || 0) : 0;
+  const clearedDepth = summary.victory ? clampAbyssDepth(summary.abyssDepth || 0) : 0;
 
   const next = {
     ...current,
@@ -360,7 +349,6 @@ export function commitRunToLifetime(
     classStats: nextClassStats,
     lifetimeByCard: mergedByCard,
     discoveredCards: [...discoveredSet],
-    dailyScores: nextDailyScores,
     recentRuns: [
       {
         playerName: summary.playerName,
@@ -372,7 +360,6 @@ export function commitRunToLifetime(
         floorReached: summary.floorReached,
         totalDamageDealt: summary.totalDamageDealt,
         topCardId: summary.topCardId || null,
-        mode: summary.mode || 'normal',
         score: summary.score ?? null,
         timestamp: Date.now(),
       },
