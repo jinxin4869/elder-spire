@@ -53,7 +53,7 @@ export default function HeaderBar({
   };
 
   return (
-    <header className="header-bar">
+    <header className={`header-bar ${run ? 'is-in-run' : ''}`}>
       <div className="header-left">
         <span className="brand-mark">ELDER SPIRE</span>
         {run && (
@@ -191,7 +191,7 @@ export default function HeaderBar({
         {onToggleBgm && (
           <button
             type="button"
-            className="pixel-btn btn-sm btn-ghost"
+            className="pixel-btn btn-sm btn-ghost header-audio-quick"
             onClick={() => {
               if (!tutorialLocked) onToggleBgm();
             }}
@@ -201,7 +201,7 @@ export default function HeaderBar({
         )}
         <button
           type="button"
-          className="pixel-btn btn-sm btn-ghost"
+          className="pixel-btn btn-sm btn-ghost header-audio-quick"
           onClick={() => {
             if (!tutorialLocked) onToggleMute();
           }}

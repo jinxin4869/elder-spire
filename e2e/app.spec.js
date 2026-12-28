@@ -169,6 +169,27 @@ test.describe('ELDER SPIRE E2E Smoke Suite', () => {
     await expect(page.locator('.battle-screen')).toBeVisible();
     await assertNoHorizontalOverflow(page);
 
+    // On mobile, in-run header stays compact and interactive tap targets meet >= 30px (#162)
+    const isMobile = await page.evaluate(() => window.innerWidth <= 640);
+    if (isMobile) {
+      const headerHeight = await page
+        .locator('.header-bar')
+        .evaluate((el) => el.getBoundingClientRect().height);
+      expect(headerHeight, 'Mobile battle header height too tall').toBeLessThanOrEqual(122);
+
+      const sanHeight = await page
+        .locator('.pill-san-btn')
+        .evaluate((el) => el.getBoundingClientRect().height);
+      expect(sanHeight, 'Mobile SAN button tap height too small').toBeGreaterThanOrEqual(30);
+
+      const dismissBtn = page.locator('.chapter-dismiss-btn');
+      if ((await dismissBtn.count()) > 0) {
+        const dismissRect = await dismissBtn.evaluate((el) => el.getBoundingClientRect());
+        expect(dismissRect.height).toBeGreaterThanOrEqual(30);
+        expect(dismissRect.width).toBeGreaterThanOrEqual(30);
+      }
+    }
+
     // Hover a playable attack card (if present) and verify enemy HP preview appears
     const attackCard = page.locator('.hand-card-slot .card-tile.type-attack:not([disabled])').first();
     if ((await attackCard.count()) > 0) {
