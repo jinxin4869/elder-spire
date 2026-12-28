@@ -652,6 +652,74 @@ export const en = {
       4: 'Lv 4 Elder Pressure: +32% HP, +1 STR (+2 on Bosses), +4 SAN loss on hit (+70% Class XP)',
       5: 'Lv 5 Astral Apex: +40% HP, +2 STR (+3 on Bosses), +6 SAN loss on hit (+100% Class XP)',
     },
+    truthUnlockedBadge: 'Truth Fragment {level} Unlocked',
+    truthLockedBadge: 'Clear to unlock Truth Fragment {level}',
+    lore: {
+      0: {
+        title: 'Surface Observation (Standard)',
+        body: 'Confront the visible anomalies at standard difficulty. Raising Abyss Depth tears the veil thinner and unlocks the "Abyss Truth Archive" connecting all 5 Mythos scenarios.',
+      },
+      1: {
+        title: 'Depth I · Fraying Sea-Fog',
+        body: 'Reality begins to split at the seams, fortifying every creature with alien resilience. The first clue surfaces as to why five distant catastrophes struck under the same stars.',
+      },
+      2: {
+        title: 'Depth II · Dissolving Dream-Border',
+        body: 'The Dreamlands bleed into waking stone, empowering every foe with +1 starting Strength. Ancient murals hint at a single resonance linking Antarctica and Innsmouth.',
+      },
+      3: {
+        title: 'Depth III · Retrograde Constellations',
+        body: 'Non-Euclidean starlight turns every wound into a direct assault on sanity. Field notes converge on one object behind every outbreak: the Shining Trapezohedron.',
+      },
+      4: {
+        title: 'Depth IV · Gaze of the Architect',
+        body: 'Stage Bosses awaken under an unseen observer’s gaze. Innsmouth, Antarctica, Dunwich, Providence, and Kadath begin to look like five facets of a single trial.',
+      },
+      5: {
+        title: 'Depth V · Direct Sight of the Outer Void',
+        body: 'Every mental barrier strips away. Only investigators who conquer Depth 5 unlock the "True Archive" revealing the real nature of ELDER SPIRE.',
+      },
+    },
+  },
+  truthArchive: {
+    tabLabel: 'Abyss Truth ({unlocked}/{total})',
+    intro: 'Clearing Abyss Depth Lv 1 through Lv 5 unlocks 5 forbidden archive fragments revealing the hidden link across all 5 Mythos scenarios.',
+    fragmentBadge: 'Truth Fragment {level} / 5',
+    unlockReq: 'Unlock: Clear Floor 15 of any scenario at Abyss Depth Lv {level}+',
+    newlyUnlocked: 'New Abyss Truth Fragment Unlocked!',
+    trueArchiveTitle: 'TRUE ARCHIVE · Final Abyssal Record',
+    trueArchiveLockedDesc: 'Conquer Abyss Depth Lv 5 to unlock the culminating cinematic scene tying all 5 scenarios together.',
+    trueArchiveUnlockedDesc: 'The final chronicle earned by those who conquered Depth 5. Replay the cinematic sequence anytime.',
+    watchTrueArchive: 'Watch True Archive Scene',
+    fragments: {
+      1: {
+        title: 'Fragment I · Five Synchronized Outbreaks',
+        body: 'Cross-referencing restricted Miskatonic dossiers revealed an impossible coincidence: Innsmouth’s Spire, Antarctica’s Star-City, Sentinel Hill, Federal Hill, and Unknown Kadath all resonated on the exact same astral alignment.',
+      },
+      2: {
+        title: 'Fragment II · Obsidian & Trapezohedron',
+        body: 'Mineral samples from the sunken obsidian spire match the alien crystal of the Shining Trapezohedron sealed in Providence. The Spire is not masonry—it is a vast multi-faceted lens peering from beyond space.',
+      },
+      3: {
+        title: 'Fragment III · The Observed Investigator',
+        body: 'Both the pre-human murals in Antarctica and Whateley’s ciphered diary depict a rune-bearing investigator climbing impossible stairs before you ever set foot in Innsmouth. You were not merely investigating—you were being measured.',
+      },
+      4: {
+        title: 'Fragment IV · Crucible of a Thousand Forms',
+        body: 'Cthulhu’s dream, the Shoggoth revolt, and the gate atop Sentinel Hill were arranged as five mirrors by the Crawling Chaos, Nyarlathotep, to test where mortal reason snaps. The deeper the Abyss, the closer his amusement draws.',
+      },
+      5: {
+        title: 'Fragment V · Reversing the Lens',
+        body: 'Yet the Architect miscalculated. By enduring Depth 5 without breaking, your will seized the resonance of the runes themselves—turning the lens back upon the void. At last, the observed becomes the observer.',
+      },
+    },
+    cinema: {
+      kicker: 'TRUE ARCHIVE · ABYSS DEPTH LV 5 CONQUERED',
+      location: 'Star-Sea of Unknown Kadath · Five-Faceted Corridor',
+      p1: 'At the nadir of Depth 5, the star-charts of five nightmares snap into a single impossible figure. Innsmouth’s brine, Antarctica’s gale, Dunwich’s thunder, and Providence’s blackout were merely five reflections cast by one colossal Trapezohedron: the Elder Spire.',
+      p2: 'Far beyond the onyx throne, the Crawling Chaos pauses his smile. The crucible built to break mortal sanity has instead forged an investigator capable of defying its geometry outright.',
+      p3: 'Your name is now etched into both Miskatonic’s sealed vaults and the drifting nebulae beyond sleep. Even should the Spire rise from the deep again, the lantern of your runes will never go out.',
+    },
   },
   compendium: {
     openBtn: 'Compendium',

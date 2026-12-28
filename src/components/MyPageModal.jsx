@@ -3,6 +3,11 @@ import { resolveCard } from '../data/cards.js';
 import { CLASS_LIST } from '../data/classes.js';
 import { RELIC_IDS, RELICS } from '../data/relics.js';
 import { DEFAULT_SCENARIO_ID, SCENARIO_LIST } from '../data/scenarios.js';
+import {
+  ABYSS_TRUTH_LEVELS,
+  getUnlockedTruthFragments,
+  isTrueArchiveUnlocked,
+} from '../engine/ascension.js';
 import { resolveCardArtIcon } from '../engine/cardText.js';
 import {
   ENDING_IDS,
@@ -32,6 +37,7 @@ export default function MyPageModal({
   onUpdateLoadout,
   onUpdateProfileName,
   onReplayEnding,
+  onReplayTrueArchive,
   onOpenAnalytics,
   onOpenCompendium,
   onOpenTitles,
@@ -84,6 +90,8 @@ export default function MyPageModal({
   const activeScenarioUnlocked = new Set(
     endingProgress.byScenario[selectedEndingScenario] || []
   );
+  const unlockedTruths = new Set(getUnlockedTruthFragments(lifetimeStats));
+  const trueArchiveReady = isTrueArchiveUnlocked(lifetimeStats);
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
@@ -121,6 +129,21 @@ export default function MyPageModal({
               {t(lang, 'mypage.tabEndings', {
                 unlocked: endingProgress.totalUnlocked,
                 total: endingProgress.totalPossible,
+              })}
+            </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'truth'}
+            className={`pixel-btn btn-sm icon-label ${tab === 'truth' ? 'btn-primary' : 'btn-ghost'}`}
+            onClick={() => setTab('truth')}
+          >
+            <PixelIcon name="eye" size={13} />
+            <span>
+              {t(lang, 'truthArchive.tabLabel', {
+                unlocked: unlockedTruths.size,
+                total: ABYSS_TRUTH_LEVELS.length,
               })}
             </span>
           </button>
@@ -399,6 +422,64 @@ export default function MyPageModal({
                 );
               })}
             </ul>
+          </section>
+        )}
+
+        {tab === 'truth' && (
+          <section className="mypage-section">
+            <p className="pile-note">{t(lang, 'truthArchive.intro')}</p>
+            <ul className="truth-fragment-list">
+              {ABYSS_TRUTH_LEVELS.map((lv) => {
+                const unlocked = unlockedTruths.has(lv);
+                return (
+                  <li
+                    key={lv}
+                    className={`truth-fragment-card ${unlocked ? 'is-unlocked' : 'is-locked'}`}
+                  >
+                    <div className="truth-fragment-head">
+                      <span className="icon-label">
+                        <PixelIcon name={unlocked ? 'eye' : 'lock'} size={14} />
+                        <strong>{t(lang, 'truthArchive.fragmentBadge', { level: lv })}</strong>
+                      </span>
+                      <span className="truth-fragment-title">
+                        {unlocked ? t(lang, `truthArchive.fragments.${lv}.title`) : '???'}
+                      </span>
+                    </div>
+                    <p className="truth-fragment-body">
+                      {unlocked
+                        ? t(lang, `truthArchive.fragments.${lv}.body`)
+                        : t(lang, 'truthArchive.unlockReq', { level: lv })}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className={`truth-cinema-card ${trueArchiveReady ? 'is-unlocked' : 'is-locked'}`}>
+              <div className="truth-fragment-head">
+                <span className="icon-label">
+                  <PixelIcon name={trueArchiveReady ? 'stars' : 'lock'} size={15} />
+                  <strong>{t(lang, 'truthArchive.trueArchiveTitle')}</strong>
+                </span>
+              </div>
+              <p className="truth-fragment-body">
+                {trueArchiveReady
+                  ? t(lang, 'truthArchive.trueArchiveUnlockedDesc')
+                  : t(lang, 'truthArchive.trueArchiveLockedDesc')}
+              </p>
+              {trueArchiveReady && onReplayTrueArchive && (
+                <div className="ending-gallery-actions">
+                  <button
+                    type="button"
+                    className="pixel-btn btn-sm btn-primary icon-label"
+                    onClick={onReplayTrueArchive}
+                  >
+                    <PixelIcon name="stars" size={12} />
+                    <span>{t(lang, 'truthArchive.watchTrueArchive')}</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </section>
         )}
 

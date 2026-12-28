@@ -13,7 +13,9 @@ export default function ResultScreen({
   lang,
   run,
   newlyUnlockedTitles = [],
+  newlyUnlockedTruthLevels = [],
   xpGained = 0,
+  onOpenTrueArchive = null,
   onRetry,
   onBackToTitle,
 }) {
@@ -97,6 +99,37 @@ export default function ResultScreen({
               })}
             </p>
           </section>
+        )}
+
+        {newlyUnlockedTruthLevels.length > 0 && (
+          <div className="unlocked-truth-banner" role="status">
+            <strong className="icon-label">
+              <PixelIcon name="eye" size={15} />
+              <span>{t(lang, 'truthArchive.newlyUnlocked')}</span>
+            </strong>
+            <ul className="unlocked-truth-list">
+              {newlyUnlockedTruthLevels.map((lv) => (
+                <li key={lv}>
+                  <strong>
+                    Lv {lv} · {t(lang, `truthArchive.fragments.${lv}.title`)}
+                  </strong>
+                  <span>{t(lang, `truthArchive.fragments.${lv}.body`)}</span>
+                </li>
+              ))}
+            </ul>
+            {newlyUnlockedTruthLevels.includes(5) && onOpenTrueArchive && (
+              <div className="unlocked-truth-actions">
+                <button
+                  type="button"
+                  className="pixel-btn btn-sm btn-primary icon-label"
+                  onClick={onOpenTrueArchive}
+                >
+                  <PixelIcon name="stars" size={13} />
+                  <span>{t(lang, 'truthArchive.watchTrueArchive')}</span>
+                </button>
+              </div>
+            )}
+          </div>
         )}
 
         {newlyUnlockedTitles.length > 0 && (

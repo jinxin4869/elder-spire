@@ -356,6 +356,30 @@ export default function TitleScreen({
               {t(lang, `ascension.levels.${effectiveDepth}`)}
             </p>
           )}
+          <div className="abyss-depth-lore-box">
+            <div className="abyss-depth-lore-head">
+              <span className="icon-label">
+                <PixelIcon name="eye" size={12} />
+                <strong>{t(lang, `ascension.lore.${effectiveDepth}.title`)}</strong>
+              </span>
+              {effectiveDepth > 0 && (
+                <span
+                  className={`abyss-truth-chip ${
+                    (lifetimeStats.maxAbyssDepthCleared || 0) >= effectiveDepth
+                      ? 'is-cleared'
+                      : 'is-unclaimed'
+                  }`}
+                >
+                  {(lifetimeStats.maxAbyssDepthCleared || 0) >= effectiveDepth
+                    ? t(lang, 'ascension.truthUnlockedBadge', { level: effectiveDepth })
+                    : t(lang, 'ascension.truthLockedBadge', { level: effectiveDepth })}
+                </span>
+              )}
+            </div>
+            <p className="abyss-depth-lore-body">
+              {t(lang, `ascension.lore.${effectiveDepth}.body`)}
+            </p>
+          </div>
         </div>
 
         <div className="start-action">
