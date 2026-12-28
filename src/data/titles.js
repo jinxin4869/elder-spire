@@ -80,4 +80,14 @@ export const TITLES = [
     icon: 'crown',
     check: (stats) => (stats.totalClears || 0) >= 5,
   },
+  {
+    id: 'heretic_martyr',
+    icon: 'flame',
+    check: (stats) => (stats.classClears?.heretic || 0) >= 1,
+  },
+  {
+    id: 'master_detective',
+    icon: 'eye',
+    check: (stats) => (stats.classClears?.detective || 0) >= 1,
+  },
 ];

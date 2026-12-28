@@ -26,7 +26,7 @@ describe('Card Compendium', () => {
     expect(progress.total).toBeGreaterThan(20);
 
     const ultimates = buildCompendiumEntries(lifetime, 'ultimate');
-    expect(ultimates).toHaveLength(3);
+    expect(ultimates).toHaveLength(5);
     expect(ultimates.every((e) => !e.discovered)).toBe(true);
   });
 

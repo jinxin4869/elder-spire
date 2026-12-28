@@ -1,6 +1,15 @@
 import { CARDS } from '../data/cards.js';
 
-export const COMPENDIUM_FILTERS = ['all', 'warrior', 'occultist', 'warden', 'shared', 'ultimate'];
+export const COMPENDIUM_FILTERS = [
+  'all',
+  'warrior',
+  'occultist',
+  'warden',
+  'heretic',
+  'detective',
+  'shared',
+  'ultimate',
+];
 
 export function buildCompendiumEntries(lifetimeStats, filter = 'all') {
   const discoveredSet = new Set(lifetimeStats?.discoveredCards || []);

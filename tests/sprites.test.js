@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOSS_SPRITES as BOSS_SPRITE_MAP, getSpriteFrames, SPRITES } from '../src/data/sprites.js';
 
-const HERO_SPRITES = ['warrior', 'occultist', 'warden'];
+const HERO_SPRITES = ['warrior', 'occultist', 'warden', 'heretic', 'detective'];
 const BOSS_SPRITES = Object.keys(BOSS_SPRITE_MAP);
 const REQUIRED_MOTIONS = ['idle', 'attack', 'defend', 'hit'];
 

@@ -185,6 +185,46 @@ function UltAegisEffect() {
   );
 }
 
+function UltChoirEffect() {
+  return (
+    <svg
+      className="vfx-item vfx-ult-choir"
+      data-testid="vfx-ult-choir"
+      viewBox="0 0 24 24"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
+      <rect x="8" y="1" width="8" height="2" fill="#fb7185" />
+      <rect x="4" y="4" width="16" height="2" fill="#e11d48" />
+      <rect x="2" y="8" width="20" height="8" fill="#9f1239" />
+      <rect x="6" y="10" width="12" height="4" fill="#fef08a" />
+      <rect x="10" y="9" width="4" height="6" fill="#ffffff" />
+      <rect x="4" y="18" width="16" height="2" fill="#e11d48" />
+      <rect x="8" y="21" width="8" height="2" fill="#fb7185" />
+    </svg>
+  );
+}
+
+function UltDeductionEffect() {
+  return (
+    <svg
+      className="vfx-item vfx-ult-deduction"
+      data-testid="vfx-ult-deduction"
+      viewBox="0 0 24 24"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
+      <rect x="11" y="1" width="2" height="22" fill="#38bdf8" />
+      <rect x="1" y="11" width="22" height="2" fill="#38bdf8" />
+      <rect x="6" y="6" width="12" height="2" fill="#fef08a" />
+      <rect x="6" y="16" width="12" height="2" fill="#fef08a" />
+      <rect x="6" y="6" width="2" height="12" fill="#fef08a" />
+      <rect x="16" y="6" width="2" height="12" fill="#fef08a" />
+      <rect x="10" y="10" width="4" height="4" fill="#ffffff" />
+    </svg>
+  );
+}
+
 export default function BattleVfx({ effects = [] }) {
   if (!effects.length) return null;
 
@@ -204,6 +244,8 @@ export default function BattleVfx({ effects = [] }) {
           if (fx.kind === 'ult_cleave') return <UltCleaveEffect key={key} />;
           if (fx.kind === 'ult_starfall') return <UltStarfallEffect key={key} />;
           if (fx.kind === 'ult_aegis') return <UltAegisEffect key={key} />;
+          if (fx.kind === 'ult_choir') return <UltChoirEffect key={key} />;
+          if (fx.kind === 'ult_deduction') return <UltDeductionEffect key={key} />;
           return null;
         });
       })}
