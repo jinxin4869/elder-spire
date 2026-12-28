@@ -1,6 +1,6 @@
 # ELDER SPIRE
 
-> A **2D pixel-art Cthulhu Mythos turn-based roguelike deck-builder** built with **pure JavaScript (ES2022) + React 19 + Vite 6 + GSAP + Tone.js**, featuring **13 high-detail dark-fantasy motion-comic WebP illustrations**, **6-track SAN-reactive gothic BGM**, mobile portrait UX, and zero external audio files.
+> A **2D pixel-art Cthulhu Mythos turn-based roguelike deck-builder** built with **pure JavaScript (ES2022) + React 19 + Vite 6 + GSAP + Tone.js**, featuring **13 high-detail dark-fantasy motion-comic WebP illustrations**, **14-track 5-scenario SAN-reactive gothic BGM**, Playwright E2E CI, mobile portrait UX, and zero external audio files.
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=fff)](https://elder-spire.vercel.app)
 [![CI](https://github.com/jinxin4869/elder-spire/actions/workflows/ci.yml/badge.svg)](https://github.com/jinxin4869/elder-spire/actions/workflows/ci.yml)
@@ -9,7 +9,8 @@
 ![Vite](https://img.shields.io/badge/Vite-6-646cff?logo=vite&logoColor=fff)
 ![GSAP](https://img.shields.io/badge/GSAP-3-88ce02?logo=greensock&logoColor=000)
 ![Tone.js](https://img.shields.io/badge/Tone.js-15-ff4f8b?logoColor=fff)
-![Vitest](https://img.shields.io/badge/Tests-48_files_%2F_162_passed-6e9f18?logo=vitest&logoColor=fff)
+![Vitest](https://img.shields.io/badge/Tests-48_files_%2F_164_passed-6e9f18?logo=vitest&logoColor=fff)
+![Playwright](https://img.shields.io/badge/E2E-Playwright_Desktop_%2B_Mobile-2ead33?logo=playwright&logoColor=fff)
 
 **Play Now:** [https://elder-spire.vercel.app](https://elder-spire.vercel.app)
 
@@ -89,7 +90,8 @@ src/
 ├── hooks/            # Stateful orchestration hooks (useGameRun, useBattleCinematics, useModals)
 ├── i18n/             # Full JP / EN localization dictionaries with automated coverage tests
 └── styles/           # Design tokens + modular role-based stylesheets (tokens, base, title, battle, cinematics, modals)
-tests/                # 48 Vitest suites / 162 tests (pure engine unit tests + Testing Library UI integration tests)
+tests/                # 48 Vitest suites / 164 tests (pure engine unit tests + Testing Library UI integration tests)
+e2e/                  # Playwright Chromium E2E suite (Desktop 1280x800 + Mobile 390x844, unmuted BGM verification)
 ```
 
 ---
@@ -103,7 +105,8 @@ npm run dev
 
 ### Scripts
 - `npm run dev` — Start local Vite dev server
-- `npm test` — Run all 48 Vitest suites (162 tests)
+- `npm test` — Run all 48 Vitest suites (164 tests)
+- `npm run test:e2e` — Run Playwright Chromium E2E tests (Desktop + Mobile)
 - `npm run lint` — Run ESLint checks (0 errors / 0 warnings)
 - `npm run build` — Create production bundle in `dist/`
 
