@@ -137,6 +137,9 @@ export const en = {
     endTurnConfirm: 'Energy Left — Click Again [E]',
     awakening: 'AWAKENING',
     awakeningReady: 'MAX! ULTIMATE READY',
+    bossDreadTag: 'DREAD -40%',
+    bossDreadTitle: 'Mythos Dread (Boss Battle)',
+    bossDreadDesc: 'Overwhelming eldritch dread slows Awakening charge to 60% (-40%) during Boss fights.',
     forecastLabel: 'Incoming damage forecast',
     forecastBlocked: 'BLOCKED!',
     forecastPierce: '-{damage} HP',
@@ -406,8 +409,8 @@ export const en = {
     },
     tooltip: {
       lucid: 'Mind is steady (normal state)',
-      frayed: 'Low SAN: +5 bonus Awakening gauge per card played',
-      madness: 'Madness: +10 Awakening & +1 start STR, but +2 dread damage when hit',
+      frayed: 'Low SAN: +3 bonus Awakening gauge per card played',
+      madness: 'Madness: +6 Awakening & +1 start STR, but +2 dread damage when hit',
     },
   },
   sanityModal: {
@@ -435,15 +438,15 @@ export const en = {
       awakening: {
         label: 'Awakening',
         heading: 'Awakening Gauge & 0-Cost Ultimates',
-        p1: 'Playing cards (+15) and taking HP damage (+20) charges your Awakening Gauge. At 100%, your class-specific 0-cost Ultimate manifests in your hand.',
-        p2: 'Unused Ultimate cards stay retained in your hand across turns so you can save them for key bursts or boss finishers.',
+        p1: 'Playing cards (+12, halved for 0-cost) and taking HP hits (+15) charges your Awakening Gauge. Half of your remaining gauge carries over to the next fight.',
+        p2: 'During 5F / 10F / 15F Boss battles, Mythos Dread slows Awakening charge to 60% (-40%). Unused Ultimates stay retained across turns for decisive moments.',
         p3: 'Defeating Stage Bosses on 5F and 10F restores 25% Max HP and awards a passive Mythos Relic.',
       },
       sanity: {
         label: 'SAN & Ends',
         heading: 'SAN (Sanity) & 3 Ending Routes',
         p1: 'Staying Lucid (60-100 SAN) offers steady combat and leads to the orthodox Ending A upon clearing Floor 15.',
-        p2: 'Frayed (30-59 SAN) grants +5 Awakening per card (Ending B); Madness (0-29 SAN) grants +10 Awakening & +1 start STR at the cost of +2 recoil damage when hit (Secret Ending C).',
+        p2: 'Frayed (30-59 SAN) grants +3 Awakening per card (Ending B); Madness (0-29 SAN) grants +6 Awakening & +1 start STR at the cost of +2 recoil damage when hit (Secret Ending C).',
         p3: 'Click the SAN badge in the header anytime to review your projected ending route, forbidden SAN-cost cards, and restoration options.',
       },
       controls: {
@@ -488,7 +491,7 @@ export const en = {
     },
     step4: {
       title: '4. Charge Awakening for Your Ultimate',
-      body: 'Playing cards (+15) and taking HP hits (+20) fills the golden Awakening Gauge. At 100%, a 0-cost class Ultimate manifests in your hand and stays retained across turns.',
+      body: 'Playing cards (+12, half for 0-cost) and taking HP hits (+15) fills Awakening, carrying half into the next battle. Boss fights apply Mythos Dread (-40% charge), so save your Ultimate for key turns.',
     },
     step5: {
       title: '5. Press End Turn When Ready',

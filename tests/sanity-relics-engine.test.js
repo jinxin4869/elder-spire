@@ -29,8 +29,8 @@ describe('sanity engine module', () => {
     expect(getSanityTier(29)).toBe('madness');
 
     expect(getAwakeningPlayBonus(60)).toBe(0);
-    expect(getAwakeningPlayBonus(59)).toBe(5);
-    expect(getAwakeningPlayBonus(29)).toBe(10);
+    expect(getAwakeningPlayBonus(59)).toBe(3);
+    expect(getAwakeningPlayBonus(29)).toBe(6);
 
     expect(getSanityStartStrengthBonus(60)).toBe(0);
     expect(getSanityStartStrengthBonus(30)).toBe(0);

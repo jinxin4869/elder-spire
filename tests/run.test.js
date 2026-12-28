@@ -110,4 +110,17 @@ describe('tower run progression', () => {
     expect(defeated.outcome).toBe('defeat');
     expect(defeated.player.hp).toBe(0);
   });
+
+  it('carries over half of remaining Awakening gauge between battles (#103)', () => {
+    const rng = createRng(808);
+    const run = createRun({ playerName: 'DreadTest', classId: 'warrior', seed: 808 });
+    const highAwakeningBattle = {
+      ...run.battle,
+      player: { ...run.battle.player, awakening: 81 },
+    };
+
+    const afterWin = handleBattleVictory(run, highAwakeningBattle, run.stats, rng);
+    expect(afterWin.screen).toBe('reward');
+    expect(afterWin.player.awakening).toBe(40);
+  });
 });

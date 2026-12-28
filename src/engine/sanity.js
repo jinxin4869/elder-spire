@@ -18,8 +18,8 @@ export function getSanityTier(sanity = MAX_SANITY) {
 
 export function getAwakeningPlayBonus(sanity = MAX_SANITY) {
   const tier = getSanityTier(sanity);
-  if (tier === 'madness') return 10;
-  if (tier === 'frayed') return 5;
+  if (tier === 'madness') return 6;
+  if (tier === 'frayed') return 3;
   return 0;
 }
 

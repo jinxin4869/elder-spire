@@ -27,8 +27,38 @@ import {
 } from './stats.js';
 
 export const AWAKENING_MAX = 100;
-export const AWAKENING_ON_PLAY = 15;
-export const AWAKENING_ON_HIT = 20;
+export const AWAKENING_ON_PLAY = 12;
+export const AWAKENING_ON_HIT = 15;
+export const BOSS_DREAD_AWAKENING_MULT = 0.6;
+
+/**
+ * Computes Awakening gauge gained from playing a non-ultimate card.
+ * 0-cost cards grant half charge; Boss fights apply Mythos Dread (60% rate).
+ */
+export function computeCardAwakeningGain({
+  cost = 1,
+  sanity = MAX_SANITY,
+  isBoss = false,
+} = {}) {
+  const raw = AWAKENING_ON_PLAY + getAwakeningPlayBonus(sanity);
+  const costAdjusted = cost === 0 ? Math.floor(raw / 2) : raw;
+  return isBoss ? Math.floor(costAdjusted * BOSS_DREAD_AWAKENING_MULT) : costAdjusted;
+}
+
+/**
+ * Computes Awakening gauge gained when taking unblocked HP damage.
+ */
+export function computeHitAwakeningGain({ isBoss = false } = {}) {
+  return isBoss ? Math.floor(AWAKENING_ON_HIT * BOSS_DREAD_AWAKENING_MULT) : AWAKENING_ON_HIT;
+}
+
+/**
+ * Computes explicit card-effect Awakening gain (e.g. Madness Channel) with Boss Dread applied.
+ */
+export function computeCardEffectAwakeningGain(amount, isBoss = false) {
+  const base = Math.max(0, amount || 0);
+  return isBoss ? Math.floor(base * BOSS_DREAD_AWAKENING_MULT) : base;
+}
 
 // Re-exported from sanity.js for backward-compatible imports
 export { MAX_SANITY, getSanityTier, getAwakeningPlayBonus };
@@ -290,7 +320,8 @@ export function playCard(battle, cardUid, runStats, rng = Math.random) {
     events.push({ type: 'player_san_loss', amount: effects.sanCost });
   }
   if (effects.awakening) {
-    nextPlayer.awakening = Math.min(AWAKENING_MAX, nextPlayer.awakening + effects.awakening);
+    const effectGain = computeCardEffectAwakeningGain(effects.awakening, nextEnemy.isBoss);
+    nextPlayer.awakening = Math.min(AWAKENING_MAX, nextPlayer.awakening + effectGain);
   }
   if (effects.draw) {
     const drawn = drawCards(
@@ -328,9 +359,13 @@ export function playCard(battle, cardUid, runStats, rng = Math.random) {
     };
   }
 
-  // 5. Charge Awakening Gauge on non-ultimate plays (accelerated at low SAN)
+  // 5. Charge Awakening Gauge on non-ultimate plays (half for 0-cost, slowed by Boss Dread)
   if (card.type !== 'ultimate') {
-    const gain = AWAKENING_ON_PLAY + getAwakeningPlayBonus(nextPlayer.sanity);
+    const gain = computeCardAwakeningGain({
+      cost: card.cost,
+      sanity: nextPlayer.sanity,
+      isBoss: nextEnemy.isBoss,
+    });
     nextPlayer = {
       ...nextPlayer,
       awakening: Math.min(AWAKENING_MAX, nextPlayer.awakening + gain),
@@ -424,7 +459,8 @@ export function endPlayerTurn(battle, runStats, rng = Math.random) {
       nextPlayer = outcome.target;
       if (outcome.hpDamage > 0) {
         nextStats = recordDamageTaken(nextStats, outcome.hpDamage);
-        nextPlayer.awakening = Math.min(AWAKENING_MAX, nextPlayer.awakening + AWAKENING_ON_HIT);
+        const hitGain = computeHitAwakeningGain({ isBoss: nextEnemy.isBoss });
+        nextPlayer.awakening = Math.min(AWAKENING_MAX, nextPlayer.awakening + hitGain);
         const sanityPenalty = applySanityHitPenalty(nextPlayer, nextEnemy.isBoss);
         nextPlayer = sanityPenalty.player;
         const depthMod = getAbyssDepthModifiers(battle.abyssDepth || 0);

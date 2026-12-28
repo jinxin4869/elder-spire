@@ -138,20 +138,24 @@ export function handleBattleVictory(run, battle, stats, rng = Math.random) {
 
   let stageClearHeal = 0;
   let newRelicId = null;
-  let healedPlayer = updatedPlayer;
+  // Carry over half of the remaining Awakening Gauge into the next encounter
+  let healedPlayer = {
+    ...updatedPlayer,
+    awakening: Math.floor((updatedPlayer.awakening || 0) / 2),
+  };
 
   // Stage Boss clear restores 25% max HP and grants a new Mythos Relic
   if (getFloorType(run.floor) === 'boss') {
-    const healAmount = Math.round(updatedPlayer.maxHp * 0.25);
-    const nextHp = Math.min(updatedPlayer.maxHp, updatedPlayer.hp + healAmount);
-    stageClearHeal = nextHp - updatedPlayer.hp;
+    const healAmount = Math.round(healedPlayer.maxHp * 0.25);
+    const nextHp = Math.min(healedPlayer.maxHp, healedPlayer.hp + healAmount);
+    stageClearHeal = nextHp - healedPlayer.hp;
 
-    newRelicId = pickBossDropRelic(updatedPlayer.relics, run.scenarioId, rng);
+    newRelicId = pickBossDropRelic(healedPlayer.relics, run.scenarioId, rng);
 
     healedPlayer = {
-      ...updatedPlayer,
+      ...healedPlayer,
       hp: nextHp,
-      relics: newRelicId ? [...(updatedPlayer.relics || []), newRelicId] : updatedPlayer.relics || [],
+      relics: newRelicId ? [...(healedPlayer.relics || []), newRelicId] : healedPlayer.relics || [],
     };
   }
 
