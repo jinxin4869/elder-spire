@@ -10,7 +10,7 @@ const KEYWORD_TONES = {
   筋力: 'strength',
   弱体: 'weak',
   回復: 'heal',
-  廃棄: 'exhaust',
+  使い捨て: 'exhaust',
   毒: 'poison',
   SAN: 'sanity',
   覚醒: 'energy',
@@ -28,7 +28,7 @@ const KEYWORD_TONES = {
 };
 
 const KEYWORD_REGEX =
-  /(ダメージ|シールド|エナジー|筋力|弱体|回復|廃棄|覚醒|毒|\b(?:damage|Block|Energy|STR|Weak|Heal|HP|Exhaust|Poison|SAN|Awakening)\b)/g;
+  /(ダメージ|シールド|エナジー|筋力|弱体|回復|使い捨て|覚醒|毒|\b(?:damage|Block|Energy|STR|Weak|Heal|HP|Exhaust|Poison|SAN|Awakening)\b)/g;
 
 /**
  * Selects an 8x8 pixel-art icon key that visually represents a card's primary role.
