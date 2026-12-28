@@ -1,10 +1,15 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import CardView from '../src/components/CardView.jsx';
-import { CARDS } from '../src/data/cards.js';
+import { CARDS, resolveCard } from '../src/data/cards.js';
 import { PIXEL_ICONS } from '../src/data/icons.js';
-import { resolveCardArtIcon, tokenizeCardDescription } from '../src/engine/cardText.js';
+import {
+  buildCardDescParams,
+  resolveCardArtIcon,
+  tokenizeCardDescription,
+} from '../src/engine/cardText.js';
 import { createCardInstance } from '../src/engine/deck.js';
+import { t } from '../src/i18n/index.js';
 
 describe('CardView UI & keyword highlighting', () => {
   it('resolves a valid 8x8 pixel icon for every card in CARDS', () => {
@@ -68,5 +73,22 @@ describe('CardView UI & keyword highlighting', () => {
     expect(ultBtn).toHaveClass('type-ultimate', 'rarity-ultimate');
     expect(container.querySelector('.card-art-frame svg[data-icon="sparkle"]')).toBeInTheDocument();
     expect(container.querySelector('.kw-block')).toHaveTextContent('Block');
+  });
+
+  it('interpolates all placeholders (including sanRestore) cleanly for every card in JP and EN (#127)', () => {
+    for (const cardId of Object.keys(CARDS)) {
+      for (const upgraded of [false, true]) {
+        const resolved = resolveCard({ cardId, upgraded });
+        for (const lang of ['ja', 'en']) {
+          const desc = t(lang, `cards.${cardId}.desc`, buildCardDescParams(resolved));
+          expect(desc, `${cardId} (${upgraded ? '+' : 'base'}, ${lang})`).not.toMatch(/\{[a-zA-Z0-9_]+\}/);
+        }
+      }
+    }
+
+    const { container } = render(
+      <CardView cardInstance={createCardInstance('absolution_vow', true)} lang="ja" />
+    );
+    expect(container.querySelector('.card-desc')).toHaveTextContent('シールド14、HP9・SAN+22回復。（使い捨て）');
   });
 });

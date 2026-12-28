@@ -9,7 +9,7 @@ import {
   getTruthFragmentCopyKeys,
   isTrueArchiveUnlocked,
 } from '../engine/ascension.js';
-import { resolveCardArtIcon } from '../engine/cardText.js';
+import { buildCardDescParams, resolveCardArtIcon } from '../engine/cardText.js';
 import {
   ENDING_IDS,
   getEndingCopyKeys,
@@ -70,7 +70,7 @@ export default function MyPageModal({
       icon: resolveCardArtIcon(resolved),
       title: t(lang, `cards.${cardId}.name`),
       badge: `${resolved.cost} ${t(lang, 'battle.energy')}`,
-      desc: t(lang, `cards.${cardId}.desc`, resolved.effects),
+      desc: t(lang, `cards.${cardId}.desc`, buildCardDescParams(resolved)),
       rect: el?.getBoundingClientRect?.() || null,
     });
   };
