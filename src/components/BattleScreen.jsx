@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { sfx } from '../audio/sfx.js';
 import { resolveCard } from '../data/cards.js';
 import {
+  calculateEnemyHpPreview,
   calculateIncomingDamageForecast,
   hasPlayableCardInHand,
   summarizeBattleEvents,
@@ -113,20 +114,51 @@ function EnemyIntent({ lang, enemy }) {
   return null;
 }
 
-function HpBar({ hp, maxHp, block, color = 'player' }) {
-  const pct = Math.max(0, Math.min(100, Math.round((hp / maxHp) * 100)));
+function HpBar({ hp, maxHp, block, color = 'player', preview = null, lang = 'ja' }) {
+  const safeMax = Math.max(1, maxHp || 1);
+  const pct = Math.max(0, Math.min(100, Math.round((hp / safeMax) * 100)));
+  const hasHpLoss = Boolean(preview && preview.hpDamage > 0);
+  const projectedPct = hasHpLoss
+    ? Math.max(0, Math.min(pct, Math.round((preview.projectedHp / safeMax) * 100)))
+    : pct;
+  const lossPct = hasHpLoss ? Math.max(0, pct - projectedPct) : 0;
+  const hasBlockPreview = Boolean(preview && preview.blocked > 0);
+
   return (
-    <div className="hp-wrap">
-      <div className={`hp-bar hp-${color}`}>
-        <div className="hp-fill" style={{ width: `${pct}%` }} />
-        <span className="hp-text">
-          {hp} / {maxHp}
-        </span>
+    <div className={`hp-wrap ${preview ? 'has-hp-preview' : ''}`}>
+      <div className="hp-bar-column">
+        {preview && (
+          <span
+            className={`hp-preview-chip ${
+              preview.isLethal ? 'is-lethal' : preview.hpDamage === 0 ? 'is-blocked' : ''
+            }`}
+            data-testid="enemy-hp-preview-chip"
+          >
+            {preview.isLethal
+              ? t(lang, 'battle.previewLethal', { damage: preview.hpDamage })
+              : preview.hpDamage > 0
+                ? t(lang, 'battle.previewDamage', { damage: preview.hpDamage })
+                : t(lang, 'battle.previewBlocked', { damage: preview.blocked })}
+          </span>
+        )}
+        <div className={`hp-bar hp-${color} ${preview?.isLethal ? 'is-lethal-preview' : ''}`}>
+          <div className="hp-fill" style={{ width: `${projectedPct}%` }} />
+          {lossPct > 0 && (
+            <div
+              className="hp-fill-preview"
+              data-testid="enemy-hp-preview-bar"
+              style={{ left: `${projectedPct}%`, width: `${lossPct}%` }}
+            />
+          )}
+          <span className="hp-text">
+            {hasHpLoss ? `${hp} → ${preview.projectedHp} / ${maxHp}` : `${hp} / ${maxHp}`}
+          </span>
+        </div>
       </div>
       {block > 0 && (
-        <span className="block-badge icon-label">
+        <span className={`block-badge icon-label ${hasBlockPreview ? 'is-block-preview' : ''}`}>
           <PixelIcon name="shield" size={13} />
-          <span>{block}</span>
+          <span>{hasBlockPreview ? `${block}→${preview.remainingBlock}` : block}</span>
         </span>
       )}
     </div>
@@ -278,6 +310,7 @@ export default function BattleScreen({
   const [endTurnArmed, setEndTurnArmed] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
   const [battleLog, setBattleLog] = useState([]);
+  const [hoveredCardUid, setHoveredCardUid] = useState(null);
 
   const showChapterNote =
     isStageOpeningFloor(floor) && turn === 1 && dismissedChapter !== stage.key;
@@ -285,11 +318,21 @@ export default function BattleScreen({
   const hasUltimateInHand = hand.some((c) => resolveCard(c).type === 'ultimate');
   const damageForecast = calculateIncomingDamageForecast(enemy, player);
   const hasPlayableCard = hasPlayableCardInHand(hand, player.energy);
+  const hoveredCard =
+    !tutorialLocked && hoveredCardUid
+      ? hand.find((c) => c.uid === hoveredCardUid) || null
+      : null;
+  const hoveredPlayable = hoveredCard ? player.energy >= resolveCard(hoveredCard).cost : false;
+  const enemyHpPreview =
+    hoveredCard && hoveredPlayable
+      ? calculateEnemyHpPreview(hoveredCard, player, enemy)
+      : null;
 
   // Reset Battle Log when entering a new floor/enemy encounter
   useEffect(() => {
     setBattleLog([]);
     setEndTurnArmed(false);
+    setHoveredCardUid(null);
   }, [floor, enemy.id]);
 
   // Append newly generated combat events into the collapsible battle log
@@ -302,6 +345,7 @@ export default function BattleScreen({
   // Reset End-Turn confirmation whenever player plays a card, turn changes, or no playable cards remain
   useEffect(() => {
     setEndTurnArmed(false);
+    setHoveredCardUid(null);
   }, [turn, player.energy, hand.length]);
 
   const requestEndTurn = useCallback(() => {
@@ -471,7 +515,14 @@ export default function BattleScreen({
               </span>
             )}
           </div>
-          <HpBar hp={enemy.hp} maxHp={enemy.maxHp} block={enemy.block} color="enemy" />
+          <HpBar
+            hp={enemy.hp}
+            maxHp={enemy.maxHp}
+            block={enemy.block}
+            color="enemy"
+            preview={enemyHpPreview}
+            lang={lang}
+          />
           <StatusRow
             entity={enemy}
             lang={lang}
@@ -646,6 +697,18 @@ export default function BattleScreen({
               key={`${floor}-${turn}-${cardInst.uid}`}
               className="hand-card-slot"
               style={{ '--deal-delay': `${Math.min(idx, 7) * 45}ms` }}
+              onMouseEnter={() => {
+                if (!tutorialLocked && playable) setHoveredCardUid(cardInst.uid);
+              }}
+              onMouseLeave={() => {
+                setHoveredCardUid((prev) => (prev === cardInst.uid ? null : prev));
+              }}
+              onFocus={() => {
+                if (!tutorialLocked && playable) setHoveredCardUid(cardInst.uid);
+              }}
+              onBlur={() => {
+                setHoveredCardUid((prev) => (prev === cardInst.uid ? null : prev));
+              }}
             >
               <CardView
                 cardInstance={cardInst}
@@ -656,6 +719,7 @@ export default function BattleScreen({
                 onClick={() => {
                   if (!tutorialLocked) {
                     setEndTurnArmed(false);
+                    setHoveredCardUid(null);
                     onPlayCard(cardInst.uid);
                   }
                 }}

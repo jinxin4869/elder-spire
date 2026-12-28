@@ -6,7 +6,7 @@
  */
 
 import { resolveCard } from '../data/cards.js';
-import { calculateAttackDamage } from './combat.js';
+import { calculateAttackDamage, previewCardDamage } from './combat.js';
 
 const ATTACK_INTENT_KINDS = new Set([
   'attack',
@@ -42,6 +42,45 @@ export function calculateIncomingDamageForecast(enemy, player) {
     unblocked,
     isFullyBlocked: unblocked === 0,
     isLethal: unblocked > 0 && unblocked >= currentHp,
+  };
+}
+
+/**
+ * Computes projected enemy HP/block reduction when hovering or focusing an attack card in hand.
+ * Returns null when the card deals no direct damage or enemy is already defeated.
+ */
+export function calculateEnemyHpPreview(cardInstance, player, enemy) {
+  if (!cardInstance || !enemy || (enemy.hp || 0) <= 0) {
+    return null;
+  }
+
+  const preview = previewCardDamage(cardInstance, player, enemy);
+  if (!preview.hasDamage) {
+    return null;
+  }
+
+  const hits = preview.hits || 1;
+  const totalDamage = preview.previewDamage * hits;
+  if (totalDamage <= 0) {
+    return null;
+  }
+
+  const enemyBlock = Math.max(0, enemy.block || 0);
+  const blocked = Math.min(enemyBlock, totalDamage);
+  const remainingBlock = Math.max(0, enemyBlock - blocked);
+  const hpDamage = Math.max(0, totalDamage - blocked);
+  const projectedHp = Math.max(0, enemy.hp - hpDamage);
+  const isLethal = enemy.hp > 0 && projectedHp === 0;
+
+  return {
+    totalDamage,
+    perHit: preview.previewDamage,
+    hits,
+    blocked,
+    remainingBlock,
+    hpDamage,
+    projectedHp,
+    isLethal,
   };
 }
 
