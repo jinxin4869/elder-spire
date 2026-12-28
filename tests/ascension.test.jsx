@@ -3,11 +3,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import MyPageModal from '../src/components/MyPageModal.jsx';
 import ResultScreen from '../src/components/ResultScreen.jsx';
 import TitleScreen from '../src/components/TitleScreen.jsx';
+import { SCENARIO_LIST } from '../src/data/scenarios.js';
 import {
   ABYSS_TRUTH_LEVELS,
   getAbyssDepthModifiers,
   getMaxUnlockedAbyssDepth,
   getNewlyUnlockedTruthLevels,
+  getScenarioMaxAbyssDepth,
+  getScenarioTruthProgress,
+  getTruthFragmentCopyKeys,
   getUnlockedTruthFragments,
   isTrueArchiveUnlocked,
   MAX_ABYSS_DEPTH,
@@ -16,7 +20,11 @@ import { endPlayerTurn } from '../src/engine/combat.js';
 import { calculateRunXp } from '../src/engine/progression.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRun } from '../src/engine/run.js';
-import { commitRunToLifetime, createEmptyLifetimeStats } from '../src/engine/stats.js';
+import {
+  commitRunToLifetime,
+  createEmptyLifetimeStats,
+  loadLifetimeStats,
+} from '../src/engine/stats.js';
 import { t } from '../src/i18n/index.js';
 
 afterEach(() => {
@@ -91,39 +99,79 @@ describe('Abyss Depth (Ascension Lv0-Lv5) high-difficulty system', () => {
     expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ abyssDepth: 3 }));
   });
 
-  it('unlocks Truth Archive fragments Lv1-Lv5, renders MyPage Truth tab, and exposes Lv5 True Archive cinema (#104)', () => {
-    expect(getUnlockedTruthFragments(createEmptyLifetimeStats())).toEqual([]);
-    expect(getUnlockedTruthFragments({ maxAbyssDepthCleared: 3 })).toEqual([1, 2, 3]);
+  it('tracks Truth Archive fragments independently per scenario (5x5 = 25), migrates legacy saves, and renders MyPage scenario tabs (#104/#115)', () => {
+    window.localStorage.clear();
+    // Legacy save migration: global maxAbyssDepthCleared migrates to elder_spire only
+    window.localStorage.setItem(
+      'elder_spire_stats_v1',
+      JSON.stringify({ maxAbyssDepthCleared: 3, totalClears: 4 })
+    );
+    const migrated = loadLifetimeStats();
+    expect(getScenarioMaxAbyssDepth(migrated, 'elder_spire')).toBe(3);
+    expect(getScenarioMaxAbyssDepth(migrated, 'dunwich_horror')).toBe(0);
+    expect(getUnlockedTruthFragments(migrated, 'elder_spire')).toEqual([1, 2, 3]);
+    expect(getUnlockedTruthFragments(migrated, 'dunwich_horror')).toEqual([]);
+
+    // Clearing Dunwich Horror at Depth 2 unlocks Dunwich fragments 1-2 without affecting Mountains of Madness
+    const afterDunwich = commitRunToLifetime({
+      playerName: 'Armitage',
+      classId: 'detective',
+      scenarioId: 'dunwich_horror',
+      abyssDepth: 2,
+      victory: true,
+      endingId: 'lucid_dawn',
+      floorReached: 15,
+      totalDamageDealt: 280,
+      byCard: {},
+      deckCardIds: ['revolver_shot'],
+    });
+    expect(getScenarioMaxAbyssDepth(afterDunwich, 'dunwich_horror')).toBe(2);
+    expect(getScenarioMaxAbyssDepth(afterDunwich, 'mountains_of_madness')).toBe(0);
+    const progress = getScenarioTruthProgress(afterDunwich);
+    expect(progress.totalUnlocked).toBe(5); // 3 elder_spire + 2 dunwich_horror
+    expect(progress.totalPossible).toBe(25);
+
     expect(getNewlyUnlockedTruthLevels(1, 3)).toEqual([2, 3]);
     expect(getNewlyUnlockedTruthLevels(3, 2)).toEqual([]);
     expect(isTrueArchiveUnlocked({ maxAbyssDepthCleared: 4 })).toBe(false);
     expect(isTrueArchiveUnlocked({ maxAbyssDepthCleared: 5 })).toBe(true);
 
-    // Verify complete JP & EN localization for all depth lore, fragments, and True Archive cinema
+    // Verify complete JP & EN localization for all depth lore, all 25 per-scenario fragments, and True Archive cinema
     for (const lang of ['ja', 'en']) {
       for (let lv = 0; lv <= MAX_ABYSS_DEPTH; lv += 1) {
         expect(t(lang, `ascension.lore.${lv}.title`)).not.toBe(`ascension.lore.${lv}.title`);
         expect(t(lang, `ascension.lore.${lv}.body`)).not.toBe(`ascension.lore.${lv}.body`);
       }
-      for (const lv of ABYSS_TRUTH_LEVELS) {
-        expect(t(lang, `truthArchive.fragments.${lv}.title`)).not.toBe(
-          `truthArchive.fragments.${lv}.title`
-        );
-        expect(t(lang, `truthArchive.fragments.${lv}.body`)).not.toBe(
-          `truthArchive.fragments.${lv}.body`
-        );
+      for (const sc of SCENARIO_LIST) {
+        for (const lv of ABYSS_TRUTH_LEVELS) {
+          const { titleKey, bodyKey } = getTruthFragmentCopyKeys(sc.id, lv);
+          expect(t(lang, titleKey), `${lang}:${titleKey}`).not.toBe(titleKey);
+          expect(t(lang, bodyKey), `${lang}:${bodyKey}`).not.toBe(bodyKey);
+        }
       }
       for (const key of ['kicker', 'location', 'p1', 'p2', 'p3']) {
         expect(t(lang, `truthArchive.cinema.${key}`)).not.toBe(`truthArchive.cinema.${key}`);
       }
     }
 
-    // MyPage Truth tab renders unlocked fragments and True Archive replay button at Lv5
+    // MyPage Truth tab renders per-scenario 5-tab gallery and True Archive replay button at Lv5
     const onReplayTrueArchive = vi.fn();
+    const richStats = {
+      ...createEmptyLifetimeStats(),
+      maxAbyssDepthCleared: 5,
+      totalClears: 6,
+      scenarioMaxAbyssDepth: {
+        elder_spire: 5,
+        mountains_of_madness: 2,
+        dunwich_horror: 0,
+        haunter_of_the_dark: 0,
+        dream_quest_kadath: 0,
+      },
+    };
     render(
       <MyPageModal
         lang="ja"
-        lifetimeStats={{ ...createEmptyLifetimeStats(), maxAbyssDepthCleared: 5, totalClears: 6 }}
+        lifetimeStats={richStats}
         onUpdateLoadout={vi.fn()}
         onUpdateProfileName={vi.fn()}
         onReplayTrueArchive={onReplayTrueArchive}
@@ -134,18 +182,30 @@ describe('Abyss Depth (Ascension Lv0-Lv5) high-difficulty system', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('tab', { name: /深淵の真実 \(5\/5\)/ }));
-    expect(screen.getByText(/断片 I · 五つの同時多発現象/)).toBeInTheDocument();
-    expect(screen.getByText(/断片 V · 尖塔を逆転させる者/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /深淵の真実 \(7\/25\)/ }));
+    // Default scenario: elder_spire (5/5 unlocked)
+    expect(screen.getByText(/断片 I · マーシュ家の海底交易台帳/)).toBeInTheDocument();
+    expect(screen.getByText(/断片 V · 海底の鏡を逆転させた探索者/)).toBeInTheDocument();
+
+    // Switch to Mountains of Madness (2/5 unlocked, 3 locked)
+    fireEvent.click(screen.getByRole('tab', { name: /狂気の山脈にて/ }));
+    expect(screen.getByText(/断片 I · レイク隊の解剖記録と星型記号/)).toBeInTheDocument();
+    expect(screen.getAllByText('???')).toHaveLength(3);
 
     fireEvent.click(screen.getByRole('button', { name: '真の深淵手記を再生する' }));
     expect(onReplayTrueArchive).toHaveBeenCalledTimes(1);
 
-    // ResultScreen highlights newly unlocked Lv5 fragment & watch button
+    // ResultScreen highlights newly unlocked scenario-specific Lv5 fragment & watch button
     cleanup();
     const onOpenTrueArchive = vi.fn();
     const victoryRun = {
-      ...createRun({ playerName: 'TruthSeeker', classId: 'warrior', seed: 104, abyssDepth: 5 }),
+      ...createRun({
+        playerName: 'TruthSeeker',
+        classId: 'warrior',
+        scenarioId: 'dream_quest_kadath',
+        seed: 104,
+        abyssDepth: 5,
+      }),
       screen: 'result',
       outcome: 'victory',
       floor: 15,
@@ -161,7 +221,8 @@ describe('Abyss Depth (Ascension Lv0-Lv5) high-difficulty system', () => {
         onBackToTitle={vi.fn()}
       />
     );
-    expect(screen.getByText('深淵の真実アーカイブを新たに解放！')).toBeInTheDocument();
+    expect(screen.getByText(/深淵の真実アーカイブを新たに解放/)).toBeInTheDocument();
+    expect(screen.getByText(/設計者の玉座を覆す夢見人/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '真の深淵手記を再生する' }));
     expect(onOpenTrueArchive).toHaveBeenCalledTimes(1);
   });

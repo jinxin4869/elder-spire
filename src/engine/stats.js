@@ -142,12 +142,35 @@ function normalizeScenarioEndings(rawMap, legacyUnlocked = []) {
   return base;
 }
 
+function createEmptyScenarioMaxAbyssDepth() {
+  const map = {};
+  for (const sc of SCENARIO_LIST) {
+    map[sc.id] = 0;
+  }
+  return map;
+}
+
+function normalizeScenarioMaxAbyssDepth(rawMap, legacyMaxDepth = 0) {
+  const base = createEmptyScenarioMaxAbyssDepth();
+  if (rawMap && typeof rawMap === 'object') {
+    for (const sc of SCENARIO_LIST) {
+      base[sc.id] = clampAbyssDepth(rawMap[sc.id] || 0);
+    }
+    return base;
+  }
+  if (legacyMaxDepth > 0) {
+    base[DEFAULT_SCENARIO_ID] = clampAbyssDepth(legacyMaxDepth);
+  }
+  return base;
+}
+
 export function createEmptyLifetimeStats() {
   return {
     totalRuns: 0,
     totalClears: 0,
     bestFloor: 0,
     maxAbyssDepthCleared: 0,
+    scenarioMaxAbyssDepth: createEmptyScenarioMaxAbyssDepth(),
     totalUltimates: 0,
     maxBlockEver: 0,
     profileName: '',
@@ -189,6 +212,10 @@ export function loadLifetimeStats() {
       ...parsed,
       profileName: typeof parsed.profileName === 'string' ? parsed.profileName : '',
       maxAbyssDepthCleared: clampAbyssDepth(parsed.maxAbyssDepthCleared || 0),
+      scenarioMaxAbyssDepth: normalizeScenarioMaxAbyssDepth(
+        parsed.scenarioMaxAbyssDepth,
+        parsed.maxAbyssDepthCleared || 0
+      ),
       classXp: {
         ...empty.classXp,
         ...(parsed.classXp || {}),
@@ -329,6 +356,16 @@ export function commitRunToLifetime(
   }
 
   const clearedDepth = summary.victory ? clampAbyssDepth(summary.abyssDepth || 0) : 0;
+  const nextScenarioMaxAbyssDepth = normalizeScenarioMaxAbyssDepth(
+    current.scenarioMaxAbyssDepth,
+    current.maxAbyssDepthCleared || 0
+  );
+  if (clearedDepth > 0) {
+    nextScenarioMaxAbyssDepth[scenarioId] = Math.max(
+      nextScenarioMaxAbyssDepth[scenarioId] || 0,
+      clearedDepth
+    );
+  }
 
   const next = {
     ...current,
@@ -336,6 +373,7 @@ export function commitRunToLifetime(
     totalClears: current.totalClears + (summary.victory ? 1 : 0),
     bestFloor: Math.max(current.bestFloor, summary.floorReached || 1),
     maxAbyssDepthCleared: Math.max(current.maxAbyssDepthCleared || 0, clearedDepth),
+    scenarioMaxAbyssDepth: nextScenarioMaxAbyssDepth,
     totalUltimates: (current.totalUltimates || 0) + (summary.ultimatesTriggered || 0),
     maxBlockEver: Math.max(current.maxBlockEver || 0, summary.maxBlockInBattle || 0),
     classXp: nextClassXp,

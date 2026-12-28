@@ -5,7 +5,8 @@ import { RELIC_IDS, RELICS } from '../data/relics.js';
 import { DEFAULT_SCENARIO_ID, SCENARIO_LIST } from '../data/scenarios.js';
 import {
   ABYSS_TRUTH_LEVELS,
-  getUnlockedTruthFragments,
+  getScenarioTruthProgress,
+  getTruthFragmentCopyKeys,
   isTrueArchiveUnlocked,
 } from '../engine/ascension.js';
 import { resolveCardArtIcon } from '../engine/cardText.js';
@@ -47,6 +48,7 @@ export default function MyPageModal({
   const [tab, setTab] = useState('classes');
   const [selectedClass, setSelectedClass] = useState('warrior');
   const [selectedEndingScenario, setSelectedEndingScenario] = useState(DEFAULT_SCENARIO_ID);
+  const [selectedTruthScenario, setSelectedTruthScenario] = useState(DEFAULT_SCENARIO_ID);
   const [tooltip, setTooltip] = useState(null);
 
   const showRelicTooltip = (relicId, el) => {
@@ -91,7 +93,8 @@ export default function MyPageModal({
   const activeScenarioUnlocked = new Set(
     endingProgress.byScenario[selectedEndingScenario] || []
   );
-  const unlockedTruths = new Set(getUnlockedTruthFragments(lifetimeStats));
+  const truthProgress = getScenarioTruthProgress(lifetimeStats);
+  const activeTruthUnlocked = new Set(truthProgress.byScenario[selectedTruthScenario] || []);
   const trueArchiveReady = isTrueArchiveUnlocked(lifetimeStats);
 
   return (
@@ -143,8 +146,8 @@ export default function MyPageModal({
             <PixelIcon name="eye" size={13} />
             <span>
               {t(lang, 'truthArchive.tabLabel', {
-                unlocked: unlockedTruths.size,
-                total: ABYSS_TRUTH_LEVELS.length,
+                unlocked: truthProgress.totalUnlocked,
+                total: truthProgress.totalPossible,
               })}
             </span>
           </button>
@@ -428,12 +431,48 @@ export default function MyPageModal({
         {tab === 'truth' && (
           <section className="mypage-section">
             <p className="pile-note">{t(lang, 'truthArchive.intro')}</p>
+
+            <div
+              className="mypage-scenario-tabs"
+              role="tablist"
+              aria-label={t(lang, 'scenarios.selectHeading')}
+            >
+              {SCENARIO_LIST.map((sc) => {
+                const clearedCount = (truthProgress.byScenario[sc.id] || []).length;
+                const isComplete = clearedCount >= ABYSS_TRUTH_LEVELS.length;
+                return (
+                  <button
+                    key={sc.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selectedTruthScenario === sc.id}
+                    className={`mypage-scenario-pill ${
+                      selectedTruthScenario === sc.id ? 'is-selected' : ''
+                    } ${isComplete ? 'is-complete' : ''}`}
+                    onClick={() => setSelectedTruthScenario(sc.id)}
+                  >
+                    <span className="icon-label">
+                      <PixelIcon name={sc.icon} size={13} />
+                      <strong>{t(lang, `scenarios.${sc.id}.title`)}</strong>
+                    </span>
+                    <span className="mypage-scenario-count">
+                      {clearedCount}/{ABYSS_TRUTH_LEVELS.length}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
             <ul className="truth-fragment-list">
               {ABYSS_TRUTH_LEVELS.map((lv) => {
-                const unlocked = unlockedTruths.has(lv);
+                const unlocked = activeTruthUnlocked.has(lv);
+                const { titleKey, bodyKey } = getTruthFragmentCopyKeys(
+                  selectedTruthScenario,
+                  lv
+                );
                 return (
                   <li
-                    key={lv}
+                    key={`${selectedTruthScenario}-${lv}`}
                     className={`truth-fragment-card ${unlocked ? 'is-unlocked' : 'is-locked'}`}
                   >
                     <div className="truth-fragment-head">
@@ -442,12 +481,12 @@ export default function MyPageModal({
                         <strong>{t(lang, 'truthArchive.fragmentBadge', { level: lv })}</strong>
                       </span>
                       <span className="truth-fragment-title">
-                        {unlocked ? t(lang, `truthArchive.fragments.${lv}.title`) : '???'}
+                        {unlocked ? t(lang, titleKey) : '???'}
                       </span>
                     </div>
                     <p className="truth-fragment-body">
                       {unlocked
-                        ? t(lang, `truthArchive.fragments.${lv}.body`)
+                        ? t(lang, bodyKey)
                         : t(lang, 'truthArchive.unlockReq', { level: lv })}
                     </p>
                   </li>
