@@ -52,16 +52,27 @@ export function createRun({
   let deck = createStarterDeck(classId);
 
   // Apply meta-progression loadout & rank perks
+  let upgradedTargetIdx = 0;
   if (progression?.starterSwapCardId) {
     const swapIdx = deck.findIndex((c) => c.cardId === progression.replaceTargetCardId);
     if (swapIdx !== -1) {
       deck = [...deck];
       deck[swapIdx] = createCardInstance(progression.starterSwapCardId, false);
+      upgradedTargetIdx = swapIdx;
     }
   }
 
+  // Rank 6 (Depth Lv5 Truth Reward): start the expedition with 1 pre-upgraded (+) card
+  if (progression?.starterUpgradeBonus && deck[upgradedTargetIdx]) {
+    deck = upgradeDeckCard(deck, deck[upgradedTargetIdx].uid);
+  }
+
   const maxHp = cls.maxHp + (progression?.bonusMaxHp || 0);
-  const startRelics = progression?.startingRelicId ? [progression.startingRelicId] : [];
+  const startRelics = Array.isArray(progression?.startingRelicIds)
+    ? [...progression.startingRelicIds]
+    : progression?.startingRelicId
+      ? [progression.startingRelicId]
+      : [];
   const startAwakening = progression?.bonusAwakening || 0;
 
   const player = {

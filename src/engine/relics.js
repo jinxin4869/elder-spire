@@ -32,15 +32,17 @@ export function computeBattleStartRelicBonuses(relicIds = []) {
 export function computeBattleStartExtraRelicEffects(relicIds = []) {
   let startEnergy = 0;
   let startEnemyWeak = 0;
+  let startSanLoss = 0;
 
   for (const relicId of relicIds) {
     const relic = RELICS[relicId];
     if (!relic) continue;
     startEnergy += relic.startEnergy || 0;
     startEnemyWeak += relic.startEnemyWeak || 0;
+    startSanLoss += relic.startSanLoss || 0;
   }
 
-  return { startEnergy, startEnemyWeak };
+  return { startEnergy, startEnemyWeak, startSanLoss };
 }
 
 export function computeTurnStartRelicBlock(relicIds = [], sanity = 100) {
@@ -68,7 +70,9 @@ export function computeZeroCostPlayRelicBlock(relicIds = []) {
 
 export function pickBossDropRelic(ownedRelics = [], scenarioId = 'elder_spire', rng = Math.random) {
   const owned = new Set(ownedRelics || []);
-  const available = RELIC_IDS.filter((id) => !owned.has(id));
+  const available = RELIC_IDS.filter(
+    (id) => !owned.has(id) && !RELICS[id]?.requiresTruthClear
+  );
   if (!available.length) return null;
 
   const scenarioExclusive = available.filter(

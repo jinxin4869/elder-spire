@@ -85,9 +85,37 @@ export default function MyPageModal({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onClose]);
 
-  const rankInfo = getClassRank(lifetimeStats.classXp?.[selectedClass] || 0);
+  const truthUnlocked = isTrueArchiveUnlocked(lifetimeStats);
+  const rankInfo = getClassRank(lifetimeStats.classXp?.[selectedClass] || 0, { truthUnlocked });
   const mods = computeProgressionModifiers(selectedClass, lifetimeStats);
   const perks = CLASS_RANK_BONUSES[selectedClass];
+
+  const handleToggleStartingRelic = (relicId) => {
+    const currentIds = mods.startingRelicIds || [];
+    if (mods.maxRelicSlots <= 1) {
+      onUpdateLoadout(selectedClass, {
+        startingRelicId: relicId,
+        startingRelicIds: relicId ? [relicId] : [],
+      });
+      return;
+    }
+    if (!relicId) {
+      onUpdateLoadout(selectedClass, { startingRelicId: null, startingRelicIds: [] });
+      return;
+    }
+    let nextIds;
+    if (currentIds.includes(relicId)) {
+      nextIds = currentIds.filter((id) => id !== relicId);
+    } else if (currentIds.length < mods.maxRelicSlots) {
+      nextIds = [...currentIds, relicId];
+    } else {
+      nextIds = [...currentIds.slice(1), relicId];
+    }
+    onUpdateLoadout(selectedClass, {
+      startingRelicId: nextIds[0] || null,
+      startingRelicIds: nextIds,
+    });
+  };
   const swapConfig = CLASS_SWAP_OPTIONS[selectedClass];
   const endingProgress = getScenarioEndingProgress(lifetimeStats);
   const activeScenarioUnlocked = new Set(
@@ -167,7 +195,7 @@ export default function MyPageModal({
           <section className="mypage-section">
             <div className="mypage-class-tabs">
               {CLASS_LIST.map((cls) => {
-                const info = getClassRank(lifetimeStats.classXp?.[cls.id] || 0);
+                const info = getClassRank(lifetimeStats.classXp?.[cls.id] || 0, { truthUnlocked });
                 return (
                   <button
                     key={cls.id}
@@ -222,6 +250,10 @@ export default function MyPageModal({
                   <span>Rank 5 / 2 Clears</span>
                   <span>{t(lang, 'mypage.perkRelic')}</span>
                 </li>
+                <li className={mods.starterUpgradeBonus ? 'is-unlocked' : 'is-locked'}>
+                  <span>Rank 6 · Lv5 Truth</span>
+                  <span>{t(lang, 'mypage.perkRank6')}</span>
+                </li>
               </ul>
             </div>
 
@@ -266,53 +298,75 @@ export default function MyPageModal({
               </div>
 
               <div className="mypage-loadout-box">
-                <h4>{t(lang, 'mypage.loadoutRelicTitle')}</h4>
+                <h4>
+                  {t(lang, 'mypage.loadoutRelicTitle')}{' '}
+                  {mods.relicSlotUnlocked && (
+                    <span className="pill">
+                      {t(lang, 'mypage.loadoutRelicSlotBadge', {
+                        selected: mods.startingRelicIds.length,
+                        max: mods.maxRelicSlots,
+                      })}
+                    </span>
+                  )}
+                </h4>
                 {!mods.relicSlotUnlocked ? (
                   <p className="empty-note">{t(lang, 'mypage.loadoutRelicLocked')}</p>
                 ) : (
                   <>
+                    <p className="upgrade-count-meta">
+                      {mods.truthUnlocked
+                        ? t(lang, 'mypage.loadoutRelicTruthActive')
+                        : t(lang, 'mypage.loadoutRelicTruthHint')}
+                    </p>
                     <div className="loadout-choice-row">
                       <button
                         type="button"
                         className={`pixel-btn btn-sm ${
-                          !mods.startingRelicId ? 'btn-primary' : 'btn-ghost'
+                          mods.startingRelicIds.length === 0 ? 'btn-primary' : 'btn-ghost'
                         }`}
                         onMouseEnter={hideTooltip}
-                        onClick={() =>
-                          onUpdateLoadout(selectedClass, { startingRelicId: null })
-                        }
+                        onClick={() => handleToggleStartingRelic(null)}
                       >
                         {t(lang, 'mypage.loadoutNone')}
                       </button>
-                      {RELIC_IDS.map((relicId) => (
-                        <button
-                          key={relicId}
-                          type="button"
-                          className={`pixel-btn btn-sm icon-label ${
-                            mods.startingRelicId === relicId ? 'btn-primary' : 'btn-ghost'
-                          }`}
-                          onMouseEnter={(e) => showRelicTooltip(relicId, e.currentTarget)}
-                          onMouseLeave={hideTooltip}
-                          onFocus={(e) => showRelicTooltip(relicId, e.currentTarget)}
-                          onBlur={hideTooltip}
-                          onClick={() =>
-                            onUpdateLoadout(selectedClass, { startingRelicId: relicId })
-                          }
-                        >
-                          <PixelIcon name={RELICS[relicId].icon} size={13} />
-                          <span>{t(lang, `relics.${relicId}.name`)}</span>
-                        </button>
-                      ))}
+                      {RELIC_IDS.map((relicId) => {
+                        const relicDef = RELICS[relicId];
+                        const lockedByTruth = Boolean(
+                          relicDef.requiresTruthClear && !mods.truthUnlocked
+                        );
+                        const isPicked = mods.startingRelicIds.includes(relicId);
+                        return (
+                          <button
+                            key={relicId}
+                            type="button"
+                            disabled={lockedByTruth}
+                            className={`pixel-btn btn-sm icon-label ${
+                              isPicked ? 'btn-primary' : 'btn-ghost'
+                            }`}
+                            onMouseEnter={(e) => showRelicTooltip(relicId, e.currentTarget)}
+                            onMouseLeave={hideTooltip}
+                            onFocus={(e) => showRelicTooltip(relicId, e.currentTarget)}
+                            onBlur={hideTooltip}
+                            onClick={() => !lockedByTruth && handleToggleStartingRelic(relicId)}
+                          >
+                            <PixelIcon
+                              name={lockedByTruth ? 'lock' : relicDef.icon}
+                              size={13}
+                            />
+                            <span>{t(lang, `relics.${relicId}.name`)}</span>
+                          </button>
+                        );
+                      })}
                     </div>
-                    {mods.startingRelicId && (
-                      <p className="loadout-active-desc icon-label">
-                        <PixelIcon name={RELICS[mods.startingRelicId].icon} size={13} />
+                    {mods.startingRelicIds.map((relicId) => (
+                      <p key={relicId} className="loadout-active-desc icon-label">
+                        <PixelIcon name={RELICS[relicId].icon} size={13} />
                         <span>
-                          <strong>{t(lang, `relics.${mods.startingRelicId}.name`)}:</strong>{' '}
-                          {t(lang, `relics.${mods.startingRelicId}.desc`)}
+                          <strong>{t(lang, `relics.${relicId}.name`)}:</strong>{' '}
+                          {t(lang, `relics.${relicId}.desc`)}
                         </span>
                       </p>
-                    )}
+                    ))}
                   </>
                 )}
               </div>

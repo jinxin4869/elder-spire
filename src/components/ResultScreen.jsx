@@ -131,6 +131,12 @@ export default function ResultScreen({
                 );
               })}
             </ul>
+            {newlyUnlockedTruthLevels.includes(5) && (
+              <p className="loadout-active-desc">
+                <strong>{t(lang, 'truthArchive.lv5RewardsLabel')}:</strong>{' '}
+                {t(lang, 'truthArchive.lv5RewardsBody')}
+              </p>
+            )}
             {newlyUnlockedTruthLevels.includes(5) && onOpenTrueArchive && (
               <div className="unlocked-truth-actions">
                 <button

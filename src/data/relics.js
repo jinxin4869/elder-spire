@@ -57,6 +57,15 @@ export const RELICS = {
     icon: 'moon',
     zeroCostPlayBlock: 2,
   },
+  // === Depth Lv5 Truth Reward Relic (Unlocked on any Lv5 clear) ===
+  necronomicon_codex: {
+    id: 'necronomicon_codex',
+    requiresTruthClear: true,
+    icon: 'book',
+    startEnergy: 1,
+    startAwakening: 15,
+    startSanLoss: 5,
+  },
 };
 
 export const RELIC_IDS = Object.keys(RELICS);

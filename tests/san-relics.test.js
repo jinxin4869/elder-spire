@@ -156,5 +156,27 @@ describe('SAN sanity system & Cthulhu Mythos relics', () => {
       createRng(45)
     );
     expect(afterBoss.newRelicId).toBe('elder_star_crystal');
+
+    // Original Necronomicon applies +1 Energy, +15 Awakening, and -5 SAN (clamped >= 1)
+    const necroBattle = createBattleState({
+      player: {
+        name: 'Scholar',
+        classId: 'occultist',
+        sprite: 'occultist',
+        hp: 44,
+        maxHp: 44,
+        maxEnergy: 3,
+        handSize: 5,
+        awakening: 0,
+        sanity: 3,
+        relics: ['necronomicon_codex'],
+      },
+      deck: [dagger],
+      enemyId: 'deep_one',
+      rng: createRng(46),
+    });
+    expect(necroBattle.player.energy).toBe(4);
+    expect(necroBattle.player.awakening).toBe(15);
+    expect(necroBattle.player.sanity).toBe(1);
   });
 });

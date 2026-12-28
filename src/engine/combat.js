@@ -165,9 +165,12 @@ export function createBattleState({
   const relics = player.relics || [];
   const { startBlock, startDraw, startAwakening, startStrength } =
     computeBattleStartRelicBonuses(relics);
-  const { startEnergy, startEnemyWeak } = computeBattleStartExtraRelicEffects(relics);
+  const { startEnergy, startEnemyWeak, startSanLoss } =
+    computeBattleStartExtraRelicEffects(relics);
 
-  const sanity = player.sanity ?? MAX_SANITY;
+  const rawSanity = player.sanity ?? MAX_SANITY;
+  // Battle-start relic SAN cost (e.g. Original Necronomicon) never drops below 1 before Turn 1
+  const sanity = startSanLoss > 0 ? Math.max(1, rawSanity - startSanLoss) : rawSanity;
   const lowSanBlock = computeTurnStartRelicBlock(relics, sanity);
   const totalStartStrength = startStrength + getSanityStartStrengthBonus(sanity);
 
