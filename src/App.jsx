@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
+import gsap from 'gsap';
 import {
   isBgmMuted,
   resolveBgmTrack,
   setBgmMuted,
   setBgmSanityTier,
   setBgmTrack,
+  setBgmVolume,
   stopBgm,
   unlockBgmPlayback,
 } from './audio/bgm.js';
-import { isMuted, setMuted, sfx } from './audio/sfx.js';
+import { isMuted, setMuted, setSfxVolume, sfx } from './audio/sfx.js';
 import ActionFeedbackToast from './components/ActionFeedbackToast.jsx';
 import AnalyticsModal from './components/AnalyticsModal.jsx';
 import BattleScreen from './components/BattleScreen.jsx';
@@ -27,6 +29,7 @@ import MyPageModal from './components/MyPageModal.jsx';
 import ResultScreen from './components/ResultScreen.jsx';
 import RewardScreen from './components/RewardScreen.jsx';
 import SanityModal from './components/SanityModal.jsx';
+import SettingsModal from './components/SettingsModal.jsx';
 import StageBackdrop from './components/StageBackdrop.jsx';
 import TitleScreen from './components/TitleScreen.jsx';
 import TitlesModal from './components/TitlesModal.jsx';
@@ -37,6 +40,7 @@ import { getInterlude } from './data/interludes.js';
 import { getScenario, getStageForScenarioFloor } from './data/scenarios.js';
 import { markGrandIntroCompleted, shouldAutoShowGrandIntro } from './engine/intro.js';
 import { getSanityTier, MAX_SANITY } from './engine/sanity.js';
+import { loadSettings, updateSettings } from './engine/settings.js';
 import {
   isTutorialCompleted,
   markTutorialCompleted,
@@ -50,6 +54,7 @@ export default function App() {
   const [lang, setLang] = useState(loadInitialLang);
   const [muted, setMutedState] = useState(isMuted);
   const [bgmMuted, setBgmMutedState] = useState(isBgmMuted);
+  const [settings, setSettingsState] = useState(loadSettings);
   const [tutorialDone, setTutorialDone] = useState(isTutorialCompleted);
   const [openingScenarioId, setOpeningScenarioId] = useState(null);
   const [replayEnding, setReplayEnding] = useState(null);
@@ -115,6 +120,24 @@ export default function App() {
     sfx.click();
   };
 
+  const handleChangeSettings = (patch) => {
+    setSettingsState((prev) => {
+      const next = updateSettings(prev, patch);
+      setBgmVolume(next.bgmVolume);
+      setSfxVolume(next.sfxVolume);
+      if ('sfxVolume' in patch && !muted) {
+        sfx.click();
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    setBgmVolume(settings.bgmVolume);
+    setSfxVolume(settings.sfxVolume);
+    gsap.globalTimeline.timeScale(settings.animSpeed === 'fast' ? 1.85 : 1);
+  }, [settings]);
+
   // Unlock Web Audio BGM on first user gesture and switch tracks by game screen
   useEffect(() => {
     const onGesture = () => unlockBgmPlayback();
@@ -164,7 +187,11 @@ export default function App() {
   };
 
   return (
-    <div className={`app-shell san-vignette-${sanityTier}`}>
+    <div
+      className={`app-shell san-vignette-${sanityTier} ${
+        settings.animSpeed === 'fast' ? 'is-fast-anim' : ''
+      } ${settings.reducedMotion ? 'is-reduced-motion' : ''}`}
+    >
       <StageBackdrop theme={currentStage.theme} />
 
       <div
@@ -193,6 +220,7 @@ export default function App() {
           onOpenDeck={() => modals.openModal('deck')}
           onOpenSanity={() => modals.openModal('sanity')}
           onOpenGuide={() => modals.openModal('guide')}
+          onOpenSettings={() => modals.openModal('settings')}
           onReturnTitle={() => {
             modals.closeModal();
             setOpeningScenarioId(null);
@@ -309,6 +337,23 @@ export default function App() {
         {modals.isOpen('guide') && (
           <GuideModal
             lang={lang}
+            onReplayTutorial={() => {
+              resetTutorialCompleted();
+              setTutorialDone(false);
+            }}
+            onClose={modals.closeModal}
+          />
+        )}
+
+        {modals.isOpen('settings') && (
+          <SettingsModal
+            lang={lang}
+            settings={settings}
+            bgmMuted={bgmMuted}
+            muted={muted}
+            onChangeSettings={handleChangeSettings}
+            onToggleBgm={handleToggleBgm}
+            onToggleMute={handleToggleMute}
             onReplayTutorial={() => {
               resetTutorialCompleted();
               setTutorialDone(false);

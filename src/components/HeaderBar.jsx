@@ -21,6 +21,7 @@ export default function HeaderBar({
   onOpenDeck,
   onOpenSanity,
   onOpenGuide,
+  onOpenSettings,
   onReturnTitle,
 }) {
   const [relicTooltip, setRelicTooltip] = useState(null);
@@ -173,6 +174,18 @@ export default function HeaderBar({
           >
             <PixelIcon name="question" size={13} />
             <span>{t(lang, 'header.guide')}</span>
+          </button>
+        )}
+        {onOpenSettings && (
+          <button
+            type="button"
+            className="pixel-btn btn-sm btn-ghost icon-label"
+            onClick={() => {
+              if (!tutorialLocked) onOpenSettings();
+            }}
+          >
+            <PixelIcon name="star" size={12} />
+            <span>{t(lang, 'header.settings')}</span>
           </button>
         )}
         {onToggleBgm && (

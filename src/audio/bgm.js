@@ -387,3 +387,16 @@ export function setBgmSanityTier(tier = 'lucid') {
   applySanityAudioModulation();
   return currentSanityTier;
 }
+
+export function getBgmVolume() {
+  return Math.round(bgmVolume * 100);
+}
+
+export function setBgmVolume(percent = 75) {
+  const clamped = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)));
+  bgmVolume = clamped / 100;
+  if (engine && !bgmMuted) {
+    engine.masterGain.gain.rampTo(bgmVolume, 0.08);
+  }
+  return clamped;
+}

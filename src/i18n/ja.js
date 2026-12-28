@@ -124,6 +124,7 @@ export const ja = {
     floor: '{floor}F / {total}F',
     deck: 'デッキ ({count}/{max})',
     guide: '遊び方',
+    settings: '設定',
     bgmOn: 'BGM ON',
     bgmOff: 'BGM OFF',
     muteOn: 'SE OFF',
@@ -462,6 +463,18 @@ export const ja = {
     highDepthBody:
       '深淵深度 Lv3 以上では、戦闘中に SAN 値が 0 になると永久的狂気（ロスト）となり即敗北します。狂気ルート（END C）を狙う場合は SAN 1〜29 を維持してください。',
     highDepthActiveBadge: '適用中',
+  },
+  settings: {
+    title: 'ゲーム設定（音量・演出）',
+    bgmVolume: 'BGM 音量',
+    sfxVolume: 'SE（効果音）音量',
+    animSpeedTitle: '演出スピード',
+    speedNormal: '標準',
+    speedFast: '高速（周回向け）',
+    animSpeedDesc: '高速にすると戦闘・ボス登場・カットイン・フロア移動の演出が約 1.8 倍速になります。',
+    reducedMotionTitle: '画面揺れ・フラッシュ軽減',
+    reducedMotionDesc: 'オンにすると画面シェイクや強い閃光エフェクトを抑えて目に優しい表示にします。',
+    tutorialTitle: '初回チュートリアル',
   },
   guide: {
     title: 'ELDER SPIRE 遊び方ガイド',

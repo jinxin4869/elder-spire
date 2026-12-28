@@ -124,6 +124,7 @@ export const en = {
     floor: 'FL {floor}/{total}',
     deck: 'Deck ({count}/{max})',
     guide: 'Guide',
+    settings: 'Settings',
     bgmOn: 'BGM ON',
     bgmOff: 'BGM OFF',
     muteOn: 'SE OFF',
@@ -462,6 +463,18 @@ export const en = {
     highDepthBody:
       'At Abyss Depth Lv 3 or higher, hitting 0 SAN during combat causes permanent insanity and immediate defeat. Keep SAN between 1 and 29 if aiming for END C.',
     highDepthActiveBadge: 'ACTIVE',
+  },
+  settings: {
+    title: 'Settings (Audio & Motion)',
+    bgmVolume: 'BGM Volume',
+    sfxVolume: 'SFX Volume',
+    animSpeedTitle: 'Animation Speed',
+    speedNormal: 'Normal',
+    speedFast: 'Fast',
+    animSpeedDesc: 'Fast mode speeds up combat animations, boss intros, cut-ins, and floor transitions (~1.8x).',
+    reducedMotionTitle: 'Reduce Screen Shake & Flash',
+    reducedMotionDesc: 'Disables arena shake and bright impact flash overlays for visual comfort.',
+    tutorialTitle: 'First-Run Tutorial',
   },
   guide: {
     title: 'ELDER SPIRE How to Play',
