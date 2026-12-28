@@ -28,15 +28,25 @@ describe('BossFinisherOverlay', () => {
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
-  it('shows special final summit headline for 15F Avatar of Cthulhu in English', () => {
-    render(
+  it('shows special final summit headline, shatter canvas, and boss dissolve echo for 15F Avatar of Cthulhu (#119)', () => {
+    const { container } = render(
       <BossFinisherOverlay
         lang="en"
-        finisher={{ enemyId: 'avatar_of_cthulhu', damage: 30, floor: 15, isFinalBoss: true }}
+        finisher={{
+          enemyId: 'avatar_of_cthulhu',
+          sprite: 'avatar_of_cthulhu',
+          scenarioId: 'elder_spire',
+          damage: 30,
+          floor: 15,
+          isFinalBoss: true,
+        }}
         onDone={vi.fn()}
       />
     );
 
+    expect(container.querySelector('.boss-finisher-overlay.is-final-boss')).toBeInTheDocument();
+    expect(container.querySelector('canvas.boss-finisher-canvas')).toBeInTheDocument();
+    expect(container.querySelector('.finisher-boss-echo')).toBeInTheDocument();
     expect(screen.getByText('ABYSS CONQUERED!!')).toBeInTheDocument();
     expect(screen.getByText('Avatar of Cthulhu')).toBeInTheDocument();
   });

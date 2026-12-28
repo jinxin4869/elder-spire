@@ -55,10 +55,39 @@ function drawAbyssalTendrils(ctx, w, h, elapsed, color) {
   ctx.restore();
 }
 
+function drawEclipseSigil(ctx, cx, cy, elapsed, primary, secondary) {
+  const pulse = 1 + Math.sin(elapsed * 7) * 0.06;
+  const r = Math.min(185, 65 + elapsed * 130) * pulse;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(elapsed * 0.85);
+  ctx.strokeStyle = primary;
+  ctx.lineWidth = 2.5;
+  ctx.globalAlpha = Math.min(0.65, elapsed * 1.1) * Math.max(0.25, 1 - Math.max(0, elapsed - 1.6) * 0.7);
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.rotate(-elapsed * 1.6);
+  ctx.strokeStyle = secondary;
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  for (let i = 0; i < 6; i += 1) {
+    const a = (i / 6) * Math.PI * 2;
+    const x = Math.cos(a) * r * 0.88;
+    const y = Math.sin(a) * r * 0.88;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.stroke();
+  ctx.restore();
+}
+
 /**
- * Full-screen HTML5 Canvas layer for boss entrance lightning, tendrils, and shockwaves.
+ * Full-screen HTML5 Canvas layer for boss entrance lightning, tendrils, eclipse sigils, and shockwaves.
  */
-export default function BossIntroCanvas({ enemyId }) {
+export default function BossIntroCanvas({ enemyId, isFinalBoss = false }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -74,10 +103,11 @@ export default function BossIntroCanvas({ enemyId }) {
     if (!ctx) return undefined;
 
     const palette = BOSS_PALETTES[enemyId] || BOSS_PALETTES.avatar_of_cthulhu;
-    const particles = Array.from({ length: 36 }, (_, idx) => ({
-      angle: (idx / 36) * Math.PI * 2,
-      radius: 260 + (idx % 5) * 45,
-      speed: 2.2 + (idx % 4) * 0.7,
+    const particleCount = isFinalBoss ? 52 : 36;
+    const particles = Array.from({ length: particleCount }, (_, idx) => ({
+      angle: (idx / particleCount) * Math.PI * 2,
+      radius: 260 + (idx % 5) * 48,
+      speed: 2.2 + (idx % 4) * 0.75,
       size: 3 + (idx % 3) * 2,
     }));
 
@@ -99,8 +129,11 @@ export default function BossIntroCanvas({ enemyId }) {
 
       ctx.clearRect(0, 0, w, h);
 
-      // 1. Rising abyssal tendrils
+      // 1. Rising abyssal tendrils & optional 15F final boss eclipse sigil
       drawAbyssalTendrils(ctx, w, h, elapsed, palette.glow);
+      if (isFinalBoss) {
+        drawEclipseSigil(ctx, cx, cy, elapsed, palette.primary, palette.secondary);
+      }
 
       // 2. Converging vortex pixels before boss slam, bursting outward after 0.55s
       ctx.fillStyle = palette.primary;
@@ -116,10 +149,13 @@ export default function BossIntroCanvas({ enemyId }) {
         ctx.fillRect(px, py, p.size, p.size);
       }
 
-      // 3. Lightning bolts during arrival climax (0.28s - 0.78s)
-      if (elapsed >= 0.28 && elapsed <= 0.78) {
+      // 3. Lightning bolts during arrival climax (0.28s - 0.82s)
+      if (elapsed >= 0.28 && elapsed <= 0.82) {
         drawLightningBolt(ctx, w * 0.16, 0, cx - 32, cy, palette.secondary, 3);
         drawLightningBolt(ctx, w * 0.84, 0, cx + 32, cy, palette.primary, 2.5);
+        if (isFinalBoss) {
+          drawLightningBolt(ctx, cx, 0, cx, cy - 28, '#ffffff', 3.4);
+        }
       }
 
       // 4. Radial shockwave rings on boss impact (0.52s - 1.5s)
@@ -149,7 +185,7 @@ export default function BossIntroCanvas({ enemyId }) {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
     };
-  }, [enemyId]);
+  }, [enemyId, isFinalBoss]);
 
   return <canvas ref={canvasRef} className="boss-intro-canvas" aria-hidden="true" />;
 }
