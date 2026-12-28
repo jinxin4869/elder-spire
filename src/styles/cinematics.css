@@ -883,6 +883,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   flex-shrink: 0;
 }
 
@@ -892,11 +893,25 @@
   border-top: 1px solid rgba(76, 214, 181, 0.22);
 }
 
+.cinema-letterbox-bar button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .cinema-kicker {
   font-family: var(--font-pixel);
   font-size: 10px;
   color: var(--gold);
   letter-spacing: 0.8px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.cinema-kicker > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cinema-stage {
@@ -1161,6 +1176,23 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .cinema-letterbox-bar {
+    padding: 0 10px;
+    gap: 8px;
+  }
+
+  .cinema-kicker {
+    font-size: 9px;
+    letter-spacing: 0.4px;
+  }
+
+  .cinema-top-actions {
+    gap: 6px;
+  }
 }
 
 .ledger-sign-form {

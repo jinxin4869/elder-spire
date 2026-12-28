@@ -50,6 +50,20 @@ test.describe('ELDER SPIRE E2E Smoke Suite', () => {
     await expect(page.locator('.cinema-overlay')).toBeVisible();
     await assertNoHorizontalOverflow(page);
 
+    // Top bar skip/lang buttons must remain single-line and inside viewport on mobile (#160)
+    const topBarButtons = await page.locator('.cinema-letterbox-bar.is-top button').evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { text: el.innerText.trim(), right: r.right, height: r.height, vw: window.innerWidth };
+      })
+    );
+    for (const btn of topBarButtons) {
+      expect(btn.right, `Top bar button "${btn.text}" overflows viewport`).toBeLessThanOrEqual(
+        btn.vw + 1
+      );
+      expect(btn.height, `Top bar button "${btn.text}" wrapped vertically`).toBeLessThanOrEqual(42);
+    }
+
     // Advance Cut 1 -> Cut 2 -> Cut 3 (Ledger)
     await page.getByRole('button', { name: /次へ|Next/i }).click();
     await page.getByRole('button', { name: /次へ|Next/i }).click();
