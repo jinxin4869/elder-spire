@@ -1,0 +1,170 @@
+import { expect, test } from '@playwright/test';
+
+function trackRuntimeErrors(page) {
+  const consoleErrors = [];
+  const pageErrors = [];
+  const failedRequests = [];
+
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') {
+      consoleErrors.push(msg.text());
+    }
+  });
+  page.on('pageerror', (err) => {
+    pageErrors.push(err.message);
+  });
+  page.on('response', (res) => {
+    if (res.status() >= 400 && !res.url().includes('favicon')) {
+      failedRequests.push(`${res.status()} ${res.url()}`);
+    }
+  });
+
+  return {
+    assertClean() {
+      expect(consoleErrors, `Console errors: ${consoleErrors.join('; ')}`).toEqual([]);
+      expect(pageErrors, `Uncaught page errors: ${pageErrors.join('; ')}`).toEqual([]);
+      expect(failedRequests, `HTTP >= 400 responses: ${failedRequests.join('; ')}`).toEqual([]);
+    },
+  };
+}
+
+async function assertNoHorizontalOverflow(page) {
+  const metrics = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+  }));
+  expect(
+    metrics.scrollWidth,
+    `Horizontal overflow detected: scrollWidth=${metrics.scrollWidth} > innerWidth=${metrics.innerWidth}`
+  ).toBeLessThanOrEqual(metrics.innerWidth + 1);
+}
+
+test.describe('ELDER SPIRE E2E Smoke Suite', () => {
+  test('first-launch Grand Opening signs investigator ledger and renders Title with 5 scenarios', async ({
+    page,
+  }) => {
+    const errors = trackRuntimeErrors(page);
+    await page.addInitScript(() => {
+      window.localStorage.setItem('elder_spire_bgm_muted_v1', '1');
+    });
+    await page.goto('/');
+
+    // Grand Opening should auto-display for first-time visitors
+    await expect(page.locator('.cinema-overlay')).toBeVisible();
+    await assertNoHorizontalOverflow(page);
+
+    // Advance Cut 1 -> Cut 2 -> Cut 3 (Ledger)
+    await page.getByRole('button', { name: /次へ|Next/i }).click();
+    await page.getByRole('button', { name: /次へ|Next/i }).click();
+    await page.getByRole('button', { name: /次へ|Next/i }).click();
+    await page.getByRole('button', { name: /次へ|Next/i }).click();
+
+    const ledgerInput = page.locator('#grand-intro-name');
+    await expect(ledgerInput).toBeVisible();
+    await ledgerInput.fill('アーカム探索者');
+    await page.locator('.ledger-sign-form button[type="submit"]').click();
+
+    // Title screen should now be visible with signed name and all 5 scenarios
+    await expect(page.locator('.title-screen')).toBeVisible();
+    await expect(page.locator('#player-name')).toHaveValue('アーカム探索者');
+    await expect(page.locator('.scenario-card')).toHaveCount(5);
+    await expect(page.locator('.class-card')).toHaveCount(5);
+
+    // Switch through scenarios on Title screen
+    await page.locator('.scenario-card').nth(1).click();
+    await expect(page.locator('.scenario-card').nth(1)).toHaveAttribute('aria-checked', 'true');
+    await page.locator('.scenario-card').nth(4).click();
+    await expect(page.locator('.scenario-card').nth(4)).toHaveAttribute('aria-checked', 'true');
+
+    await assertNoHorizontalOverflow(page);
+    errors.assertClean();
+  });
+
+  test('opens and closes MyPage, Compendium, Titles, Analytics, Guide, and Settings modals cleanly', async ({
+    page,
+  }) => {
+    const errors = trackRuntimeErrors(page);
+    await page.addInitScript(() => {
+      window.localStorage.setItem('elder_spire_bgm_muted_v1', '1');
+      window.localStorage.setItem('elder_spire_grand_intro_v1', 'done');
+      window.localStorage.setItem('elder_spire_tutorial_done_v1', '1');
+    });
+
+    await page.goto('/');
+    await expect(page.locator('.title-screen')).toBeVisible();
+
+    const modalTriggers = [
+      page.getByRole('button', { name: /設定|Settings/i }),
+      page.getByRole('button', { name: /遊び方|Guide/i }),
+      page.getByRole('button', { name: /マイページ|My Page/i }),
+      page.getByRole('button', { name: /カード図鑑|Card Compendium/i }),
+      page.getByRole('button', { name: /称号|Titles/i }),
+      page.getByRole('button', { name: /戦績|Analytics/i }),
+    ];
+
+    for (const trigger of modalTriggers) {
+      await trigger.first().click();
+      await expect(page.locator('.modal-backdrop')).toBeVisible();
+      await assertNoHorizontalOverflow(page);
+      await page
+        .locator('.modal-backdrop')
+        .getByRole('button', { name: /閉じる|Close/i })
+        .first()
+        .click();
+      await expect(page.locator('.modal-backdrop')).toHaveCount(0);
+    }
+
+    errors.assertClean();
+  });
+
+  test('runs battle flow with card hover enemy HP preview, card play, settings speed toggle, and turn end', async ({
+    page,
+  }) => {
+    const errors = trackRuntimeErrors(page);
+    await page.addInitScript(() => {
+      window.localStorage.setItem('elder_spire_bgm_muted_v1', '1');
+      window.localStorage.setItem('elder_spire_grand_intro_v1', 'done');
+      window.localStorage.setItem('elder_spire_tutorial_done_v1', '1');
+    });
+
+    await page.goto('/');
+    await expect(page.locator('.title-screen')).toBeVisible();
+
+    // Start expedition
+    await page.locator('.setup-panel button[type="submit"]').click();
+
+    // Skip Scenario Opening motion-comic overlay
+    await expect(page.locator('.cinema-overlay')).toBeVisible();
+    await page.locator('.cinema-overlay').getByRole('button', { name: /スキップ|Skip/i }).click();
+
+    // Battle screen should now be visible
+    await expect(page.locator('.battle-screen')).toBeVisible();
+    await assertNoHorizontalOverflow(page);
+
+    // Hover a playable attack card (if present) and verify enemy HP preview appears
+    const attackCard = page.locator('.hand-card-slot .card-tile.type-attack:not([disabled])').first();
+    if ((await attackCard.count()) > 0) {
+      await attackCard.hover();
+      await expect(page.getByTestId('enemy-hp-preview-chip')).toBeVisible();
+      await attackCard.click();
+    }
+
+    // Open Settings modal, enable fast animation & reduced motion, and close
+    await page.getByRole('button', { name: /設定|Settings/i }).click();
+    await expect(page.locator('.settings-modal')).toBeVisible();
+    await page.getByRole('radio', { name: /高速|Fast/i }).click();
+    await expect(page.locator('.app-shell')).toHaveClass(/is-fast-anim/);
+    await page.locator('.settings-modal').getByRole('button', { name: /閉じる|Close/i }).click();
+
+    // End Turn (handles 2-click confirm guard if playable cards remain)
+    const endTurnBtn = page.locator('.btn-end-turn');
+    await endTurnBtn.click();
+    if (await endTurnBtn.evaluate((el) => el.classList.contains('is-confirm-armed'))) {
+      await endTurnBtn.click();
+    }
+
+    await expect(page.locator('.turn-badge')).toContainText('TURN 2');
+    await assertNoHorizontalOverflow(page);
+    errors.assertClean();
+  });
+});
