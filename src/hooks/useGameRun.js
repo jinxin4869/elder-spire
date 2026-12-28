@@ -52,6 +52,7 @@ export function useGameRun() {
     flashAnim,
     flashUltimateBanner,
     triggerCutIn,
+    triggerActionFeedback,
     startBossFinisher,
     resetCinematics,
     clearUltimateNotice,
@@ -352,30 +353,53 @@ export function useGameRun() {
     (cardId, replaceUid = null) => {
       sfx.click();
       clearUltimateNotice();
+      if (cardId) {
+        triggerActionFeedback({ kind: 'reward', cardId });
+      }
       setRun((prev) => pickRewardCard(prev, cardId, rngRef.current, replaceUid));
     },
-    [clearUltimateNotice]
+    [clearUltimateNotice, triggerActionFeedback]
   );
 
   const handleCampRest = useCallback(() => {
     sfx.heal();
+    if (run?.player) {
+      triggerActionFeedback({ kind: 'rest', heal: Math.round(run.player.maxHp * 0.35) });
+    }
     setRun((prev) => applyCampRest(prev, rngRef.current));
-  }, []);
+  }, [run, triggerActionFeedback]);
 
-  const handleCampUpgrade = useCallback((cardUid) => {
-    sfx.upgrade();
-    setRun((prev) => applyCampUpgrade(prev, cardUid, rngRef.current));
-  }, []);
+  const handleCampUpgrade = useCallback(
+    (cardUid) => {
+      sfx.upgrade();
+      const target = run?.deck?.find((c) => c.uid === cardUid);
+      if (target) {
+        triggerActionFeedback({ kind: 'upgrade', cardId: target.cardId });
+      }
+      setRun((prev) => applyCampUpgrade(prev, cardUid, rngRef.current));
+    },
+    [run, triggerActionFeedback]
+  );
 
-  const handleCampFuse = useCallback((cardId) => {
-    sfx.upgrade();
-    setRun((prev) => applyCampFuse(prev, cardId));
-  }, []);
+  const handleCampFuse = useCallback(
+    (cardId) => {
+      sfx.upgrade();
+      triggerActionFeedback({ kind: 'fuse', cardId });
+      setRun((prev) => applyCampFuse(prev, cardId));
+    },
+    [triggerActionFeedback]
+  );
 
-  const handleEventChoice = useCallback((choiceId) => {
-    sfx.skill();
-    setRun((prev) => applyEventChoice(prev, choiceId, rngRef.current));
-  }, []);
+  const handleEventChoice = useCallback(
+    (choiceId) => {
+      sfx.skill();
+      if (run?.activeEventId) {
+        triggerActionFeedback({ kind: 'event', eventId: run.activeEventId, choiceId });
+      }
+      setRun((prev) => applyEventChoice(prev, choiceId, rngRef.current));
+    },
+    [run, triggerActionFeedback]
+  );
 
   const handleOpenCampEvent = useCallback(() => {
     sfx.click();

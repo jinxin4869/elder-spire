@@ -911,6 +911,13 @@ export const ja = {
     shareCopied: '戦績をコピーしました！',
     backToTitle: 'タイトルに戻る',
   },
+  actionFeedback: {
+    reward: 'カード獲得：{card} をデッキに加えた',
+    rest: '焚き火で休息：HP +{heal} / SAN +25 回復',
+    upgrade: 'ルーン鍛錬：{card}+ に強化完了！',
+    fuse: 'ルーン融合：{card} ★ を生成！',
+    event: '{label}（{effect}）',
+  },
   floorTransition: {
     ascending: '尖塔を昇る...',
     battle: '戦闘フロア',
