@@ -17,6 +17,7 @@ import CompendiumModal from './components/CompendiumModal.jsx';
 import CinematicSceneOverlay from './components/CinematicSceneOverlay.jsx';
 import DeckModal from './components/DeckModal.jsx';
 import EventScreen from './components/EventScreen.jsx';
+import FloorTransitionOverlay from './components/FloorTransitionOverlay.jsx';
 import GrandOpeningOverlay from './components/GrandOpeningOverlay.jsx';
 import GuideModal from './components/GuideModal.jsx';
 import HeaderBar from './components/HeaderBar.jsx';
@@ -354,6 +355,11 @@ export default function App() {
           />
         )}
 
+        <FloorTransitionOverlay
+          transition={cinematics.floorTransition}
+          lang={lang}
+          onDone={cinematics.dismissFloorTransition}
+        />
         <UltimateCutIn cutIn={cinematics.cutIn} lang={lang} />
         <BossIntroOverlay
           intro={cinematics.bossIntro}

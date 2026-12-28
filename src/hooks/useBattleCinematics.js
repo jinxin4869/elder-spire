@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { sfx } from '../audio/sfx.js';
+import { getStageForScenarioFloor } from '../data/scenarios.js';
+import { getFloorType } from '../data/stages.js';
 
 export const IDLE_ANIM = {
   playerAnim: 'idle',
@@ -21,6 +23,7 @@ export function useBattleCinematics(run) {
   const [cutIn, setCutIn] = useState(null);
   const [bossIntro, setBossIntro] = useState(null);
   const [bossFinisher, setBossFinisher] = useState(null);
+  const [floorTransition, setFloorTransition] = useState(null);
 
   const animTimerRef = useRef(null);
   const ultTimerRef = useRef(null);
@@ -28,6 +31,7 @@ export function useBattleCinematics(run) {
   const victoryTimerRef = useRef(null);
   const finisherCallbackRef = useRef(null);
   const shownBossIntroRef = useRef(null);
+  const prevFloorRef = useRef(null);
 
   const clearAllTimers = useCallback(() => {
     if (animTimerRef.current) clearTimeout(animTimerRef.current);
@@ -44,6 +48,34 @@ export function useBattleCinematics(run) {
     animTimerRef.current = setTimeout(() => {
       setAnimState(IDLE_ANIM);
     }, durationMs);
+  }, []);
+
+  // Trigger brief floor-ascent transition whenever floor increments within the same run
+  useEffect(() => {
+    if (!run || run.screen === 'result') {
+      prevFloorRef.current = null;
+      return;
+    }
+    const prev = prevFloorRef.current;
+    prevFloorRef.current = { seed: run.seed, floor: run.floor };
+
+    if (!prev || prev.seed !== run.seed || run.floor <= prev.floor) return;
+    if (run.pendingInterlude || run.battle?.enemy?.isBoss) return;
+
+    const stage = getStageForScenarioFloor(run.scenarioId, run.floor);
+    setFloorTransition({
+      id: `${run.seed}-${prev.floor}-${run.floor}`,
+      fromFloor: prev.floor,
+      toFloor: run.floor,
+      stageKey: stage?.key || null,
+      floorType: run.screen === 'camp' ? 'camp' : run.screen === 'event' ? 'event' : getFloorType(run.floor),
+      sprite: run.player?.sprite || 'warrior',
+      colorTheme: run.player?.colorTheme,
+    });
+  }, [run]);
+
+  const dismissFloorTransition = useCallback(() => {
+    setFloorTransition(null);
   }, []);
 
   // Trigger dramatic boss entrance once per boss encounter
@@ -143,6 +175,7 @@ export function useBattleCinematics(run) {
     setCutIn(null);
     setBossIntro(null);
     setBossFinisher(null);
+    setFloorTransition(null);
   }, [clearAllTimers]);
 
   return {
@@ -151,10 +184,12 @@ export function useBattleCinematics(run) {
     cutIn,
     bossIntro,
     bossFinisher,
+    floorTransition,
     flashAnim,
     flashUltimateBanner,
     triggerCutIn,
     dismissBossIntro,
+    dismissFloorTransition,
     startBossFinisher,
     completeBossFinisher,
     resetCinematics,
