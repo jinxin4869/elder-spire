@@ -21,8 +21,8 @@ describe('SAN sanity system & Cthulhu Mythos relics', () => {
     expect(getSanityTier(15)).toBe('madness');
 
     expect(getAwakeningPlayBonus(80)).toBe(0);
-    expect(getAwakeningPlayBonus(45)).toBe(5);
-    expect(getAwakeningPlayBonus(15)).toBe(10);
+    expect(getAwakeningPlayBonus(45)).toBe(3);
+    expect(getAwakeningPlayBonus(15)).toBe(6);
 
     const strike = createCardInstance('strike');
     const battle = createBattleState({
@@ -43,10 +43,10 @@ describe('SAN sanity system & Cthulhu Mythos relics', () => {
       rng: createRng(1),
     });
 
-    // Madness grants +1 starting strength and +10 bonus awakening per play
+    // Madness grants +1 starting strength and +6 bonus awakening per play
     expect(battle.player.strength).toBe(1);
     const { battle: after } = playCard(battle, strike.uid, createRunStats(), createRng(2));
-    expect(after.player.awakening).toBe(AWAKENING_ON_PLAY + 10);
+    expect(after.player.awakening).toBe(AWAKENING_ON_PLAY + 6);
   });
 
   it('reduces SAN on HP damage and restores SAN when resting at camp', () => {

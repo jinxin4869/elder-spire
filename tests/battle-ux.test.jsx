@@ -135,7 +135,27 @@ describe('Battle UX pack (damage forecast, status tooltips, end-turn guard, batt
       />
     );
     expect(screen.getByText('完封!')).toBeInTheDocument();
+    expect(screen.queryByText('威圧 -40%')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /ターン終了/ }));
     expect(onEndTurn).toHaveBeenCalledTimes(2);
+
+    // Boss battle displays Mythos Dread (-40%) badge with hover tooltip
+    const bossBattle = makeMockBattle({ playerBlock: 0, playerEnergy: 3 });
+    bossBattle.enemy.isBoss = true;
+    rerender(
+      <BattleScreen
+        lang="ja"
+        floor={5}
+        stage={STAGES[0]}
+        battle={bossBattle}
+        animState={IDLE_ANIM}
+        onPlayCard={vi.fn()}
+        onEndTurn={onEndTurn}
+      />
+    );
+    const dreadBadge = screen.getByText('威圧 -40%');
+    expect(dreadBadge).toBeInTheDocument();
+    fireEvent.mouseEnter(dreadBadge);
+    expect(screen.getByRole('tooltip')).toHaveTextContent('神話生物の威圧');
   });
 });

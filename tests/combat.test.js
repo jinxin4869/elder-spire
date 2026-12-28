@@ -3,7 +3,10 @@ import {
   AWAKENING_MAX,
   AWAKENING_ON_HIT,
   AWAKENING_ON_PLAY,
+  BOSS_DREAD_AWAKENING_MULT,
   calculateAttackDamage,
+  computeCardAwakeningGain,
+  computeHitAwakeningGain,
   createBattleState,
   endPlayerTurn,
   playCard,
@@ -208,5 +211,42 @@ describe('combat engine', () => {
     const { battle: next } = endPlayerTurn(battle, createRunStats(), createRng(51));
     expect(next.status).toBe('defeat');
     expect(next.player.hp).toBe(0);
+  });
+
+  it('halves 0-cost card Awakening charge and applies Boss Dread (60%) during boss fights (#103)', () => {
+    expect(AWAKENING_ON_PLAY).toBe(12);
+    expect(AWAKENING_ON_HIT).toBe(15);
+    expect(BOSS_DREAD_AWAKENING_MULT).toBe(0.6);
+
+    // Normal fight: 1-cost = 12, 0-cost = 6, Madness 1-cost = 18, Madness 0-cost = 9
+    expect(computeCardAwakeningGain({ cost: 1, sanity: 100, isBoss: false })).toBe(12);
+    expect(computeCardAwakeningGain({ cost: 0, sanity: 100, isBoss: false })).toBe(6);
+    expect(computeCardAwakeningGain({ cost: 1, sanity: 20, isBoss: false })).toBe(18);
+    expect(computeCardAwakeningGain({ cost: 0, sanity: 20, isBoss: false })).toBe(9);
+    expect(computeHitAwakeningGain({ isBoss: false })).toBe(15);
+
+    // Boss fight: Mythos Dread reduces charge to 60%
+    expect(computeCardAwakeningGain({ cost: 1, sanity: 100, isBoss: true })).toBe(7);
+    expect(computeCardAwakeningGain({ cost: 0, sanity: 100, isBoss: true })).toBe(3);
+    expect(computeHitAwakeningGain({ isBoss: true })).toBe(9);
+
+    const strike = createCardInstance('strike'); // cost 1
+    const dagger = createCardInstance('silver_dagger'); // cost 0
+    const bossBattle = createBattleState({
+      player: makePlayer('warrior', { awakening: 0, sanity: 100 }),
+      deck: [strike, dagger],
+      enemyId: 'dagon_acolyte', // Stage 1 Boss
+      rng: createRng(70),
+    });
+
+    const afterStrike = playCard(bossBattle, strike.uid, createRunStats(), createRng(71));
+    expect(afterStrike.battle.player.awakening).toBe(7);
+
+    const afterDagger = playCard(afterStrike.battle, dagger.uid, afterStrike.stats, createRng(72));
+    expect(afterDagger.battle.player.awakening).toBe(10); // 7 + 3
+
+    // Boss hit grants 9 awakening instead of 15
+    const afterBossTurn = endPlayerTurn(afterDagger.battle, afterDagger.stats, createRng(73));
+    expect(afterBossTurn.battle.player.awakening).toBe(19); // 10 + 9
   });
 });

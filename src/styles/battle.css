@@ -415,6 +415,21 @@
   box-shadow: 0 0 12px rgba(246, 196, 83, 0.32);
 }
 
+.awakening-bar-wrap.is-boss-dread {
+  border-color: rgba(244, 63, 94, 0.55);
+}
+
+.dread-chip {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  margin-left: 4px;
+  background: rgba(124, 31, 52, 0.72);
+  border: 1px solid #fb7185;
+  color: #ffe4e6;
+  cursor: help;
+}
+
 .awakening-label {
   display: flex;
   justify-content: space-between;

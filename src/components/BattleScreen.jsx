@@ -539,13 +539,42 @@ export default function BattleScreen({
         </div>
 
         <div
-          className={`awakening-bar-wrap ${hasUltimateInHand ? 'is-max' : ''}`}
+          className={`awakening-bar-wrap ${hasUltimateInHand ? 'is-max' : ''} ${
+            enemy.isBoss ? 'is-boss-dread' : ''
+          }`}
           data-tutorial-target="awakening"
         >
           <div className="awakening-label">
             <span className="icon-label">
               <PixelIcon name="lightning" size={14} />
               <span>{t(lang, 'battle.awakening')}</span>
+              {enemy.isBoss && (
+                <span
+                  className="dread-chip icon-label"
+                  tabIndex={0}
+                  onMouseEnter={(e) =>
+                    setStatusTooltip({
+                      icon: 'eye',
+                      title: t(lang, 'battle.bossDreadTitle'),
+                      desc: t(lang, 'battle.bossDreadDesc'),
+                      rect: e.currentTarget.getBoundingClientRect(),
+                    })
+                  }
+                  onMouseLeave={() => setStatusTooltip(null)}
+                  onFocus={(e) =>
+                    setStatusTooltip({
+                      icon: 'eye',
+                      title: t(lang, 'battle.bossDreadTitle'),
+                      desc: t(lang, 'battle.bossDreadDesc'),
+                      rect: e.currentTarget.getBoundingClientRect(),
+                    })
+                  }
+                  onBlur={() => setStatusTooltip(null)}
+                >
+                  <PixelIcon name="eye" size={11} />
+                  <span>{t(lang, 'battle.bossDreadTag')}</span>
+                </span>
+              )}
             </span>
             <span>
               {hasUltimateInHand
