@@ -314,7 +314,6 @@ export default function MyPageModal({
                 )}
               </div>
             </div>
-            <p className="pile-note">{t(lang, 'mypage.dailyNote')}</p>
           </section>
         )}
 

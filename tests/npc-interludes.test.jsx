@@ -55,7 +55,7 @@ describe('scenario NPC interludes (#98)', () => {
     }
   });
 
-  it('triggers pendingInterlude on 5F->6F and 10F->11F in Normal mode, but skips Daily Abyss', () => {
+  it('triggers pendingInterlude on 5F->6F and 10F->11F transitions', () => {
     const rng = createRng(42);
     const normalRun = createRun({
       playerName: 'Seeker',
@@ -80,18 +80,6 @@ describe('scenario NPC interludes (#98)', () => {
     expect(floor11.floor).toBe(11);
     expect(floor11.screen).toBe('battle');
     expect(floor11.pendingInterlude).toBe('after_stage2');
-
-    // Daily Abyss skips interludes so daily runs stay fast and standardized
-    const dailyRun = createRun({
-      playerName: 'DailyRunner',
-      classId: 'warrior',
-      mode: 'daily',
-      dailyKey: '2026-12-28',
-      seed: 77,
-    });
-    const dailyFloor6 = pickRewardCard({ ...dailyRun, floor: 5, screen: 'reward' }, null, rng);
-    expect(dailyFloor6.floor).toBe(6);
-    expect(dailyFloor6.pendingInterlude).toBeNull();
   });
 
   it('applies aid_ward, aid_insight, and Skip cleanly to both run.player and battle.player', () => {

@@ -1,8 +1,8 @@
 import { DEFAULT_SCENARIO_ID } from '../data/scenarios.js';
 import { TOTAL_FLOORS } from '../data/stages.js';
-import { calculateRunScore } from '../engine/daily.js';
 import { getEndingCopyKeys, resolveEnding } from '../engine/ending.js';
 import { MAX_SANITY } from '../engine/sanity.js';
+import { calculateRunScore } from '../engine/score.js';
 import { getDamageBreakdown } from '../engine/stats.js';
 import { t } from '../i18n/index.js';
 import PixelIcon from './PixelIcon.jsx';
@@ -52,7 +52,6 @@ export default function ResultScreen({
         </div>
 
         <h2 className="panel-title">
-          {run.mode === 'daily' && <span className="daily-chip">DAILY {run.dailyKey}</span>}{' '}
           {run.abyssDepth > 0 && (
             <span className="daily-chip depth-chip">
               {t(lang, 'ascension.badge', { level: run.abyssDepth })}
@@ -174,7 +173,7 @@ export default function ResultScreen({
             </strong>
           </div>
           <div className="metric-card">
-            <span>{t(lang, 'daily.score')}</span>
+            <span>{t(lang, 'result.score')}</span>
             <strong>{score}</strong>
           </div>
           {xpGained > 0 && (

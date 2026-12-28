@@ -1,6 +1,5 @@
 /**
  * High-difficulty Abyss Depth (Ascension Lv0-Lv5) modifiers & unlock progression.
- * Daily Abyss always stays locked at Depth 0 for leaderboard fairness.
  */
 
 export const MAX_ABYSS_DEPTH = 5;

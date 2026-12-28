@@ -36,8 +36,6 @@ export function createRun({
   playerName,
   classId,
   colorTheme = DEFAULT_PALETTE_ID,
-  mode = 'normal',
-  dailyKey = null,
   seed = Date.now(),
   progression = null,
   scenarioId = DEFAULT_SCENARIO_ID,
@@ -48,24 +46,23 @@ export function createRun({
     throw new Error(`Unknown classId: ${classId}`);
   }
   const resolvedScenarioId = getScenario(scenarioId).id;
-  const resolvedDepth = mode === 'daily' ? 0 : clampAbyssDepth(abyssDepth);
+  const resolvedDepth = clampAbyssDepth(abyssDepth);
 
   const rng = createRng(seed);
   let deck = createStarterDeck(classId);
 
-  // Apply meta-progression loadout & rank perks in Normal mode (Daily Abyss stays standardized)
-  const activeProg = mode === 'daily' ? null : progression;
-  if (activeProg?.starterSwapCardId) {
-    const swapIdx = deck.findIndex((c) => c.cardId === activeProg.replaceTargetCardId);
+  // Apply meta-progression loadout & rank perks
+  if (progression?.starterSwapCardId) {
+    const swapIdx = deck.findIndex((c) => c.cardId === progression.replaceTargetCardId);
     if (swapIdx !== -1) {
       deck = [...deck];
-      deck[swapIdx] = createCardInstance(activeProg.starterSwapCardId, false);
+      deck[swapIdx] = createCardInstance(progression.starterSwapCardId, false);
     }
   }
 
-  const maxHp = cls.maxHp + (activeProg?.bonusMaxHp || 0);
-  const startRelics = activeProg?.startingRelicId ? [activeProg.startingRelicId] : [];
-  const startAwakening = activeProg?.bonusAwakening || 0;
+  const maxHp = cls.maxHp + (progression?.bonusMaxHp || 0);
+  const startRelics = progression?.startingRelicId ? [progression.startingRelicId] : [];
+  const startAwakening = progression?.bonusAwakening || 0;
 
   const player = {
     name: playerName?.trim() || '',
@@ -92,8 +89,6 @@ export function createRun({
 
   return {
     seed,
-    mode,
-    dailyKey,
     scenarioId: resolvedScenarioId,
     abyssDepth: resolvedDepth,
     screen: 'battle',
@@ -260,7 +255,7 @@ export function pickRewardCard(run, cardIdOrNull, rng = Math.random, replaceUid 
   const nextRun = advanceToFloor({ ...run, deck: nextDeck }, run.floor + 1, rng);
 
   // Trigger Scenario NPC Interlude between Stage 1->2 (5F->6F) and Stage 2->3 (10F->11F)
-  if (run.mode !== 'daily' && (run.floor === 5 || run.floor === 10)) {
+  if (run.floor === 5 || run.floor === 10) {
     return {
       ...nextRun,
       pendingInterlude: run.floor === 5 ? 'after_stage1' : 'after_stage2',

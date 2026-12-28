@@ -3,11 +3,11 @@ import { sfx } from '../audio/sfx.js';
 import { resolveCard } from '../data/cards.js';
 import { getNewlyUnlockedTruthLevels } from '../engine/ascension.js';
 import { endPlayerTurn, playCard } from '../engine/combat.js';
-import { calculateRunScore, getDailyKey, getDailySeed } from '../engine/daily.js';
 import { resolveEnding } from '../engine/ending.js';
 import { clearActiveRun, loadActiveRun, saveActiveRun } from '../engine/persistence.js';
 import { calculateRunXp, computeProgressionModifiers } from '../engine/progression.js';
 import { createRng } from '../engine/rng.js';
+import { calculateRunScore } from '../engine/score.js';
 import {
   applyCampFuse,
   applyCampRest,
@@ -103,8 +103,6 @@ export function useGameRun() {
       byCard: finishedRun.stats.byCard,
       topCardId: breakdown[0]?.cardId || null,
       deckCardIds: finishedRun.deck.map((c) => c.cardId),
-      mode: finishedRun.mode || 'normal',
-      dailyKey: finishedRun.dailyKey || null,
       score,
     });
     const evaluated = applyTitleEvaluation(updated);
@@ -149,34 +147,27 @@ export function useGameRun() {
       playerName,
       classId,
       colorTheme,
-      mode = 'normal',
       scenarioId = 'elder_spire',
       abyssDepth = 0,
     }) => {
       sfx.click();
       clearActiveRun();
-      const isDaily = mode === 'daily';
-      const dailyKey = isDaily ? getDailyKey() : null;
-      const seed = isDaily ? getDailySeed() : Date.now();
+      const seed = Date.now();
       rngRef.current = createRng(seed + 1);
       setNewlyUnlockedTitles([]);
       setNewlyUnlockedTruthLevels([]);
       setLastRunXp(0);
       resetCinematics();
-      const progression = isDaily
-        ? null
-        : computeProgressionModifiers(classId, lifetimeStats);
+      const progression = computeProgressionModifiers(classId, lifetimeStats);
       setRun(
         createRun({
           playerName,
           classId,
           colorTheme,
-          mode,
-          dailyKey,
           seed,
           progression,
-          scenarioId: isDaily ? 'elder_spire' : scenarioId,
-          abyssDepth: isDaily ? 0 : abyssDepth,
+          scenarioId,
+          abyssDepth,
         })
       );
     },

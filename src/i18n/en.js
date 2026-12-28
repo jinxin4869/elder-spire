@@ -666,12 +666,6 @@ export const en = {
     win: 'CLEAR',
     loss: 'FALL',
   },
-  daily: {
-    modeLabel: 'Expedition Mode',
-    normalMode: 'Normal Run',
-    dailyMode: 'Daily Abyss',
-    score: 'Score',
-  },
   ascension: {
     heading: 'Abyss Depth (High Difficulty)',
     badge: 'DEPTH {level}',
@@ -803,6 +797,7 @@ export const en = {
     totalTurns: 'Total Turns',
     totalDamage: 'Total Damage',
     totalBlock: 'Total Block',
+    score: 'Score',
     damageSources: 'Damage Source Log (By Card)',
     noDamageData: 'No damage recorded yet',
     uses: '{count} plays',
@@ -983,7 +978,6 @@ export const en = {
     loadoutRelicTitle: 'Starting Mythos Relic',
     loadoutRelicLocked: 'Unlock at Class Rank 5 or 2 Spire Clears',
     loadoutNone: 'None',
-    dailyNote: '* Daily Abyss disables meta-progression perks so daily scores remain standardized.',
     endReqLucid: 'Unlock: Clear Floor 15 with SAN 60+ (Lucid)',
     endReqFrayed: 'Unlock: Clear Floor 15 with SAN 30-59 (Frayed)',
     endReqMadness: 'Unlock: Clear Floor 15 with SAN 0-29 (Madness)',
