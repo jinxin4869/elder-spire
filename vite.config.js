@@ -6,9 +6,23 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom'],
-          'vendor-gsap': ['gsap'],
+        manualChunks(id) {
+          if (id.includes('node_modules/react') || id.includes('node_modules/react-dom')) {
+            return 'vendor-react';
+          }
+          if (id.includes('node_modules/gsap')) {
+            return 'vendor-gsap';
+          }
+          if (id.includes('/src/i18n/ja.js')) {
+            return 'i18n-ja';
+          }
+          if (id.includes('/src/i18n/en.js')) {
+            return 'i18n-en';
+          }
+          if (id.includes('/src/data/sprites')) {
+            return 'game-sprites';
+          }
+          return undefined;
         },
       },
     },

@@ -1169,6 +1169,43 @@
   color: var(--accent);
 }
 
+.mypage-backup-box {
+  padding: 12px;
+  border: 1px solid var(--border);
+  background: rgba(8, 16, 22, 0.82);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mypage-backup-box h4 {
+  margin: 0;
+  font-size: 13px;
+  color: var(--gold);
+}
+
+.mypage-backup-input {
+  width: 100%;
+  resize: vertical;
+  font-family: monospace;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.mypage-backup-status {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mypage-backup-status.is-ok {
+  color: #4cd6b5;
+}
+
+.mypage-backup-status.is-error {
+  color: #fb7185;
+}
+
 .loadout-choice-row {
   display: flex;
   flex-wrap: wrap;

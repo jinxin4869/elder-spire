@@ -215,53 +215,104 @@ export function createEmptyLifetimeStats() {
   };
 }
 
+export function normalizeLifetimeStats(parsed) {
+  const empty = createEmptyLifetimeStats();
+  if (!parsed || typeof parsed !== 'object') return empty;
+  return {
+    ...empty,
+    ...parsed,
+    totalRuns: Math.max(0, Number(parsed.totalRuns) || 0),
+    totalClears: Math.max(0, Number(parsed.totalClears) || 0),
+    bestFloor: Math.max(0, Number(parsed.bestFloor) || 0),
+    profileName: typeof parsed.profileName === 'string' ? parsed.profileName.slice(0, 18) : '',
+    maxAbyssDepthCleared: clampAbyssDepth(parsed.maxAbyssDepthCleared || 0),
+    scenarioMaxAbyssDepth: normalizeScenarioMaxAbyssDepth(
+      parsed.scenarioMaxAbyssDepth,
+      parsed.maxAbyssDepthCleared || 0
+    ),
+    classXp: {
+      ...empty.classXp,
+      ...(parsed.classXp || {}),
+    },
+    classLoadouts: {
+      warrior: normalizeClassLoadout(parsed.classLoadouts?.warrior),
+      occultist: normalizeClassLoadout(parsed.classLoadouts?.occultist),
+      warden: normalizeClassLoadout(parsed.classLoadouts?.warden),
+      heretic: normalizeClassLoadout(parsed.classLoadouts?.heretic),
+      detective: normalizeClassLoadout(parsed.classLoadouts?.detective),
+    },
+    unlockedEndings: Array.isArray(parsed.unlockedEndings) ? parsed.unlockedEndings : [],
+    scenarioEndings: normalizeScenarioEndings(parsed.scenarioEndings, parsed.unlockedEndings),
+    classClears: {
+      ...empty.classClears,
+      ...(parsed.classClears || {}),
+    },
+    classStats: {
+      warrior: { ...emptyClassStat(), ...(parsed.classStats?.warrior || {}) },
+      occultist: { ...emptyClassStat(), ...(parsed.classStats?.occultist || {}) },
+      warden: { ...emptyClassStat(), ...(parsed.classStats?.warden || {}) },
+      heretic: { ...emptyClassStat(), ...(parsed.classStats?.heretic || {}) },
+      detective: { ...emptyClassStat(), ...(parsed.classStats?.detective || {}) },
+    },
+    lifetimeByCard: parsed.lifetimeByCard || {},
+    discoveredCards: Array.isArray(parsed.discoveredCards) ? parsed.discoveredCards : [],
+    unlockedTitles: Array.isArray(parsed.unlockedTitles) ? parsed.unlockedTitles : [],
+    recentRuns: Array.isArray(parsed.recentRuns) ? parsed.recentRuns.slice(0, 10) : [],
+  };
+}
+
 export function loadLifetimeStats() {
   if (typeof window === 'undefined') return createEmptyLifetimeStats();
   try {
     const raw = window.localStorage.getItem(STATS_STORAGE_KEY);
     if (!raw) return createEmptyLifetimeStats();
-    const parsed = JSON.parse(raw);
-    const empty = createEmptyLifetimeStats();
-    return {
-      ...empty,
-      ...parsed,
-      profileName: typeof parsed.profileName === 'string' ? parsed.profileName : '',
-      maxAbyssDepthCleared: clampAbyssDepth(parsed.maxAbyssDepthCleared || 0),
-      scenarioMaxAbyssDepth: normalizeScenarioMaxAbyssDepth(
-        parsed.scenarioMaxAbyssDepth,
-        parsed.maxAbyssDepthCleared || 0
-      ),
-      classXp: {
-        ...empty.classXp,
-        ...(parsed.classXp || {}),
-      },
-      classLoadouts: {
-        warrior: normalizeClassLoadout(parsed.classLoadouts?.warrior),
-        occultist: normalizeClassLoadout(parsed.classLoadouts?.occultist),
-        warden: normalizeClassLoadout(parsed.classLoadouts?.warden),
-        heretic: normalizeClassLoadout(parsed.classLoadouts?.heretic),
-        detective: normalizeClassLoadout(parsed.classLoadouts?.detective),
-      },
-      unlockedEndings: Array.isArray(parsed.unlockedEndings) ? parsed.unlockedEndings : [],
-      scenarioEndings: normalizeScenarioEndings(parsed.scenarioEndings, parsed.unlockedEndings),
-      classClears: {
-        ...empty.classClears,
-        ...(parsed.classClears || {}),
-      },
-      classStats: {
-        warrior: { ...emptyClassStat(), ...(parsed.classStats?.warrior || {}) },
-        occultist: { ...emptyClassStat(), ...(parsed.classStats?.occultist || {}) },
-        warden: { ...emptyClassStat(), ...(parsed.classStats?.warden || {}) },
-        heretic: { ...emptyClassStat(), ...(parsed.classStats?.heretic || {}) },
-        detective: { ...emptyClassStat(), ...(parsed.classStats?.detective || {}) },
-      },
-      lifetimeByCard: parsed.lifetimeByCard || {},
-      discoveredCards: parsed.discoveredCards || [],
-      unlockedTitles: parsed.unlockedTitles || [],
-      recentRuns: parsed.recentRuns || [],
-    };
+    return normalizeLifetimeStats(JSON.parse(raw));
   } catch {
     return createEmptyLifetimeStats();
+  }
+}
+
+/**
+ * Exports player lifetime progression & settings as a portable JSON backup string.
+ */
+export function exportLifetimeStatsCode(stats) {
+  return JSON.stringify({
+    app: 'elder-spire',
+    version: 1,
+    stats: normalizeLifetimeStats(stats),
+  });
+}
+
+/**
+ * Validates and imports a JSON backup string into lifetime stats without corrupting
+ * existing storage when given invalid input.
+ */
+export function importLifetimeStatsCode(
+  rawText,
+  storage = typeof window !== 'undefined' ? window.localStorage : null
+) {
+  if (typeof rawText !== 'string' || !rawText.trim()) {
+    return { ok: false, error: 'empty' };
+  }
+  try {
+    const parsed = JSON.parse(rawText.trim());
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { ok: false, error: 'invalid' };
+    }
+    const candidate =
+      parsed.app === 'elder-spire' && parsed.stats && typeof parsed.stats === 'object'
+        ? parsed.stats
+        : typeof parsed.totalRuns === 'number' || (parsed.classXp && typeof parsed.classXp === 'object')
+          ? parsed
+          : null;
+    if (!candidate) {
+      return { ok: false, error: 'invalid' };
+    }
+    const normalized = normalizeLifetimeStats(candidate);
+    saveLifetimeStats(normalized, storage);
+    return { ok: true, stats: normalized };
+  } catch {
+    return { ok: false, error: 'invalid' };
   }
 }
 

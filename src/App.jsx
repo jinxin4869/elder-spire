@@ -79,6 +79,7 @@ export default function App() {
     handleEquipTitle,
     handleUpdateLoadout,
     handleUpdateProfileName,
+    handleImportStats,
   } = useGameRun();
 
   const [showGrandIntro, setShowGrandIntro] = useState(() =>
@@ -343,6 +344,7 @@ export default function App() {
             lifetimeStats={lifetimeStats}
             onUpdateLoadout={handleUpdateLoadout}
             onUpdateProfileName={handleUpdateProfileName}
+            onImportStats={handleImportStats}
             onReplayEnding={(payload) => setReplayEnding(payload)}
             onReplayTrueArchive={() => setShowTrueArchive(true)}
             onReplayGrandIntro={() => {
