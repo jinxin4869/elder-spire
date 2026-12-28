@@ -5,6 +5,7 @@
 import { DEFAULT_SCENARIO_ID, SCENARIO_LIST } from '../data/scenarios.js';
 
 export const MAX_ABYSS_DEPTH = 5;
+export const SAN_ZERO_DEFEAT_MIN_DEPTH = 3;
 export const ABYSS_TRUTH_LEVELS = [1, 2, 3, 4, 5];
 
 export const ABYSS_DEPTH_LEVELS = [
@@ -65,6 +66,10 @@ export function clampAbyssDepth(level = 0) {
 
 export function getAbyssDepthModifiers(level = 0) {
   return ABYSS_DEPTH_LEVELS[clampAbyssDepth(level)] || ABYSS_DEPTH_LEVELS[0];
+}
+
+export function isSanZeroDefeatDepth(level = 0) {
+  return clampAbyssDepth(level) >= SAN_ZERO_DEFEAT_MIN_DEPTH;
 }
 
 /**

@@ -154,6 +154,7 @@ export const ja = {
     forecastBlocked: '完封!',
     forecastPierce: '貫通 -{damage} HP',
     forecastLethal: '致死 -{damage} HP!',
+    sanZeroLethalTag: '⚠ 使用でSAN0発狂',
     logToggle: 'ログ ({count})',
     logHeading: '直近の戦闘ログ',
     logEmpty: 'まだ戦闘アクションがありません。',
@@ -457,6 +458,10 @@ export const ja = {
     howToRestoreTitle: 'SAN 値を回復・維持する方法（明晰ルート向け）',
     howToRestoreBody:
       'キャンプでの休息（+25）、鎮静の霊薬（+15）、遺物「ミスカトニックの提灯」（勝利時 +8）、神話イベントでの穏健な選択（+10〜+12）で回復できます。',
+    highDepthTitle: '高難易度ルール（深淵深度 Lv3〜Lv5）：SAN 0 で発狂ロスト',
+    highDepthBody:
+      '深淵深度 Lv3 以上では、戦闘中に SAN 値が 0 になると永久的狂気（ロスト）となり即敗北します。狂気ルート（END C）を狙う場合は SAN 1〜29 を維持してください。',
+    highDepthActiveBadge: '適用中',
   },
   guide: {
     title: 'ELDER SPIRE 遊び方ガイド',
@@ -677,9 +682,9 @@ export const ja = {
     levels: {
       1: 'Lv 1 浅き深淵：すべての敵の HP +12%（クラスXP +20%）',
       2: 'Lv 2 蠢く影：敵HP +18%・全敵の開始時 筋力 +1（クラスXP +35%）',
-      3: 'Lv 3 侵食する狂気：敵HP +24%・筋力 +1・HP被弾時のSAN減少 +4（クラスXP +50%）',
-      4: 'Lv 4 旧支配者の威圧：敵HP +32%・通常敵 筋力+1 / ボス 筋力+2・被弾SAN減少 +4（クラスXP +70%）',
-      5: 'Lv 5 星辰の極致：敵HP +40%・通常敵 筋力+2 / ボス 筋力+3・被弾SAN減少 +6（クラスXP +100%）',
+      3: 'Lv 3 侵食する狂気：敵HP +24%・筋力 +1・HP被弾時のSAN減少 +4・戦闘中 SAN 0 で発狂ロスト（クラスXP +50%）',
+      4: 'Lv 4 旧支配者の威圧：敵HP +32%・通常敵 筋力+1 / ボス 筋力+2・被弾SAN減少 +4・SAN 0 で発狂ロスト（クラスXP +70%）',
+      5: 'Lv 5 星辰の極致：敵HP +40%・通常敵 筋力+2 / ボス 筋力+3・被弾SAN減少 +6・SAN 0 で発狂ロスト（クラスXP +100%）',
     },
     truthUnlockedBadge: '真実断片 {level} 解放済み',
     truthLockedBadge: '制覇で真実断片 {level} を解放',
@@ -884,6 +889,8 @@ export const ja = {
     victorySub: '{name} は古き影を退け、尖塔の頂へ到達した。',
     defeatTitle: '探索失敗...',
     defeatSub: '{name} は {floor}F で深淵に飲まれた。',
+    madnessDefeatTitle: '発狂・探索不能...',
+    madnessDefeatSub: '{name} は {floor}F で正気を完全に失い、深淵の狂気に呑み込まれた。',
     floorReached: '到達階層',
     totalTurns: '総ターン数',
     totalDamage: '累計与ダメージ',

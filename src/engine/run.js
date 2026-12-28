@@ -173,6 +173,7 @@ export function handleBattleDefeat(run, battle, stats) {
     ...run,
     screen: 'result',
     outcome: 'defeat',
+    defeatReason: battle.defeatReason || 'hp',
     player: syncPlayerFromBattle(run, battle),
     battle: null,
     stats,

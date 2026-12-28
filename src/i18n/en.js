@@ -154,6 +154,7 @@ export const en = {
     forecastBlocked: 'BLOCKED!',
     forecastPierce: '-{damage} HP',
     forecastLethal: 'LETHAL -{damage} HP!',
+    sanZeroLethalTag: '⚠ SAN 0 LOSS',
     logToggle: 'Log ({count})',
     logHeading: 'Recent Battle Log',
     logEmpty: 'No combat actions recorded yet.',
@@ -457,6 +458,10 @@ export const en = {
     howToRestoreTitle: 'How to Restore SAN (for Lucid Dawn Route)',
     howToRestoreBody:
       'Rest at camps (+25 SAN), play Sanity Tonic (+15 SAN), carry Miskatonic Lantern (+8 SAN on victory), or choose calm Mythos event options (+10 to +12 SAN).',
+    highDepthTitle: 'High-Depth Rule (Lv 3–5): SAN 0 = Lost to Madness',
+    highDepthBody:
+      'At Abyss Depth Lv 3 or higher, hitting 0 SAN during combat causes permanent insanity and immediate defeat. Keep SAN between 1 and 29 if aiming for END C.',
+    highDepthActiveBadge: 'ACTIVE',
   },
   guide: {
     title: 'ELDER SPIRE How to Play',
@@ -677,9 +682,9 @@ export const en = {
     levels: {
       1: 'Lv 1 Shallow Abyss: All enemies +12% HP (+20% Class XP)',
       2: 'Lv 2 Crawling Shadow: Enemies +18% HP & start with +1 STR (+35% Class XP)',
-      3: 'Lv 3 Spreading Dread: +24% HP, +1 STR, and +4 extra SAN loss on HP hit (+50% Class XP)',
-      4: 'Lv 4 Elder Pressure: +32% HP, +1 STR (+2 on Bosses), +4 SAN loss on hit (+70% Class XP)',
-      5: 'Lv 5 Astral Apex: +40% HP, +2 STR (+3 on Bosses), +6 SAN loss on hit (+100% Class XP)',
+      3: 'Lv 3 Spreading Dread: +24% HP, +1 STR, +4 SAN loss on hit, and SAN 0 = Madness Loss (+50% Class XP)',
+      4: 'Lv 4 Elder Pressure: +32% HP, +1 STR (+2 Boss), +4 SAN loss on hit, and SAN 0 = Madness Loss (+70% Class XP)',
+      5: 'Lv 5 Astral Apex: +40% HP, +2 STR (+3 Boss), +6 SAN loss on hit, and SAN 0 = Madness Loss (+100% Class XP)',
     },
     truthUnlockedBadge: 'Truth Fragment {level} Unlocked',
     truthLockedBadge: 'Clear to unlock Truth Fragment {level}',
@@ -884,6 +889,8 @@ export const en = {
     victorySub: '{name} banished the dreaming shadow at the summit.',
     defeatTitle: 'CONSUMED BY THE ABYSS',
     defeatSub: '{name} fell on Floor {floor}.',
+    madnessDefeatTitle: 'LOST TO MADNESS',
+    madnessDefeatSub: '{name} lost all sanity on Floor {floor} and was swallowed by the Abyss.',
     floorReached: 'Floor Reached',
     totalTurns: 'Total Turns',
     totalDamage: 'Total Damage',

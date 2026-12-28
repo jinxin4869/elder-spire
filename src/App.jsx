@@ -291,7 +291,12 @@ export default function App() {
         )}
 
         {modals.isOpen('sanity') && run && (
-          <SanityModal lang={lang} sanity={currentSanity} onClose={modals.closeModal} />
+          <SanityModal
+            lang={lang}
+            sanity={currentSanity}
+            abyssDepth={run.abyssDepth || 0}
+            onClose={modals.closeModal}
+          />
         )}
 
         {modals.isOpen('guide') && (

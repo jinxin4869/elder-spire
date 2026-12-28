@@ -648,7 +648,7 @@ export default function BattleScreen({
               lang={lang}
               disabled={!playable}
               shortcut={idx < 6 ? idx + 1 : null}
-              battleContext={{ player, enemy }}
+              battleContext={{ player, enemy, abyssDepth: battle.abyssDepth || 0 }}
               onClick={() => {
                 if (!tutorialLocked) {
                   setEndTurnArmed(false);
