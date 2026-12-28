@@ -38,6 +38,7 @@ export default function MyPageModal({
   onUpdateProfileName,
   onReplayEnding,
   onReplayTrueArchive,
+  onReplayGrandIntro,
   onOpenAnalytics,
   onOpenCompendium,
   onOpenTitles,
@@ -532,6 +533,16 @@ export default function MyPageModal({
                 <PixelIcon name="medal" size={14} />
                 <span>{t(lang, 'titlesModal.openBtn')}</span>
               </button>
+              {onReplayGrandIntro && (
+                <button
+                  type="button"
+                  className="pixel-btn btn-sm btn-ghost icon-label"
+                  onClick={onReplayGrandIntro}
+                >
+                  <PixelIcon name="scroll" size={14} />
+                  <span>{t(lang, 'grandIntro.replayBtn')}</span>
+                </button>
+              )}
             </div>
           </section>
         )}

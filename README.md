@@ -8,7 +8,7 @@
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=000)
 ![Vite](https://img.shields.io/badge/Vite-6-646cff?logo=vite&logoColor=fff)
 ![GSAP](https://img.shields.io/badge/GSAP-3-88ce02?logo=greensock&logoColor=000)
-![Vitest](https://img.shields.io/badge/Tests-40_files_%2F_131_passed-6e9f18?logo=vitest&logoColor=fff)
+![Vitest](https://img.shields.io/badge/Tests-42_files_%2F_142_passed-6e9f18?logo=vitest&logoColor=fff)
 
 **Play Now:** [https://elder-spire.vercel.app](https://elder-spire.vercel.app)
 
@@ -28,7 +28,7 @@
 ### My Page — Class Ranks, Loadouts & 15-Ending Gallery
 ![My Page](docs/screenshots/mypage.png)
 
-### Rune Card Compendium — 37 Cards, Keyword Highlighting & Rarity Frames
+### Rune Card Compendium — 55 Cards, Keyword Highlighting & Rarity Frames
 ![Card Compendium](docs/screenshots/compendium.png)
 
 ---
@@ -51,26 +51,28 @@
 | **未知なるカダスを夢に求めて** | 星屑 (`starlight`) | 魅惑の森のズーグ長老 | 月の黒船の月獣船長 | 這いよる混沌ニャルラトホテプ |
 
 ### Key Features / 主な機能
-- **3 Playable Investigator Classes + My Page & Abyss Depth（クラス育成・マイページ・深淵深度）**
-  - **Warrior（戦士）** / **Occultist（魔導士）** / **Warden（ガーディアン）** の 3 クラス（マルチフレームドット絵＆5 色カラーカスタマイズ）
-  - 探索でクラス XP・Rank 1〜5 が成長し、マイページから **初期カード換装**・**初期レリック持ち込み**・**全 15 種のシナリオ別エンディング図鑑**・**デフォルト名** を管理可能
-  - 初制覇後に解放されるエンドコンテンツ高難易度 **「深淵深度 Lv0〜Lv5（アセンション）」**（敵 HP・筋力・被弾 SAN 減少増／最大クラス XP +100%、デイリー・アビスは公平性のため Lv0 固定）
-- **Tactical Battle UX & Locked Spotlight Tutorial（戦略バトル UX ＆ 6 ステップチュートリアル）**
-  - 『Slay the Spire』×『Balatro』着想の **6 ステップ・スポットライト完全ロック型チュートリアル**（完了またはスキップまで他操作を遮断）＋ヘッダー常設 4 タブ遊び方ガイド
+- **5 Playable Investigator Classes + My Page & Abyss Depth（5 クラス・マイページ・深淵深度＆真実アーカイブ）**
+  - **Warrior（戦士）** / **Occultist（魔導士）** / **Warden（ガーディアン）** / **Heretic Priest（異端の司祭：SAN 消費＆狂気特化）** / **Detective（私立探偵：ドロー＆弱体コンボ特化）** の **5 クラス**（16×16 マルチフレームドット絵＆5 色カラーカスタマイズ）
+  - 探索でクラス XP・Rank 1〜5 が成長し、マイページから **初期カード換装**・**初期レリック持ち込み**・**全 15 種のシナリオ別エンディング図鑑**・**深淵の真実アーカイブ（全 5 断片＋Lv5 シネマティック真実演出）**・**デフォルト名** を管理可能
+  - 初制覇後に解放されるエンドコンテンツ高難易度 **「深淵深度 Lv0〜Lv5（アセンション）」**（深度ごとの物語解説付き・敵 HP/筋力/SAN 減少増／最大 XP +100%・Lv1〜Lv5 制覇ごとに 5 シナリオの繋がりを明かす禁断手記を解放）
+- **Tactical Battle UX, Boss Dread & Locked Spotlight Tutorial（戦略バトル UX・ボス戦「神話的威圧」・チュートリアル）**
+  - 『Slay the Spire』×『Balatro』着想の **6 ステップ・スポットライト完全ロック型チュートリアル**＋ヘッダー常設 4 タブ遊び方ガイド
+  - 覚醒ゲージは戦闘間半減持ち越し＆0 コストカード半減、さらに **5F / 10F / 15F ボス戦では神話生物の「神話的威圧 (-40%)」** により覚醒上昇が抑えられる切り札設計
   - 敵の攻撃予告と現在シールドを照合する **リアルタイム被ダメージ貫通予測（`完封!` / `貫通 -X HP` / `致死`）**
-  - レリック・初期換装カード・戦闘中状態異常（筋力・弱体・毒・結界維持）の **即時ホバーツールチップ**
+  - レリック・初期換装カード・戦闘中状態異常（筋力・弱体・毒・結界維持・神話的威圧）の **即時ホバーツールチップ**
   - 残エナジー時の **ターン終了 2 段階誤操作ガード**、折りたたみ式 **直近戦闘ログ**、山札/捨て札/廃棄確認モーダル、デッキ上限 18 枚＆入替 UI
 - **Camp Rune Fusion & Scenario-Specific Mythos Relics（ルーン融合＆シナリオ固有レリック全 9 種）**
   - キャンプの通常行動（休息 / 強化 / イベント）を消費しない別枠として、重複カード 2 枚を 1 枚の `★` カードへ合成する **「ルーン融合」**（コスト `-1`、0 コスト／ドロー・エナジー系は無限ループ防止のためシールド `+4` 付与、Before/After 比較付き）
   - 共通レリック 5 種＋原作シナリオ固有レリック 4 種（**全 9 種**。各シナリオの中ボス撃破時に固有レリックを優先ドロップ）
-- **Cinematic Location Scenes & Inter-Stage Scenario NPCs（シネマティック場所演出＆NPC 会話シーン）**
+- **Cinematic Grand Opening, Location Scenes & Inter-Stage Scenario NPCs（グランド OP・場所演出・NPC 会話）**
+  - 初回起動時に「ミスカトニック大学・特別書庫（暖炉・真鍮ランプ・雨の窓）」の純 JS ピクセル背景で再生される **ゲーム全体のグランドオープニング＆探索者名簿への署名演出**（2 回目以降自動スキップ・いつでも再再生可能）
   - 上下レターボックス＋240×112 純 JS Canvas ピクセル風景＋GSAP フェード字幕による **全 5 シナリオ専用オープニング＆エンディング演出**（マイページのエンディング図鑑から解放済みシーンをいつでもリプレイ可能）
   - ステージ間（5F→6F・10F→11F）に **全 5 シナリオ×2 名（計 10 名）の固有 16×16 NPC 会話シーン**（ザドック・アレン／ダイアー教授／アーミテイジ博士／ロバート・ブレイクの残像／ウルタールの黒猫長老／ランドルフ・カーター等）を挿入（支援選択肢＆1 クリック SKIP 対応）
 - **GSAP + Canvas Cinematics & Pure-JS 8-bit Audio（演出＆純粋 JS サウンド）**
   - GSAP 4 段階タイムライン＋HTML5 Canvas（触手・収束パーティクル・稲妻・衝撃波）＋ Web Audio 雷鳴/咆哮 SE によるボス登場演出＆スローモーション崩壊フィニッシュ
   - 外部音声ファイル不要の **Web Audio API 8-bit ループ BGM（タイトル・通常戦・ボス戦の 3 曲自動切替）**＋ヘッダーの **BGM / SE 個別ミュート**
-- **SAN Branches, 12 Titles & Bilingual UI（SAN 値分岐・全 12 称号・日英対応）**
-  - 禁断 SAN 消費カード 3 種＆SAN 分岐ガイドモーダル、全 37 枚カード図鑑（`+` 強化プレビュー付き）、全 12 種の称号・実績、戦績＆ダメージソース分析、途中セーブ再開、**デイリー・アビス**
+- **SAN Branches, 14 Titles & Bilingual UI（SAN 値分岐・全 14 称号・日英対応）**
+  - 禁断 SAN 消費カード＆SAN 分岐ガイドモーダル、全 55 枚カード図鑑（`+` 強化プレビュー付き）、全 14 種の称号・実績、戦績＆ダメージソース分析、途中セーブ再開、**デイリー・アビス**
 
 ---
 
@@ -80,13 +82,13 @@
 src/
 ├── audio/            # Pure JS Web Audio API 8-bit BGM sequencer (3 tracks) & SFX synthesizer
 ├── components/       # Presentational React UI (BattleScreen, TutorialOverlay, HoverTooltip, MyPageModal, BossIntroCanvas, etc.)
-├── data/             # Immutable game data (classes, 37 cards, 5 scenarios, 15 unique bosses, relics, events, 12 titles, 8x8 SVG icons)
-│   └── sprites/      # Category-split pixel matrices (heroes 16x16, enemies 12x12, 15 bosses 20x20, 10 NPCs 16x16, props)
-├── engine/           # Pure JS core (combat, battleUx, ascension, sanity, relics, deck, run, ending, progression, tutorial, stats, rng)
+├── data/             # Immutable game data (5 classes, 55 cards, 5 scenarios, 15 unique bosses, 9 relics, events, 14 titles, 8x8 SVG icons)
+│   └── sprites/      # Category-split pixel matrices (5 heroes 16x16, enemies 12x12, 15 bosses 20x20, 10 NPCs 16x16, props)
+├── engine/           # Pure JS core (combat, battleUx, ascension, sanity, relics, deck, run, ending, progression, tutorial, intro, stats, rng)
 ├── hooks/            # Stateful orchestration hooks (useGameRun, useBattleCinematics, useModals)
 ├── i18n/             # Full JP / EN localization dictionaries with automated coverage tests
 └── styles/           # Design tokens + modular role-based stylesheets (tokens, base, title, battle, cinematics, modals)
-tests/                # 40 Vitest suites / 131 tests (pure engine unit tests + Testing Library UI integration tests)
+tests/                # 42 Vitest suites / 142 tests (pure engine unit tests + Testing Library UI integration tests)
 ```
 
 ---
@@ -100,7 +102,7 @@ npm run dev
 
 ### Scripts
 - `npm run dev` — Start local Vite dev server
-- `npm test` — Run all 40 Vitest suites (131 tests)
+- `npm test` — Run all 42 Vitest suites (142 tests)
 - `npm run lint` — Run ESLint checks (0 errors / 0 warnings)
 - `npm run build` — Create production bundle in `dist/`
 
@@ -113,3 +115,4 @@ npm run dev
 - [x] **Phase D–E**: キャンプ全デッキ表示＆Before/After 比較、デッキ上限 18 枚＆入替 UI、禁断 SAN カード＆分岐ガイド、GSAP＋Canvas ボス登場演出、マイページ＆クラス育成 Rank 1–5、物語統合キャンプ、原作シナリオ 4 本（全 5 シナリオ）
 - [x] **Phase F (UX Polish, 15 Unique Bosses, Ascension & 8-bit BGM)**: 6 ステップ・スポットライト完全ロックチュートリアル、レリック＆状態異常即時ホバーツールチップ、全 5 シナリオ別 A/B/C エンディング（全 15 種）、被ダメージ貫通予測＆誤操作ガード＆戦闘ログ、全 5 シナリオ 5F/10F 中ボス 8 体追加（全 15 体重複ゼロ）＆計 12 称号、高難易度「深淵深度 Lv0〜Lv5」、Web Audio 8-bit ループ BGM＆BGM/SE 個別ミュート
 - [x] **Phase G (Relics, Rune Fusion & Cinematic Storytelling)**: シナリオ固有レリック 4 種（全 9 種）＆優先ドロップ、キャンプ別枠「ルーン融合（`★` コスト `-1`／無限ループ防止）」、全 5 シナリオ専用ピクセル場所イラスト付きシネマティック OP＆ED 演出＋リプレイ、ステージ間（5F→6F / 10F→11F）のシナリオ NPC 10 名の会話シーン＆支援選択肢
+- [x] **Phase H (Boss Dread, Abyss Truth Archive, 5-Class Roster & Grand Opening)**: 覚醒ゲージ頻度調整（半減持ち越し・0 コスト半減）＆ボス戦「神話的威圧 (-40%)」、深淵深度 Lv0〜Lv5 の物語解説＆「深淵の真実アーカイブ（全 5 断片＋Lv5 シネマティック真実演出）」、新規クラス 2 種（異端の司祭・私立探偵／計 5 クラス・55 カード・14 称号）、初回起動グランドオープニング＆ミスカトニック探索者名簿への署名演出
