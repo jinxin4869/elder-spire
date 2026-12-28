@@ -26,6 +26,7 @@ import {
 import {
   commitRunToLifetime,
   getDamageBreakdown,
+  importLifetimeStatsCode,
   loadLifetimeStats,
   updateClassLoadout,
   updateProfileName,
@@ -429,6 +430,15 @@ export function useGameRun() {
     setLifetimeStats((prev) => updateProfileName(prev, profileName));
   }, []);
 
+  const handleImportStats = useCallback((rawText) => {
+    const res = importLifetimeStatsCode(rawText);
+    if (res.ok) {
+      sfx.upgrade();
+      setLifetimeStats(res.stats);
+    }
+    return res;
+  }, []);
+
   return {
     run,
     savedRun,
@@ -453,5 +463,6 @@ export function useGameRun() {
     handleEquipTitle,
     handleUpdateLoadout,
     handleUpdateProfileName,
+    handleImportStats,
   };
 }

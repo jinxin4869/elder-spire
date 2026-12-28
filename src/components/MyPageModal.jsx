@@ -21,6 +21,7 @@ import {
   computeProgressionModifiers,
   getClassRank,
 } from '../engine/progression.js';
+import { exportLifetimeStatsCode } from '../engine/stats.js';
 import { t } from '../i18n/index.js';
 import HoverTooltip from './HoverTooltip.jsx';
 import PixelIcon from './PixelIcon.jsx';
@@ -37,6 +38,7 @@ export default function MyPageModal({
   lifetimeStats,
   onUpdateLoadout,
   onUpdateProfileName,
+  onImportStats,
   onReplayEnding,
   onReplayTrueArchive,
   onReplayGrandIntro,
@@ -50,6 +52,31 @@ export default function MyPageModal({
   const [selectedEndingScenario, setSelectedEndingScenario] = useState(DEFAULT_SCENARIO_ID);
   const [selectedTruthScenario, setSelectedTruthScenario] = useState(DEFAULT_SCENARIO_ID);
   const [tooltip, setTooltip] = useState(null);
+  const [backupCode, setBackupCode] = useState('');
+  const [backupStatus, setBackupStatus] = useState(null);
+
+  const handleExportBackup = async () => {
+    const code = exportLifetimeStatsCode(lifetimeStats);
+    setBackupCode(code);
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(code);
+      }
+      setBackupStatus({ kind: 'ok', key: 'mypage.backupExported' });
+    } catch {
+      setBackupStatus({ kind: 'ok', key: 'mypage.backupExported' });
+    }
+  };
+
+  const handleImportBackup = () => {
+    if (!onImportStats) return;
+    const res = onImportStats(backupCode);
+    if (res?.ok) {
+      setBackupStatus({ kind: 'ok', key: 'mypage.backupImported' });
+    } else {
+      setBackupStatus({ kind: 'error', key: 'mypage.backupInvalid' });
+    }
+  };
 
   const showRelicTooltip = (relicId, el) => {
     setTooltip({
@@ -634,6 +661,54 @@ export default function MyPageModal({
                   <PixelIcon name="scroll" size={14} />
                   <span>{t(lang, 'grandIntro.replayBtn')}</span>
                 </button>
+              )}
+            </div>
+
+            <div className="mypage-backup-box">
+              <h4 className="icon-label">
+                <PixelIcon name="key" size={14} />
+                <span>{t(lang, 'mypage.backupTitle')}</span>
+              </h4>
+              <p className="upgrade-count-meta">{t(lang, 'mypage.backupDesc')}</p>
+              <textarea
+                aria-label={t(lang, 'mypage.backupTitle')}
+                className="pixel-input mypage-backup-input"
+                rows={3}
+                value={backupCode}
+                placeholder={t(lang, 'mypage.backupPlaceholder')}
+                onChange={(e) => {
+                  setBackupCode(e.target.value);
+                  setBackupStatus(null);
+                }}
+              />
+              <div className="mypage-shortcuts">
+                <button
+                  type="button"
+                  className="pixel-btn btn-sm btn-primary"
+                  onClick={handleExportBackup}
+                >
+                  {t(lang, 'mypage.backupExportBtn')}
+                </button>
+                {onImportStats && (
+                  <button
+                    type="button"
+                    className="pixel-btn btn-sm btn-ghost"
+                    disabled={!backupCode.trim()}
+                    onClick={handleImportBackup}
+                  >
+                    {t(lang, 'mypage.backupImportBtn')}
+                  </button>
+                )}
+              </div>
+              {backupStatus && (
+                <p
+                  className={`mypage-backup-status ${
+                    backupStatus.kind === 'error' ? 'is-error' : 'is-ok'
+                  }`}
+                  role="status"
+                >
+                  {t(lang, backupStatus.key)}
+                </p>
               )}
             </div>
           </section>
