@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   BGM_STORAGE_KEY,
   BGM_TRACKS,
+  SCENARIO_BATTLE_TRACKS,
   SCENARIO_TITLE_TRACKS,
   getBgmSanityTier,
   isBgmMuted,
@@ -13,8 +14,8 @@ import {
   stopBgm,
 } from '../src/audio/bgm.js';
 
-describe('Tone.js Gothic 10-track BGM synthesizer (#148, #153, #155)', () => {
-  it('defines 10 distinct 64-step 4-voice gothic tracks (5 scenario titles + 5 gameplay) with matched lengths', () => {
+describe('Tone.js Gothic 14-track BGM synthesizer (#148, #153, #155, #166)', () => {
+  it('defines 14 distinct 64-step 4-voice tracks (5 scenario titles + 5 scenario battles + 4 shared) with distinct lead voices', () => {
     expect(Object.keys(BGM_TRACKS)).toEqual([
       'title',
       'title_antarctica',
@@ -23,6 +24,10 @@ describe('Tone.js Gothic 10-track BGM synthesizer (#148, #153, #155)', () => {
       'title_kadath',
       'camp',
       'battle',
+      'battle_antarctica',
+      'battle_dunwich',
+      'battle_haunter',
+      'battle_kadath',
       'boss',
       'final_boss',
       'victory',
@@ -34,6 +39,19 @@ describe('Tone.js Gothic 10-track BGM synthesizer (#148, #153, #155)', () => {
       'haunter_of_the_dark',
       'dream_quest_kadath',
     ]);
+    expect(Object.keys(SCENARIO_BATTLE_TRACKS)).toEqual([
+      'elder_spire',
+      'mountains_of_madness',
+      'dunwich_horror',
+      'haunter_of_the_dark',
+      'dream_quest_kadath',
+    ]);
+    // All 5 scenario title tracks use 5 distinct signature lead instruments
+    const titleVoices = Object.values(SCENARIO_TITLE_TRACKS).map((id) => BGM_TRACKS[id].leadVoice);
+    expect(new Set(titleVoices).size).toBe(5);
+    // All 5 scenario battle tracks use 5 distinct signature lead instruments
+    const battleVoices = Object.values(SCENARIO_BATTLE_TRACKS).map((id) => BGM_TRACKS[id].leadVoice);
+    expect(new Set(battleVoices).size).toBe(5);
     const validNoteRe = /^[A-G][#b]?[0-8]$/;
     for (const track of Object.values(BGM_TRACKS)) {
       expect(track.lead.length).toBe(64);
@@ -76,6 +94,38 @@ describe('Tone.js Gothic 10-track BGM synthesizer (#148, #153, #155)', () => {
     expect(resolveBgmTrack({ screen: 'battle', floor: 2, battle: { enemy: { isBoss: false } } })).toBe(
       'battle'
     );
+    expect(
+      resolveBgmTrack({
+        screen: 'battle',
+        floor: 2,
+        scenarioId: 'mountains_of_madness',
+        battle: { enemy: { isBoss: false } },
+      })
+    ).toBe('battle_antarctica');
+    expect(
+      resolveBgmTrack({
+        screen: 'battle',
+        floor: 2,
+        scenarioId: 'dunwich_horror',
+        battle: { enemy: { isBoss: false } },
+      })
+    ).toBe('battle_dunwich');
+    expect(
+      resolveBgmTrack({
+        screen: 'battle',
+        floor: 2,
+        scenarioId: 'haunter_of_the_dark',
+        battle: { enemy: { isBoss: false } },
+      })
+    ).toBe('battle_haunter');
+    expect(
+      resolveBgmTrack({
+        screen: 'battle',
+        floor: 2,
+        scenarioId: 'dream_quest_kadath',
+        battle: { enemy: { isBoss: false } },
+      })
+    ).toBe('battle_kadath');
     expect(resolveBgmTrack({ screen: 'battle', floor: 5, battle: { enemy: { isBoss: true } } })).toBe(
       'boss'
     );
@@ -265,8 +315,7 @@ describe('Tone.js Gothic 10-track BGM synthesizer (#148, #153, #155)', () => {
       expect(transport.bpm.value).toBe(BGM_TRACKS.title_antarctica.bpm);
       const [antarcticaEntry] = [...scheduled.values()];
       antarcticaEntry.cb(0);
-      expect(triggeredNotes.some((n) => n.note === 'F#4')).toBe(true);
-      expect(triggeredNotes.some((n) => n.note === 'D3')).toBe(true);
+      expect(triggeredNotes.some((n) => n.note === 'F#5')).toBe(true);
       expect(triggeredNotes.some((n) => n.note === 'C5')).toBe(false);
 
       bgm.stopBgm();

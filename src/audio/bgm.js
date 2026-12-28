@@ -5,9 +5,9 @@
  * Respects browser Autoplay policies, pauses in hidden tabs, and degrades safely in jsdom/SSR.
  */
 
-import { BGM_TRACKS, SCENARIO_TITLE_TRACKS } from './bgmTracks.js';
+import { BGM_TRACKS, SCENARIO_BATTLE_TRACKS, SCENARIO_TITLE_TRACKS } from './bgmTracks.js';
 
-export { BGM_TRACKS, SCENARIO_TITLE_TRACKS };
+export { BGM_TRACKS, SCENARIO_BATTLE_TRACKS, SCENARIO_TITLE_TRACKS };
 export const BGM_STORAGE_KEY = 'elder_spire_bgm_muted_v1';
 
 export const SANITY_AUDIO_PROFILES = {
@@ -115,6 +115,43 @@ async function loadToneEngine() {
         volume: -14,
       }).connect(delay);
 
+      // Scenario-specific signature lead timbres
+      const crystal = new Tone.FMSynth({
+        harmonicity: 5.5,
+        modulationIndex: 6.5,
+        oscillator: { type: 'sine' },
+        modulation: { type: 'sine' },
+        envelope: { attack: 0.003, decay: 0.28, sustain: 0.05, release: 0.45 },
+        volume: -3,
+      }).connect(delay);
+
+      const folkBrass = new Tone.MonoSynth({
+        oscillator: { type: 'sawtooth' },
+        filter: { Q: 4.5, type: 'lowpass', rolloff: -24 },
+        envelope: { attack: 0.02, decay: 0.14, sustain: 0.62, release: 0.22 },
+        filterEnvelope: {
+          attack: 0.015,
+          decay: 0.16,
+          sustain: 0.4,
+          release: 0.2,
+          baseFrequency: 280,
+          octaves: 3.2,
+        },
+        volume: -12,
+      }).connect(delay);
+
+      const harpsichord = new Tone.Synth({
+        oscillator: { type: 'sawtooth' },
+        envelope: { attack: 0.002, decay: 0.14, sustain: 0.04, release: 0.12 },
+        volume: -14,
+      }).connect(delay);
+
+      const dreamFlute = new Tone.Synth({
+        oscillator: { type: 'sine' },
+        envelope: { attack: 0.045, decay: 0.18, sustain: 0.72, release: 0.35 },
+        volume: -12,
+      }).connect(delay);
+
       // Harmony / Pad voices
       const strings = new Tone.PolySynth(Tone.Synth, {
         oscillator: { type: 'triangle' },
@@ -126,6 +163,18 @@ async function loadToneEngine() {
         oscillator: { type: 'triangle' },
         envelope: { attack: 0.005, decay: 0.1, sustain: 0.18, release: 0.12 },
         volume: -16,
+      }).connect(reverb);
+
+      const harp = new Tone.Synth({
+        oscillator: { type: 'triangle' },
+        envelope: { attack: 0.004, decay: 0.24, sustain: 0.05, release: 0.28 },
+        volume: -14,
+      }).connect(reverb);
+
+      const pizz = new Tone.Synth({
+        oscillator: { type: 'square' },
+        envelope: { attack: 0.002, decay: 0.06, sustain: 0, release: 0.05 },
+        volume: -18,
       }).connect(reverb);
 
       // Deep gothic synth bass (220 Hz filter base keeps bass audible on laptop & mobile speakers)
@@ -175,6 +224,14 @@ async function loadToneEngine() {
         volume: -6,
       }).connect(reverb);
 
+      // Crisp midnight clockwork tick for Haunter of the Dark suspense tracks
+      const tick = new Tone.MembraneSynth({
+        pitchDecay: 0.008,
+        octaves: 1.5,
+        envelope: { attack: 0.001, decay: 0.035, sustain: 0, release: 0.02 },
+        volume: -17,
+      }).connect(masterFilter);
+
       engine = {
         Tone,
         masterGain,
@@ -182,10 +239,10 @@ async function loadToneEngine() {
         vibrato,
         reverb,
         delay,
-        leads: { organ, celesta, chiptune, brass },
-        pads: { strings, arp },
+        leads: { organ, celesta, chiptune, brass, crystal, folkBrass, harpsichord, dreamFlute },
+        pads: { strings, arp, harp, pizz },
         bass,
-        perc: { kick, snare, hat, bell },
+        perc: { kick, snare, hat, bell, tick },
       };
 
       bindVisibilityHandler();
@@ -245,7 +302,14 @@ function releaseAllVoices(eng) {
   } catch {
     // Ignore synth release edge cases
   }
-  const monoSynths = [...Object.values(eng.leads || {}), eng.pads?.arp, eng.bass, eng.perc?.bell];
+  const monoSynths = [
+    ...Object.values(eng.leads || {}),
+    eng.pads?.arp,
+    eng.pads?.harp,
+    eng.pads?.pizz,
+    eng.bass,
+    eng.perc?.bell,
+  ];
   for (const synth of monoSynths) {
     try {
       synth?.triggerRelease?.();
@@ -320,6 +384,7 @@ async function startTrackPlayback(trackId) {
 
   const leadSynth = eng.leads[track.leadVoice] || eng.leads.organ;
   const isChordPad = track.padVoice === 'strings';
+  const monoPadSynth = eng.pads[track.padVoice] || eng.pads.arp;
   const stepCount = track.lead.length;
   let stepIdx = 0;
 
@@ -347,7 +412,7 @@ async function startTrackPlayback(trackId) {
         if (Array.isArray(harm) && isChordPad) {
           eng.pads.strings.triggerAttackRelease(harm, '2n', time);
         } else if (typeof harm === 'string') {
-          eng.pads.arp.triggerAttackRelease(harm, '16n', time);
+          monoPadSynth.triggerAttackRelease(harm, '16n', time);
         }
       }
 
@@ -365,6 +430,8 @@ async function startTrackPlayback(trackId) {
         eng.perc.hat.triggerAttackRelease('32n', time);
       } else if (hit === 'B') {
         eng.perc.bell.triggerAttackRelease('D3', '4n', time);
+      } else if (hit === 'T') {
+        eng.perc.tick.triggerAttackRelease('G5', '32n', time);
       }
     },
     track.subdivision || '8n',
@@ -390,7 +457,9 @@ export function resolveBgmTrack(run, selectedScenarioId = 'elder_spire') {
   if (run.screen === 'battle' && run.battle?.enemy?.isBoss) {
     return (run.floor || 1) >= 15 ? 'final_boss' : 'boss';
   }
-  if (run.screen === 'battle') return 'battle';
+  if (run.screen === 'battle') {
+    return SCENARIO_BATTLE_TRACKS[run.scenarioId] || 'battle';
+  }
   return SCENARIO_TITLE_TRACKS[selectedScenarioId] || 'title';
 }
 
