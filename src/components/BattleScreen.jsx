@@ -133,31 +133,29 @@ function HpBar({ hp, maxHp, block, color = 'player' }) {
   );
 }
 
-function StatusRow({ entity, lang, onShowTooltip, onHideTooltip }) {
+function StatusRow({ entity, lang, onShowTooltip, onToggleTooltip, onHideTooltip }) {
   const items = [];
   if (entity.strength > 0) {
+    const payload = (el) => ({
+      key: `str-${entity.id || 'player'}`,
+      icon: 'flame',
+      title: `${t(lang, 'battle.strength')} +${entity.strength}`,
+      desc: t(lang, 'battle.statusDesc.strength', { value: entity.strength }),
+      rect: el.getBoundingClientRect(),
+    });
     items.push(
       <span
         key="str"
         className="status-tag status-str icon-label"
         tabIndex={0}
-        onMouseEnter={(e) =>
-          onShowTooltip({
-            icon: 'flame',
-            title: `${t(lang, 'battle.strength')} +${entity.strength}`,
-            desc: t(lang, 'battle.statusDesc.strength', { value: entity.strength }),
-            rect: e.currentTarget.getBoundingClientRect(),
-          })
-        }
+        data-tooltip-trigger="true"
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleTooltip(payload(e.currentTarget));
+        }}
+        onMouseEnter={(e) => onShowTooltip(payload(e.currentTarget))}
         onMouseLeave={onHideTooltip}
-        onFocus={(e) =>
-          onShowTooltip({
-            icon: 'flame',
-            title: `${t(lang, 'battle.strength')} +${entity.strength}`,
-            desc: t(lang, 'battle.statusDesc.strength', { value: entity.strength }),
-            rect: e.currentTarget.getBoundingClientRect(),
-          })
-        }
+        onFocus={(e) => onShowTooltip(payload(e.currentTarget))}
         onBlur={onHideTooltip}
       >
         <PixelIcon name="flame" size={12} />
@@ -168,28 +166,26 @@ function StatusRow({ entity, lang, onShowTooltip, onHideTooltip }) {
     );
   }
   if (entity.weak > 0) {
+    const payload = (el) => ({
+      key: `weak-${entity.id || 'player'}`,
+      icon: 'eye',
+      title: `${t(lang, 'battle.weak')} ${entity.weak}`,
+      desc: t(lang, 'battle.statusDesc.weak', { value: entity.weak }),
+      rect: el.getBoundingClientRect(),
+    });
     items.push(
       <span
         key="weak"
         className="status-tag status-weak icon-label"
         tabIndex={0}
-        onMouseEnter={(e) =>
-          onShowTooltip({
-            icon: 'eye',
-            title: `${t(lang, 'battle.weak')} ${entity.weak}`,
-            desc: t(lang, 'battle.statusDesc.weak', { value: entity.weak }),
-            rect: e.currentTarget.getBoundingClientRect(),
-          })
-        }
+        data-tooltip-trigger="true"
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleTooltip(payload(e.currentTarget));
+        }}
+        onMouseEnter={(e) => onShowTooltip(payload(e.currentTarget))}
         onMouseLeave={onHideTooltip}
-        onFocus={(e) =>
-          onShowTooltip({
-            icon: 'eye',
-            title: `${t(lang, 'battle.weak')} ${entity.weak}`,
-            desc: t(lang, 'battle.statusDesc.weak', { value: entity.weak }),
-            rect: e.currentTarget.getBoundingClientRect(),
-          })
-        }
+        onFocus={(e) => onShowTooltip(payload(e.currentTarget))}
         onBlur={onHideTooltip}
       >
         <PixelIcon name="eye" size={12} />
@@ -200,28 +196,26 @@ function StatusRow({ entity, lang, onShowTooltip, onHideTooltip }) {
     );
   }
   if (entity.poison > 0) {
+    const payload = (el) => ({
+      key: `poison-${entity.id || 'player'}`,
+      icon: 'skull',
+      title: `${t(lang, 'battle.poison')} ${entity.poison}`,
+      desc: t(lang, 'battle.statusDesc.poison', { value: entity.poison }),
+      rect: el.getBoundingClientRect(),
+    });
     items.push(
       <span
         key="poison"
         className="status-tag status-poison icon-label"
         tabIndex={0}
-        onMouseEnter={(e) =>
-          onShowTooltip({
-            icon: 'skull',
-            title: `${t(lang, 'battle.poison')} ${entity.poison}`,
-            desc: t(lang, 'battle.statusDesc.poison', { value: entity.poison }),
-            rect: e.currentTarget.getBoundingClientRect(),
-          })
-        }
+        data-tooltip-trigger="true"
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleTooltip(payload(e.currentTarget));
+        }}
+        onMouseEnter={(e) => onShowTooltip(payload(e.currentTarget))}
         onMouseLeave={onHideTooltip}
-        onFocus={(e) =>
-          onShowTooltip({
-            icon: 'skull',
-            title: `${t(lang, 'battle.poison')} ${entity.poison}`,
-            desc: t(lang, 'battle.statusDesc.poison', { value: entity.poison }),
-            rect: e.currentTarget.getBoundingClientRect(),
-          })
-        }
+        onFocus={(e) => onShowTooltip(payload(e.currentTarget))}
         onBlur={onHideTooltip}
       >
         <PixelIcon name="skull" size={12} />
@@ -232,28 +226,26 @@ function StatusRow({ entity, lang, onShowTooltip, onHideTooltip }) {
     );
   }
   if (entity.retainBlockHalf) {
+    const payload = (el) => ({
+      key: `retain-${entity.id || 'player'}`,
+      icon: 'shield',
+      title: t(lang, 'battle.retainBlock'),
+      desc: t(lang, 'battle.statusDesc.retainBlock'),
+      rect: el.getBoundingClientRect(),
+    });
     items.push(
       <span
         key="retain"
         className="status-tag status-retain icon-label"
         tabIndex={0}
-        onMouseEnter={(e) =>
-          onShowTooltip({
-            icon: 'shield',
-            title: t(lang, 'battle.retainBlock'),
-            desc: t(lang, 'battle.statusDesc.retainBlock'),
-            rect: e.currentTarget.getBoundingClientRect(),
-          })
-        }
+        data-tooltip-trigger="true"
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleTooltip(payload(e.currentTarget));
+        }}
+        onMouseEnter={(e) => onShowTooltip(payload(e.currentTarget))}
         onMouseLeave={onHideTooltip}
-        onFocus={(e) =>
-          onShowTooltip({
-            icon: 'shield',
-            title: t(lang, 'battle.retainBlock'),
-            desc: t(lang, 'battle.statusDesc.retainBlock'),
-            rect: e.currentTarget.getBoundingClientRect(),
-          })
-        }
+        onFocus={(e) => onShowTooltip(payload(e.currentTarget))}
         onBlur={onHideTooltip}
       >
         <PixelIcon name="shield" size={12} />
@@ -280,6 +272,9 @@ export default function BattleScreen({
   const [activePile, setActivePile] = useState(null);
   const [dismissedChapter, setDismissedChapter] = useState(null);
   const [statusTooltip, setStatusTooltip] = useState(null);
+  const toggleStatusTooltip = useCallback((nextPayload) => {
+    setStatusTooltip((prev) => (prev?.key && prev.key === nextPayload.key ? null : nextPayload));
+  }, []);
   const [endTurnArmed, setEndTurnArmed] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
   const [battleLog, setBattleLog] = useState([]);
@@ -415,6 +410,7 @@ export default function BattleScreen({
             entity={player}
             lang={lang}
             onShowTooltip={setStatusTooltip}
+            onToggleTooltip={toggleStatusTooltip}
             onHideTooltip={() => setStatusTooltip(null)}
           />
         </div>
@@ -480,6 +476,7 @@ export default function BattleScreen({
             entity={enemy}
             lang={lang}
             onShowTooltip={setStatusTooltip}
+            onToggleTooltip={toggleStatusTooltip}
             onHideTooltip={() => setStatusTooltip(null)}
           />
         </div>
@@ -552,8 +549,20 @@ export default function BattleScreen({
                 <span
                   className="dread-chip icon-label"
                   tabIndex={0}
+                  data-tooltip-trigger="true"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleStatusTooltip({
+                      key: 'boss-dread',
+                      icon: 'eye',
+                      title: t(lang, 'battle.bossDreadTitle'),
+                      desc: t(lang, 'battle.bossDreadDesc'),
+                      rect: e.currentTarget.getBoundingClientRect(),
+                    });
+                  }}
                   onMouseEnter={(e) =>
                     setStatusTooltip({
+                      key: 'boss-dread',
                       icon: 'eye',
                       title: t(lang, 'battle.bossDreadTitle'),
                       desc: t(lang, 'battle.bossDreadDesc'),
@@ -563,6 +572,7 @@ export default function BattleScreen({
                   onMouseLeave={() => setStatusTooltip(null)}
                   onFocus={(e) =>
                     setStatusTooltip({
+                      key: 'boss-dread',
                       icon: 'eye',
                       title: t(lang, 'battle.bossDreadTitle'),
                       desc: t(lang, 'battle.bossDreadDesc'),
@@ -663,7 +673,7 @@ export default function BattleScreen({
           onClose={() => setActivePile(null)}
         />
       )}
-      <HoverTooltip tooltip={statusTooltip} />
+      <HoverTooltip tooltip={statusTooltip} onDismiss={() => setStatusTooltip(null)} />
     </main>
   );
 }

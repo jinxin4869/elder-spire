@@ -1634,8 +1634,102 @@
   .class-grid,
   .reward-cards,
   .camp-choices,
-  .analytics-class-grid {
+  .analytics-class-grid,
+  .mypage-loadout-grid,
+  .sanity-howto-grid,
+  .scenario-grid {
     grid-template-columns: 1fr;
+  }
+
+  .abyss-depth-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .mypage-class-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .modal-backdrop {
+    padding: 8px;
+  }
+
+  .modal-box {
+    max-height: 90dvh;
+    padding: 12px;
+  }
+
+  /* Mobile Cinematic Overlay (100dvh + safe-area + vertical flow) */
+  .cinema-overlay {
+    height: 100dvh;
+    overflow-y: auto;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .cinema-letterbox-bar {
+    height: 40px;
+    padding: 0 12px;
+  }
+
+  .cinema-letterbox-bar.is-bottom {
+    height: 24px;
+  }
+
+  .cinema-stage {
+    padding: 10px 12px;
+    gap: 10px;
+    justify-content: flex-start;
+  }
+
+  .cinema-canvas-frame.is-widescreen {
+    max-height: 36dvh;
+  }
+
+  .cinema-dialogue-box {
+    flex-direction: column;
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .cinema-dialogue-text {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .cinema-choice-row {
+    grid-template-columns: 1fr;
+  }
+
+  .ledger-input-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ledger-input {
+    min-width: 0;
+  }
+
+  /* Compact Mobile Header & Minimap */
+  .brand-mark {
+    font-size: 10px;
+  }
+
+  .header-run-meta {
+    gap: 4px;
+  }
+
+  .pill {
+    font-size: 11px;
+    padding: 2px 5px;
+  }
+
+  .equipped-title-prefix {
+    display: none;
+  }
+
+  .tower-minimap {
+    overflow-x: auto;
+    padding-bottom: 4px;
   }
 
   .result-stats-grid {

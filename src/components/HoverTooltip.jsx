@@ -1,12 +1,31 @@
+import { useEffect } from 'react';
 import PixelIcon from './PixelIcon.jsx';
 
 const TOOLTIP_MAX_W = 280;
 const MARGIN = 12;
 
 /**
- * Viewport-clamped instant pixel tooltip rendered above or below any hovered/focused element.
+ * Viewport-clamped instant pixel tooltip rendered above or below any hovered, focused,
+ * or tapped element. Tapping outside or pressing Escape dismisses tap-opened tooltips.
  */
-export default function HoverTooltip({ tooltip }) {
+export default function HoverTooltip({ tooltip, onDismiss }) {
+  useEffect(() => {
+    if (!tooltip || !onDismiss) return undefined;
+    const handlePointerDown = (e) => {
+      if (e.target?.closest?.('[data-tooltip-trigger="true"]')) return;
+      onDismiss();
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onDismiss();
+    };
+    window.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [tooltip, onDismiss]);
+
   if (!tooltip) return null;
 
   const viewportW = typeof window !== 'undefined' ? window.innerWidth || 1280 : 1280;

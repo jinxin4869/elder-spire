@@ -585,7 +585,7 @@ export default function MyPageModal({
           </section>
         )}
       </div>
-      <HoverTooltip tooltip={tooltip} />
+      <HoverTooltip tooltip={tooltip} onDismiss={hideTooltip} />
     </div>
   );
 }

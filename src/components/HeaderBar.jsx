@@ -27,11 +27,27 @@ export default function HeaderBar({
   const showRelicTooltip = (id, el) => {
     if (tutorialLocked) return;
     setRelicTooltip({
+      key: id,
       icon: RELICS[id]?.icon,
       title: t(lang, `relics.${id}.name`),
       desc: t(lang, `relics.${id}.desc`),
       rect: el?.getBoundingClientRect?.() || null,
     });
+  };
+
+  const toggleRelicTooltip = (id, el) => {
+    if (tutorialLocked) return;
+    setRelicTooltip((prev) =>
+      prev?.key === id
+        ? null
+        : {
+            key: id,
+            icon: RELICS[id]?.icon,
+            title: t(lang, `relics.${id}.name`),
+            desc: t(lang, `relics.${id}.desc`),
+            rect: el?.getBoundingClientRect?.() || null,
+          }
+    );
   };
 
   return (
@@ -94,7 +110,12 @@ export default function HeaderBar({
                     key={id}
                     className="relic-chip"
                     tabIndex={0}
+                    data-tooltip-trigger="true"
                     aria-label={t(lang, `relics.${id}.name`)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleRelicTooltip(id, e.currentTarget);
+                    }}
                     onMouseEnter={(e) => showRelicTooltip(id, e.currentTarget)}
                     onMouseLeave={() => setRelicTooltip(null)}
                     onFocus={(e) => showRelicTooltip(id, e.currentTarget)}
@@ -176,7 +197,7 @@ export default function HeaderBar({
           {lang === 'ja' ? 'EN' : 'JP'}
         </button>
       </div>
-      <HoverTooltip tooltip={relicTooltip} />
+      <HoverTooltip tooltip={relicTooltip} onDismiss={() => setRelicTooltip(null)} />
     </header>
   );
 }
