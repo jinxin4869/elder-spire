@@ -1,6 +1,6 @@
 # ELDER SPIRE
 
-> A **2D pixel-art Cthulhu Mythos turn-based roguelike deck-builder** built with **pure JavaScript (ES2022) + React 19 + Vite 6 + GSAP**, featuring **10 high-detail dark-fantasy motion-comic WebP illustrations**, mobile portrait UX, and zero external audio assets.
+> A **2D pixel-art Cthulhu Mythos turn-based roguelike deck-builder** built with **pure JavaScript (ES2022) + React 19 + Vite 6 + GSAP**, featuring **13 high-detail dark-fantasy motion-comic WebP illustrations**, mobile portrait UX, and zero external audio assets.
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=fff)](https://elder-spire.vercel.app)
 [![CI](https://github.com/jinxin4869/elder-spire/actions/workflows/ci.yml/badge.svg)](https://github.com/jinxin4869/elder-spire/actions/workflows/ci.yml)
