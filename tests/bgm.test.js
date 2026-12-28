@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   BGM_STORAGE_KEY,
   BGM_TRACKS,
@@ -77,5 +77,156 @@ describe('Tone.js Gothic 6-track BGM synthesizer (#148)', () => {
     expect(setBgmSanityTier('madness')).toBe('madness');
     expect(getBgmSanityTier()).toBe('madness');
     expect(setBgmSanityTier('unknown')).toBe('lucid');
+  });
+
+  it('never overlaps battle and boss BGM tracks across rapid switches or out-of-order Tone.start (#153)', async () => {
+    vi.resetModules();
+
+    let nextEventId = 1;
+    const scheduled = new Map();
+    const startResolvers = [];
+    const triggeredNotes = [];
+
+    const transport = {
+      bpm: { value: 120 },
+      position: 0,
+      scheduleRepeat: vi.fn((cb, subdivision) => {
+        const id = nextEventId++;
+        scheduled.set(id, { cb, subdivision, bpm: transport.bpm.value });
+        return id;
+      }),
+      clear: vi.fn((id) => {
+        scheduled.delete(id);
+      }),
+      cancel: vi.fn(() => {
+        scheduled.clear();
+      }),
+      stop: vi.fn(),
+      start: vi.fn(),
+      pause: vi.fn(),
+    };
+
+    const makeSynth = (name) => ({
+      detune: { rampTo: vi.fn() },
+      connect() {
+        return this;
+      },
+      triggerAttackRelease: vi.fn((note) => {
+        triggeredNotes.push({ name, note });
+      }),
+      triggerRelease: vi.fn(),
+      releaseAll: vi.fn(),
+    });
+
+    vi.doMock('tone', () => ({
+      Gain: function Gain() {
+        this.gain = { rampTo: vi.fn() };
+        this.toDestination = () => this;
+      },
+      Filter: function Filter() {
+        this.frequency = { rampTo: vi.fn() };
+        this.connect = () => this;
+      },
+      Vibrato: function Vibrato() {
+        this.wet = { rampTo: vi.fn() };
+        this.connect = () => this;
+      },
+      Reverb: function Reverb() {
+        this.wet = { value: 0.36 };
+        this.connect = () => this;
+      },
+      FeedbackDelay: function FeedbackDelay() {
+        this.wet = { value: 0.18 };
+        this.connect = () => this;
+      },
+      FMSynth: function FMSynth() {
+        return makeSynth('fm');
+      },
+      Synth: function Synth() {
+        return makeSynth('synth');
+      },
+      MonoSynth: function MonoSynth() {
+        return makeSynth('mono');
+      },
+      PolySynth: function PolySynth() {
+        return makeSynth('poly');
+      },
+      MembraneSynth: function MembraneSynth() {
+        return makeSynth('kick');
+      },
+      NoiseSynth: function NoiseSynth() {
+        return makeSynth('noise');
+      },
+      MetalSynth: function MetalSynth() {
+        return makeSynth('bell');
+      },
+      start: vi.fn(
+        () =>
+          new Promise((resolve) => {
+            startResolvers.push(resolve);
+          })
+      ),
+      getTransport: () => transport,
+    }));
+
+    const originalAudioContext = window.AudioContext;
+    window.AudioContext = function FakeAudioContext() {};
+    const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    try {
+      const bgm = await import('../src/audio/bgm.js');
+      bgm.setBgmMuted(false);
+      bgm.unlockBgmPlayback();
+
+      // Start battle track -> suspends at Tone.start()
+      bgm.setBgmTrack('battle');
+      await flush();
+      expect(startResolvers.length).toBe(1);
+
+      // Before battle's Tone.start() resolves, transition to boss track!
+      bgm.setBgmTrack('boss');
+      await flush();
+      expect(startResolvers.length).toBe(2);
+
+      // Resolve boss FIRST, then stale battle SECOND (out-of-order async race!)
+      startResolvers[1]();
+      await flush();
+      expect(scheduled.size).toBe(1);
+      expect(transport.bpm.value).toBe(BGM_TRACKS.boss.bpm);
+
+      startResolvers[0]();
+      await flush();
+
+      // Still strictly 1 active event (boss only, never battle overlapping)
+      expect(scheduled.size).toBe(1);
+      expect(transport.bpm.value).toBe(BGM_TRACKS.boss.bpm);
+
+      // Firing the single scheduled callback plays boss step 0 (Cs4), never battle step 0 (D4)
+      const [bossEntry] = [...scheduled.values()];
+      bossEntry.cb(0);
+      expect(triggeredNotes.some((n) => n.note === 'Cs4')).toBe(true);
+      expect(triggeredNotes.some((n) => n.note === 'D4')).toBe(false);
+
+      // Switching back to battle cancels boss completely & leaves strictly 1 battle event
+      bgm.setBgmTrack('battle');
+      await flush();
+      startResolvers[2]();
+      await flush();
+      expect(transport.cancel).toHaveBeenCalledWith(0);
+      expect(scheduled.size).toBe(1);
+      expect(transport.bpm.value).toBe(BGM_TRACKS.battle.bpm);
+
+      // Even if the stale boss callback were somehow triggered later, token guard drops it
+      const beforeCount = triggeredNotes.length;
+      bossEntry.cb(1);
+      expect(triggeredNotes.length).toBe(beforeCount);
+
+      bgm.stopBgm();
+      expect(scheduled.size).toBe(0);
+    } finally {
+      window.AudioContext = originalAudioContext;
+      vi.doUnmock('tone');
+      vi.resetModules();
+    }
   });
 });
