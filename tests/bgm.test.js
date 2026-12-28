@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   BGM_STORAGE_KEY,
   BGM_TRACKS,
+  SCENARIO_TITLE_TRACKS,
   getBgmSanityTier,
   isBgmMuted,
   resolveBgmTrack,
@@ -12,15 +13,26 @@ import {
   stopBgm,
 } from '../src/audio/bgm.js';
 
-describe('Tone.js Gothic 6-track BGM synthesizer (#148)', () => {
-  it('defines 6 distinct 64-step 4-voice gothic tracks with matched lengths', () => {
+describe('Tone.js Gothic 10-track BGM synthesizer (#148, #153, #155)', () => {
+  it('defines 10 distinct 64-step 4-voice gothic tracks (5 scenario titles + 5 gameplay) with matched lengths', () => {
     expect(Object.keys(BGM_TRACKS)).toEqual([
       'title',
+      'title_antarctica',
+      'title_dunwich',
+      'title_haunter',
+      'title_kadath',
       'camp',
       'battle',
       'boss',
       'final_boss',
       'victory',
+    ]);
+    expect(Object.keys(SCENARIO_TITLE_TRACKS)).toEqual([
+      'elder_spire',
+      'mountains_of_madness',
+      'dunwich_horror',
+      'haunter_of_the_dark',
+      'dream_quest_kadath',
     ]);
     for (const track of Object.values(BGM_TRACKS)) {
       expect(track.lead.length).toBe(64);
@@ -31,13 +43,21 @@ describe('Tone.js Gothic 6-track BGM synthesizer (#148)', () => {
     }
   });
 
-  it('resolves the appropriate track across title, camp, battle, mid-boss, 15F final boss, and victory', () => {
+  it('resolves the appropriate track across all 5 title scenarios, camp, battle, mid-boss, 15F final boss, and victory', () => {
     expect(resolveBgmTrack(null)).toBe('title');
+    expect(resolveBgmTrack(null, 'elder_spire')).toBe('title');
+    expect(resolveBgmTrack(null, 'mountains_of_madness')).toBe('title_antarctica');
+    expect(resolveBgmTrack(null, 'dunwich_horror')).toBe('title_dunwich');
+    expect(resolveBgmTrack(null, 'haunter_of_the_dark')).toBe('title_haunter');
+    expect(resolveBgmTrack(null, 'dream_quest_kadath')).toBe('title_kadath');
     expect(resolveBgmTrack({ screen: 'camp' })).toBe('camp');
     expect(resolveBgmTrack({ screen: 'event' })).toBe('camp');
     expect(resolveBgmTrack({ screen: 'reward' })).toBe('camp');
     expect(resolveBgmTrack({ screen: 'result', outcome: 'victory' })).toBe('victory');
     expect(resolveBgmTrack({ screen: 'result', outcome: 'defeat' })).toBe('title');
+    expect(
+      resolveBgmTrack({ screen: 'result', outcome: 'defeat', scenarioId: 'dunwich_horror' })
+    ).toBe('title_dunwich');
     expect(resolveBgmTrack({ screen: 'battle', floor: 2, battle: { enemy: { isBoss: false } } })).toBe(
       'battle'
     );
@@ -220,6 +240,19 @@ describe('Tone.js Gothic 6-track BGM synthesizer (#148)', () => {
       const beforeCount = triggeredNotes.length;
       bossEntry.cb(1);
       expect(triggeredNotes.length).toBe(beforeCount);
+
+      // Switching between scenario title themes plays warm low D3 bell (no shrill C5 beep)
+      bgm.setBgmTrack('title_antarctica');
+      await flush();
+      startResolvers[3]();
+      await flush();
+      expect(scheduled.size).toBe(1);
+      expect(transport.bpm.value).toBe(BGM_TRACKS.title_antarctica.bpm);
+      const [antarcticaEntry] = [...scheduled.values()];
+      antarcticaEntry.cb(0);
+      expect(triggeredNotes.some((n) => n.note === 'Fs4')).toBe(true);
+      expect(triggeredNotes.some((n) => n.note === 'D3')).toBe(true);
+      expect(triggeredNotes.some((n) => n.note === 'C5')).toBe(false);
 
       bgm.stopBgm();
       expect(scheduled.size).toBe(0);

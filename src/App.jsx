@@ -37,7 +37,7 @@ import TowerProgressBar from './components/TowerProgressBar.jsx';
 import TutorialOverlay from './components/TutorialOverlay.jsx';
 import UltimateCutIn from './components/UltimateCutIn.jsx';
 import { getInterlude } from './data/interludes.js';
-import { getScenario, getStageForScenarioFloor } from './data/scenarios.js';
+import { DEFAULT_SCENARIO_ID, getScenario, getStageForScenarioFloor } from './data/scenarios.js';
 import { markGrandIntroCompleted, shouldAutoShowGrandIntro } from './engine/intro.js';
 import { getSanityTier, MAX_SANITY } from './engine/sanity.js';
 import { loadSettings, updateSettings } from './engine/settings.js';
@@ -55,6 +55,7 @@ export default function App() {
   const [muted, setMutedState] = useState(isMuted);
   const [bgmMuted, setBgmMutedState] = useState(isBgmMuted);
   const [settings, setSettingsState] = useState(loadSettings);
+  const [titleScenarioId, setTitleScenarioId] = useState(DEFAULT_SCENARIO_ID);
   const [tutorialDone, setTutorialDone] = useState(isTutorialCompleted);
   const [openingScenarioId, setOpeningScenarioId] = useState(null);
   const [replayEnding, setReplayEnding] = useState(null);
@@ -150,14 +151,14 @@ export default function App() {
     };
   }, []);
 
-  const bgmTrack = resolveBgmTrack(run);
+  const bgmTrack = resolveBgmTrack(run, titleScenarioId);
   useEffect(() => {
     setBgmTrack(bgmTrack);
   }, [bgmTrack]);
 
   const currentStage = run
     ? getStageForScenarioFloor(run.scenarioId, run.floor)
-    : getScenario().stages[0];
+    : getScenario(titleScenarioId).stages[0];
   const currentSanity = run
     ? (run.screen === 'battle' && run.battle ? run.battle.player.sanity : run.player.sanity) ??
       MAX_SANITY
@@ -237,6 +238,8 @@ export default function App() {
             lang={lang}
             lifetimeStats={lifetimeStats}
             savedRun={savedRun}
+            selectedScenarioId={titleScenarioId}
+            onSelectScenario={setTitleScenarioId}
             onStart={handleStartRunWithOpening}
             onResume={() => {
               setOpeningScenarioId(null);

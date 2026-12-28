@@ -1,20 +1,29 @@
 /**
- * 6-track Gothic Lovecraftian synthesizer scores (64 steps, 4 voices: lead, pad/arp, bass, percussion)
- * crafted for Tone.js cathedral reverb + FM pipe organ + dark-fantasy chiptune fusion.
+ * 10-track Gothic Lovecraftian synthesizer scores (64 steps, 4 voices: lead, pad/arp, bass, percussion)
+ * crafted for Tone.js cathedral reverb + FM pipe organ + celesta + dark-fantasy chiptune fusion.
+ * Includes 5 distinct scenario-linked Title themes + Camp, Battle, Boss, 15F Final Boss, and Victory.
  *
  * Percussion legend: 'K' = kick/timpani, 'S' = snare, 'H' = hi-hat/tick, 'B' = cathedral bell, null = rest.
  */
 
+export const SCENARIO_TITLE_TRACKS = {
+  elder_spire: 'title',
+  mountains_of_madness: 'title_antarctica',
+  dunwich_horror: 'title_dunwich',
+  haunter_of_the_dark: 'title_haunter',
+  dream_quest_kadath: 'title_kadath',
+};
+
 export const BGM_TRACKS = {
   title: {
     id: 'title',
-    bpm: 86,
-    stepMs: 240,
+    bpm: 92,
+    stepMs: 225,
     subdivision: '8n',
     leadVoice: 'organ',
     padVoice: 'strings',
-    reverbWet: 0.48,
-    delayWet: 0.24,
+    reverbWet: 0.34,
+    delayWet: 0.18,
     // D Phrygian nocturnal coastal cathedral motif (64 steps)
     lead: [
       'D4', null, 'Eb4', 'F4', 'A4', null, 'G4', 'F4',
@@ -58,15 +67,214 @@ export const BGM_TRACKS = {
     ],
   },
 
-  camp: {
-    id: 'camp',
-    bpm: 78,
-    stepMs: 260,
+  title_antarctica: {
+    id: 'title_antarctica',
+    bpm: 96,
+    stepMs: 215,
+    subdivision: '8n',
+    leadVoice: 'celesta',
+    padVoice: 'arp',
+    reverbWet: 0.36,
+    delayWet: 0.22,
+    // F# minor crystalline Antarctic blizzard & ancient Star-City motif (64 steps)
+    lead: [
+      'Fs4', null, 'A4', 'Cs5', 'B4', null, 'A4', 'Gs4',
+      'Fs4', null, 'E4', 'Fs4', 'Gs4', null, null, null,
+      'Cs5', null, 'E5', 'D5', 'Cs5', null, 'B4', 'A4',
+      'Gs4', 'A4', 'B4', 'Gs4', 'Fs4', null, null, null,
+      'A4', null, 'B4', 'Cs5', 'Fs5', null, 'E5', 'D5',
+      'Cs5', null, 'B4', 'A4', 'Gs4', null, 'Fs4', null,
+      'Cs5', 'B4', 'A4', 'Gs4', 'Fs4', 'E4', 'D4', 'Cs4',
+      'Fs4', null, null, null, null, null, null, null,
+    ],
+    harmony: [
+      'Fs3', 'Cs4', 'A3', 'Cs4', 'D3', 'A3', 'Fs3', 'A3',
+      'E3', 'B3', 'Gs3', 'B3', 'Cs3', 'Gs3', 'Es3', 'Gs3',
+      'Fs3', 'Cs4', 'A3', 'Cs4', 'B2', 'Fs3', 'D3', 'Fs3',
+      'Cs3', 'Gs3', 'B3', 'Gs3', 'Fs3', 'Cs4', 'A3', null,
+      'A3', 'E4', 'Cs4', 'E4', 'D3', 'A3', 'Fs3', 'A3',
+      'B2', 'Fs3', 'D3', 'Fs3', 'Cs3', 'Gs3', 'Es3', 'Gs3',
+      'Fs3', 'Cs4', 'A3', 'Cs4', 'D3', 'A3', 'Cs3', 'Gs3',
+      'Fs3', 'Cs4', 'A3', null, null, null, null, null,
+    ],
+    bass: [
+      'Fs2', null, null, null, 'D2', null, null, null,
+      'E2', null, null, null, 'Cs2', null, null, null,
+      'Fs2', null, null, null, 'B1', null, null, null,
+      'Cs2', null, 'Gs2', null, 'Fs2', null, null, null,
+      'A2', null, null, null, 'D2', null, null, null,
+      'B1', null, null, null, 'Cs2', null, null, null,
+      'Fs2', null, null, null, 'D2', null, 'Cs2', null,
+      'Fs2', null, null, null, 'Cs2', null, null, null,
+    ],
+    perc: [
+      'B', null, null, null, null, null, null, null,
+      null, null, null, null, null, null, null, null,
+      'B', null, null, null, null, null, null, null,
+      null, null, null, null, 'B', null, null, null,
+      'B', null, null, null, null, null, null, null,
+      null, null, null, null, null, null, null, null,
+      'B', null, null, null, null, null, null, null,
+      'B', null, null, null, null, null, null, null,
+    ],
+  },
+
+  title_dunwich: {
+    id: 'title_dunwich',
+    bpm: 102,
+    stepMs: 205,
+    subdivision: '8n',
+    leadVoice: 'brass',
+    padVoice: 'strings',
+    reverbWet: 0.3,
+    delayWet: 0.16,
+    // E harmonic minor ominous Whateley valley & Sentinel Hill storm motif (64 steps)
+    lead: [
+      'E4', null, 'G4', 'B4', 'C5', null, 'B4', 'A4',
+      'G4', 'Fs4', 'E4', 'Ds4', 'E4', null, null, null,
+      'B4', null, 'C5', 'B4', 'A4', null, 'G4', 'Fs4',
+      'E4', 'G4', 'Fs4', 'Ds4', 'E4', null, null, null,
+      'G4', null, 'A4', 'B4', 'E5', null, 'Ds5', 'C5',
+      'B4', null, 'A4', 'G4', 'Fs4', null, 'Ds4', null,
+      'E4', 'B4', 'A4', 'G4', 'Fs4', 'E4', 'Ds4', 'B3',
+      'E4', null, null, null, null, null, null, null,
+    ],
+    harmony: [
+      ['E3', 'G3', 'B3'], null, null, null, ['C3', 'E3', 'G3'], null, null, null,
+      ['A2', 'C3', 'E3'], null, ['B2', 'Ds3', 'Fs3'], null, ['E3', 'G3', 'B3'], null, null, null,
+      ['G3', 'B3', 'D4'], null, null, null, ['A2', 'C3', 'E3'], null, null, null,
+      ['C3', 'E3', 'G3'], null, ['B2', 'Ds3', 'Fs3'], null, ['E3', 'G3', 'B3'], null, null, null,
+      ['G3', 'B3', 'D4'], null, null, null, ['C3', 'E3', 'G3'], null, null, null,
+      ['A2', 'C3', 'E3'], null, null, null, ['B2', 'Ds3', 'Fs3'], null, null, null,
+      ['E3', 'G3', 'B3'], null, null, null, ['C3', 'E3', 'G3'], null, ['B2', 'Ds3', 'Fs3'], null,
+      ['E3', 'G3', 'B3'], null, null, null, null, null, null, null,
+    ],
+    bass: [
+      'E2', null, 'E2', null, 'C2', null, 'G2', null,
+      'A2', null, 'B2', null, 'E2', null, 'B1', null,
+      'G2', null, 'G2', null, 'A2', null, 'E2', null,
+      'C2', null, 'B1', null, 'E2', null, null, null,
+      'G2', null, 'D2', null, 'C2', null, 'G2', null,
+      'A2', null, 'E2', null, 'B1', null, 'Fs2', null,
+      'E2', null, 'B1', null, 'C2', null, 'B1', null,
+      'E2', null, null, null, 'B1', null, null, null,
+    ],
+    perc: [
+      'K', null, null, null, 'K', null, 'H', null,
+      'K', null, 'S', null, 'K', null, null, null,
+      'K', null, null, null, 'K', null, 'H', null,
+      'K', null, 'S', null, 'B', null, null, null,
+      'K', null, null, null, 'K', null, 'H', null,
+      'K', null, 'S', null, 'K', null, null, null,
+      'K', null, 'H', null, 'S', null, 'K', null,
+      'B', null, null, null, null, null, null, null,
+    ],
+  },
+
+  title_haunter: {
+    id: 'title_haunter',
+    bpm: 88,
+    stepMs: 235,
+    subdivision: '8n',
+    leadVoice: 'organ',
+    padVoice: 'arp',
+    reverbWet: 0.34,
+    delayWet: 0.2,
+    // C minor obsidian Federal Hill steeple & Shining Trapezohedron motif (64 steps)
+    lead: [
+      'C4', null, 'Eb4', 'G4', 'Ab4', null, 'G4', 'F4',
+      'Eb4', null, 'D4', 'B3', 'C4', null, null, null,
+      'G4', null, 'Ab4', 'C5', 'B4', null, 'G4', 'F4',
+      'Eb4', 'D4', 'C4', 'B3', 'C4', null, null, null,
+      'Eb4', null, 'F4', 'G4', 'Bb4', null, 'Ab4', 'G4',
+      'F4', null, 'Eb4', 'D4', 'B3', null, 'G4', null,
+      'C5', 'B4', 'Ab4', 'G4', 'F4', 'Eb4', 'D4', 'B3',
+      'C4', null, null, null, null, null, null, null,
+    ],
+    harmony: [
+      'C3', 'G3', 'Eb3', 'G3', 'Ab2', 'Eb3', 'C3', 'Eb3',
+      'F3', 'C4', 'Ab3', 'C4', 'G2', 'D3', 'B2', 'D3',
+      'C3', 'G3', 'Eb3', 'G3', 'G2', 'D3', 'B2', 'D3',
+      'Ab2', 'Eb3', 'G2', 'D3', 'C3', 'G3', 'Eb3', null,
+      'Eb3', 'Bb3', 'G3', 'Bb3', 'Ab2', 'Eb3', 'C3', 'Eb3',
+      'F3', 'C4', 'Ab3', 'C4', 'G2', 'D3', 'B2', 'D3',
+      'C3', 'G3', 'Ab2', 'Eb3', 'F3', 'C4', 'G2', 'D3',
+      'C3', 'G3', 'Eb3', null, null, null, null, null,
+    ],
+    bass: [
+      'C2', null, null, null, 'Ab1', null, null, null,
+      'F2', null, null, null, 'G2', null, null, null,
+      'C2', null, null, null, 'G2', null, null, null,
+      'Ab1', null, 'G1', null, 'C2', null, null, null,
+      'Eb2', null, null, null, 'Ab1', null, null, null,
+      'F2', null, null, null, 'G2', null, null, null,
+      'C2', null, 'Ab1', null, 'F2', null, 'G1', null,
+      'C2', null, null, null, 'G1', null, null, null,
+    ],
+    perc: [
+      'B', null, null, null, null, null, 'H', null,
+      null, null, null, null, 'B', null, null, null,
+      null, null, 'H', null, null, null, null, null,
+      'B', null, null, null, null, null, null, null,
+      'B', null, null, null, null, null, 'H', null,
+      null, null, null, null, 'B', null, null, null,
+      null, null, 'H', null, null, null, null, null,
+      'B', null, null, null, null, null, null, null,
+    ],
+  },
+
+  title_kadath: {
+    id: 'title_kadath',
+    bpm: 98,
+    stepMs: 210,
     subdivision: '8n',
     leadVoice: 'celesta',
     padVoice: 'strings',
-    reverbWet: 0.52,
-    delayWet: 0.28,
+    reverbWet: 0.36,
+    delayWet: 0.22,
+    // A Dorian / Lydian ethereal Dreamlands & Onyx Castle starlight motif (64 steps)
+    lead: [
+      'A4', null, 'B4', 'C5', 'E5', null, 'D5', 'C5',
+      'B4', null, 'A4', 'G4', 'A4', null, null, null,
+      'C5', null, 'D5', 'E5', 'Fs5', null, 'E5', 'D5',
+      'C5', 'B4', 'A4', 'G4', 'E4', null, null, null,
+      'E4', null, 'G4', 'A4', 'C5', null, 'B4', 'A4',
+      'G4', null, 'Fs4', 'E4', 'Fs4', null, 'G4', null,
+      'A4', 'C5', 'E5', 'D5', 'C5', 'B4', 'A4', 'G4',
+      'A4', null, null, null, null, null, null, null,
+    ],
+    harmony: [
+      ['A3', 'C4', 'E4'], null, null, null, ['G3', 'B3', 'D4'], null, null, null,
+      ['D3', 'Fs3', 'A3'], null, null, null, ['A3', 'C4', 'E4'], null, null, null,
+      ['C3', 'E3', 'G3'], null, null, null, ['D3', 'Fs3', 'A3'], null, null, null,
+      ['G3', 'B3', 'D4'], null, null, null, ['E3', 'G3', 'B3'], null, null, null,
+      ['C3', 'E3', 'G3'], null, null, null, ['G3', 'B3', 'D4'], null, null, null,
+      ['D3', 'Fs3', 'A3'], null, null, null, ['E3', 'G3', 'B3'], null, null, null,
+      ['A3', 'C4', 'E4'], null, ['D3', 'Fs3', 'A3'], null, ['G3', 'B3', 'D4'], null, null, null,
+      ['A3', 'C4', 'E4'], null, null, null, null, null, null, null,
+    ],
+    bass: [
+      'A2', null, null, null, 'G2', null, null, null,
+      'D2', null, null, null, 'A2', null, null, null,
+      'C2', null, null, null, 'D2', null, null, null,
+      'G2', null, null, null, 'E2', null, null, null,
+      'C2', null, null, null, 'G2', null, null, null,
+      'D2', null, null, null, 'E2', null, null, null,
+      'A2', null, 'D2', null, 'G2', null, 'E2', null,
+      'A2', null, null, null, 'E2', null, null, null,
+    ],
+    perc: new Array(64).fill(null),
+  },
+
+  camp: {
+    id: 'camp',
+    bpm: 84,
+    stepMs: 245,
+    subdivision: '8n',
+    leadVoice: 'celesta',
+    padVoice: 'strings',
+    reverbWet: 0.36,
+    delayWet: 0.2,
     // Warm hearth sanctuary lullaby in A minor -> F -> C -> G (64 steps)
     lead: [
       'E4', null, 'A4', null, 'C5', 'B4', 'A4', null,

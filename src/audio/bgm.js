@@ -5,9 +5,9 @@
  * Respects browser Autoplay policies, pauses in hidden tabs, and degrades safely in jsdom/SSR.
  */
 
-import { BGM_TRACKS } from './bgmTracks.js';
+import { BGM_TRACKS, SCENARIO_TITLE_TRACKS } from './bgmTracks.js';
 
-export { BGM_TRACKS };
+export { BGM_TRACKS, SCENARIO_TITLE_TRACKS };
 export const BGM_STORAGE_KEY = 'elder_spire_bgm_muted_v1';
 
 export const SANITY_AUDIO_PROFILES = {
@@ -66,38 +66,38 @@ async function loadToneEngine() {
         wet: 0,
       }).connect(masterFilter);
 
-      const reverb = new Tone.Reverb({ decay: 3.1, preDelay: 0.02, wet: 0.36 }).connect(
+      const reverb = new Tone.Reverb({ decay: 2.6, preDelay: 0.02, wet: 0.32 }).connect(
         vibrato
       );
       const delay = new Tone.FeedbackDelay({
         delayTime: '8n.',
-        feedback: 0.22,
-        wet: 0.18,
+        feedback: 0.2,
+        wet: 0.16,
       }).connect(reverb);
 
-      // Lead voices
+      // Lead voices (Note: Tone.FMSynth applies -10 dB on its internal carrier, so -3/-4 dB matches -13/-14 dB)
       const organ = new Tone.FMSynth({
         harmonicity: 2,
-        modulationIndex: 4.2,
+        modulationIndex: 3.0,
         oscillator: { type: 'triangle' },
         modulation: { type: 'sine' },
-        envelope: { attack: 0.03, decay: 0.22, sustain: 0.65, release: 0.6 },
-        volume: -14,
+        envelope: { attack: 0.025, decay: 0.2, sustain: 0.72, release: 0.45 },
+        volume: -3,
       }).connect(delay);
 
       const celesta = new Tone.FMSynth({
         harmonicity: 3.5,
-        modulationIndex: 5.5,
+        modulationIndex: 4.2,
         oscillator: { type: 'sine' },
         modulation: { type: 'triangle' },
-        envelope: { attack: 0.008, decay: 0.45, sustain: 0.15, release: 0.9 },
-        volume: -15,
+        envelope: { attack: 0.008, decay: 0.42, sustain: 0.2, release: 0.75 },
+        volume: -4,
       }).connect(delay);
 
       const chiptune = new Tone.Synth({
         oscillator: { type: 'square' },
         envelope: { attack: 0.008, decay: 0.12, sustain: 0.4, release: 0.18 },
-        volume: -19,
+        volume: -16,
       }).connect(delay);
 
       const brass = new Tone.MonoSynth({
@@ -109,39 +109,39 @@ async function loadToneEngine() {
           decay: 0.18,
           sustain: 0.45,
           release: 0.25,
-          baseFrequency: 340,
-          octaves: 3,
+          baseFrequency: 360,
+          octaves: 2.8,
         },
-        volume: -17,
+        volume: -14,
       }).connect(delay);
 
       // Harmony / Pad voices
       const strings = new Tone.PolySynth(Tone.Synth, {
         oscillator: { type: 'triangle' },
-        envelope: { attack: 0.16, decay: 0.3, sustain: 0.65, release: 1.1 },
-        volume: -20,
+        envelope: { attack: 0.14, decay: 0.28, sustain: 0.65, release: 0.9 },
+        volume: -14,
       }).connect(reverb);
 
       const arp = new Tone.Synth({
         oscillator: { type: 'triangle' },
-        envelope: { attack: 0.005, decay: 0.1, sustain: 0.15, release: 0.12 },
-        volume: -21,
+        envelope: { attack: 0.005, decay: 0.1, sustain: 0.18, release: 0.12 },
+        volume: -16,
       }).connect(reverb);
 
-      // Deep gothic synth bass
+      // Deep gothic synth bass (220 Hz filter base keeps bass audible on laptop & mobile speakers)
       const bass = new Tone.MonoSynth({
         oscillator: { type: 'sawtooth' },
-        filter: { Q: 1.4, type: 'lowpass', rolloff: -12 },
-        envelope: { attack: 0.01, decay: 0.2, sustain: 0.6, release: 0.32 },
+        filter: { Q: 1.3, type: 'lowpass', rolloff: -12 },
+        envelope: { attack: 0.01, decay: 0.2, sustain: 0.6, release: 0.3 },
         filterEnvelope: {
           attack: 0.01,
           decay: 0.15,
-          sustain: 0.3,
-          release: 0.25,
-          baseFrequency: 140,
-          octaves: 2.2,
+          sustain: 0.35,
+          release: 0.22,
+          baseFrequency: 220,
+          octaves: 2.0,
         },
-        volume: -16,
+        volume: -13,
       }).connect(masterFilter);
 
       // 8-bit / orchestral percussion
@@ -149,29 +149,30 @@ async function loadToneEngine() {
         pitchDecay: 0.045,
         octaves: 4.5,
         envelope: { attack: 0.002, decay: 0.22, sustain: 0, release: 0.25 },
-        volume: -15,
+        volume: -12,
       }).connect(masterFilter);
 
       const snare = new Tone.NoiseSynth({
         noise: { type: 'white' },
         envelope: { attack: 0.002, decay: 0.11, sustain: 0, release: 0.08 },
-        volume: -23,
+        volume: -19,
       }).connect(reverb);
 
       const hat = new Tone.NoiseSynth({
         noise: { type: 'pink' },
         envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.03 },
-        volume: -29,
+        volume: -25,
       }).connect(masterFilter);
 
-      const bell = new Tone.MetalSynth({
-        frequency: 260,
-        envelope: { attack: 0.004, decay: 0.9, release: 0.8 },
-        harmonicity: 5.1,
-        modulationIndex: 18,
-        resonance: 1800,
-        octaves: 1.2,
-        volume: -26,
+      // Warm low cathedral tubular chime (replaces harsh high-pitched MetalSynth beep)
+      const bell = new Tone.FMSynth({
+        harmonicity: 2,
+        modulationIndex: 2.6,
+        oscillator: { type: 'sine' },
+        modulation: { type: 'triangle' },
+        envelope: { attack: 0.006, decay: 0.95, sustain: 0, release: 0.65 },
+        modulationEnvelope: { attack: 0.005, decay: 0.4, sustain: 0, release: 0.25 },
+        volume: -6,
       }).connect(reverb);
 
       engine = {
@@ -244,7 +245,7 @@ function releaseAllVoices(eng) {
   } catch {
     // Ignore synth release edge cases
   }
-  const monoSynths = [...Object.values(eng.leads || {}), eng.pads?.arp, eng.bass];
+  const monoSynths = [...Object.values(eng.leads || {}), eng.pads?.arp, eng.bass, eng.perc?.bell];
   for (const synth of monoSynths) {
     try {
       synth?.triggerRelease?.();
@@ -363,7 +364,7 @@ async function startTrackPlayback(trackId) {
       } else if (hit === 'H') {
         eng.perc.hat.triggerAttackRelease('32n', time);
       } else if (hit === 'B') {
-        eng.perc.bell.triggerAttackRelease('C5', '8n', time);
+        eng.perc.bell.triggerAttackRelease('D3', '4n', time);
       }
     },
     track.subdivision || '8n',
@@ -374,10 +375,14 @@ async function startTrackPlayback(trackId) {
   transport.start();
 }
 
-export function resolveBgmTrack(run) {
-  if (!run) return 'title';
+export function resolveBgmTrack(run, selectedScenarioId = 'elder_spire') {
+  if (!run) {
+    return SCENARIO_TITLE_TRACKS[selectedScenarioId] || 'title';
+  }
   if (run.screen === 'result') {
-    return run.outcome === 'victory' ? 'victory' : 'title';
+    return run.outcome === 'victory'
+      ? 'victory'
+      : SCENARIO_TITLE_TRACKS[run.scenarioId] || 'title';
   }
   if (run.screen === 'camp' || run.screen === 'event' || run.screen === 'reward') {
     return 'camp';
@@ -386,7 +391,7 @@ export function resolveBgmTrack(run) {
     return (run.floor || 1) >= 15 ? 'final_boss' : 'boss';
   }
   if (run.screen === 'battle') return 'battle';
-  return 'title';
+  return SCENARIO_TITLE_TRACKS[selectedScenarioId] || 'title';
 }
 
 export function isBgmMuted() {
@@ -408,7 +413,7 @@ export function setBgmMuted(
   if (bgmMuted) {
     stopActiveSequence();
     if (engine) {
-      engine.masterGain.gain.rampTo(0, 0.08);
+      engine.masterGain.gain.rampTo(0, 0.04);
     }
   } else {
     unlocked = true;
