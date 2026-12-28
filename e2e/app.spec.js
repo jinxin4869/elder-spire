@@ -40,13 +40,10 @@ async function assertNoHorizontalOverflow(page) {
 }
 
 test.describe('ELDER SPIRE E2E Smoke Suite', () => {
-  test('first-launch Grand Opening signs investigator ledger and renders Title with 5 scenarios', async ({
+  test('first-launch Grand Opening signs investigator ledger and renders Title with 5 scenarios (BGM unmuted)', async ({
     page,
   }) => {
     const errors = trackRuntimeErrors(page);
-    await page.addInitScript(() => {
-      window.localStorage.setItem('elder_spire_bgm_muted_v1', '1');
-    });
     await page.goto('/');
 
     // Grand Opening should auto-display for first-time visitors
@@ -70,11 +67,12 @@ test.describe('ELDER SPIRE E2E Smoke Suite', () => {
     await expect(page.locator('.scenario-card')).toHaveCount(5);
     await expect(page.locator('.class-card')).toHaveCount(5);
 
-    // Switch through scenarios on Title screen
-    await page.locator('.scenario-card').nth(1).click();
-    await expect(page.locator('.scenario-card').nth(1)).toHaveAttribute('aria-checked', 'true');
-    await page.locator('.scenario-card').nth(4).click();
-    await expect(page.locator('.scenario-card').nth(4)).toHaveAttribute('aria-checked', 'true');
+    // Switch through all 5 scenarios with real Tone.js BGM unmuted
+    for (let i = 1; i < 5; i++) {
+      await page.locator('.scenario-card').nth(i).click();
+      await expect(page.locator('.scenario-card').nth(i)).toHaveAttribute('aria-checked', 'true');
+      await page.waitForTimeout(250);
+    }
 
     await assertNoHorizontalOverflow(page);
     errors.assertClean();

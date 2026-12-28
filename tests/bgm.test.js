@@ -34,12 +34,27 @@ describe('Tone.js Gothic 10-track BGM synthesizer (#148, #153, #155)', () => {
       'haunter_of_the_dark',
       'dream_quest_kadath',
     ]);
+    const validNoteRe = /^[A-G][#b]?[0-8]$/;
     for (const track of Object.values(BGM_TRACKS)) {
       expect(track.lead.length).toBe(64);
       expect(track.harmony.length).toBe(64);
       expect(track.bass.length).toBe(64);
       expect(track.perc.length).toBe(64);
       expect(track.bpm).toBeGreaterThanOrEqual(60);
+
+      // Every note must use Tone.js-compliant pitch notation (# / b, never "Fs4" or "Cs4")
+      for (const note of [...track.lead, ...track.bass]) {
+        if (note !== null) {
+          expect(note, `Invalid note "${note}" in ${track.id}`).toMatch(validNoteRe);
+        }
+      }
+      for (const harm of track.harmony) {
+        if (harm === null) continue;
+        const notes = Array.isArray(harm) ? harm : [harm];
+        for (const note of notes) {
+          expect(note, `Invalid harmony note "${note}" in ${track.id}`).toMatch(validNoteRe);
+        }
+      }
     }
   });
 
@@ -221,10 +236,10 @@ describe('Tone.js Gothic 10-track BGM synthesizer (#148, #153, #155)', () => {
       expect(scheduled.size).toBe(1);
       expect(transport.bpm.value).toBe(BGM_TRACKS.boss.bpm);
 
-      // Firing the single scheduled callback plays boss step 0 (Cs4), never battle step 0 (D4)
+      // Firing the single scheduled callback plays boss step 0 (C#4), never battle step 0 (D4)
       const [bossEntry] = [...scheduled.values()];
       bossEntry.cb(0);
-      expect(triggeredNotes.some((n) => n.note === 'Cs4')).toBe(true);
+      expect(triggeredNotes.some((n) => n.note === 'C#4')).toBe(true);
       expect(triggeredNotes.some((n) => n.note === 'D4')).toBe(false);
 
       // Switching back to battle cancels boss completely & leaves strictly 1 battle event
@@ -250,7 +265,7 @@ describe('Tone.js Gothic 10-track BGM synthesizer (#148, #153, #155)', () => {
       expect(transport.bpm.value).toBe(BGM_TRACKS.title_antarctica.bpm);
       const [antarcticaEntry] = [...scheduled.values()];
       antarcticaEntry.cb(0);
-      expect(triggeredNotes.some((n) => n.note === 'Fs4')).toBe(true);
+      expect(triggeredNotes.some((n) => n.note === 'F#4')).toBe(true);
       expect(triggeredNotes.some((n) => n.note === 'D3')).toBe(true);
       expect(triggeredNotes.some((n) => n.note === 'C5')).toBe(false);
 
