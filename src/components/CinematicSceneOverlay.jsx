@@ -1,14 +1,16 @@
 import gsap from 'gsap';
 import { useEffect, useRef, useState } from 'react';
 import { sfx } from '../audio/sfx.js';
+import { useTypewriter } from '../hooks/useTypewriter.js';
 import { t } from '../i18n/index.js';
+import MotionSceneStage from './MotionSceneStage.jsx';
 import PixelIcon from './PixelIcon.jsx';
 import PixelSprite from './PixelSprite.jsx';
-import SceneIllustrationCanvas from './SceneIllustrationCanvas.jsx';
 
 /**
- * Full-screen Cinematic Letterbox Overlay (widescreen black bars + animated pixel location
- * Canvas + GSAP fade dialogue) used for Scenario Openings, Ending Replays, and NPC Interludes.
+ * Full-screen Cinematic Motion-Comic Overlay (widescreen black bars + high-detail artwork
+ * with GSAP camera choreography + live Canvas particles + typewriter dialogue) used for
+ * Scenario Openings, Ending Replays, True Archive, and NPC Interludes.
  */
 export default function CinematicSceneOverlay({
   lang,
@@ -28,6 +30,7 @@ export default function CinematicSceneOverlay({
   const textBoxRef = useRef(null);
   const isLast = pageIdx >= Math.max(0, pages.length - 1);
   const currentPage = pages[pageIdx] || pages[0] || '';
+  const { displayedText, isTyping, finishNow } = useTypewriter(currentPage);
 
   useEffect(() => {
     if (!textBoxRef.current) return undefined;
@@ -42,6 +45,10 @@ export default function CinematicSceneOverlay({
   }, [pageIdx]);
 
   const handleAdvance = () => {
+    if (isTyping) {
+      finishNow();
+      return;
+    }
     sfx.click();
     if (isLast) {
       onComplete?.();
@@ -77,10 +84,15 @@ export default function CinematicSceneOverlay({
         </button>
       </div>
 
-      {/* Widescreen Illustrated Location Stage */}
+      {/* Widescreen Motion-Comic Illustrated Stage */}
       <div className="cinema-stage">
-        <div className="cinema-canvas-frame">
-          <SceneIllustrationCanvas scenarioId={scenarioId} mood={mood} />
+        <div className="cinema-canvas-frame is-widescreen">
+          <MotionSceneStage
+            sceneKey={scenarioId}
+            cutIndex={pageIdx}
+            mood={mood}
+            playSfx={mood === 'opening' && !portraitSprite}
+          />
           <div className="cinema-vignette" aria-hidden="true" />
           {locationTitle && (
             <div className="cinema-location-caption">
@@ -89,8 +101,14 @@ export default function CinematicSceneOverlay({
           )}
         </div>
 
-        {/* GSAP-animated Subtitle / Dialogue Box */}
-        <div ref={textBoxRef} className="cinema-dialogue-box">
+        {/* GSAP-animated Typewriter Dialogue Box */}
+        <div
+          ref={textBoxRef}
+          className="cinema-dialogue-box"
+          onClick={() => {
+            if (isTyping) finishNow();
+          }}
+        >
           {portraitSprite && (
             <div className="cinema-portrait-frame">
               <PixelSprite name={portraitSprite} size={64} anim="idle" />
@@ -98,7 +116,10 @@ export default function CinematicSceneOverlay({
           )}
           <div className="cinema-dialogue-content">
             {speakerName && <span className="cinema-speaker-tag">{speakerName}</span>}
-            <p className="cinema-dialogue-text">{currentPage}</p>
+            <p className="cinema-dialogue-text">
+              {displayedText}
+              {isTyping && <span className="typewriter-caret" aria-hidden="true" />}
+            </p>
 
             {isLast && Array.isArray(choices) && choices.length > 0 ? (
               <div className="cinema-choice-row">
@@ -107,7 +128,8 @@ export default function CinematicSceneOverlay({
                     key={ch.id}
                     type="button"
                     className="pixel-btn btn-sm btn-primary cinema-choice-btn"
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.stopPropagation();
                       sfx.click();
                       onChoose?.(ch.id);
                     }}
@@ -125,7 +147,10 @@ export default function CinematicSceneOverlay({
                 <button
                   type="button"
                   className="pixel-btn btn-sm btn-primary"
-                  onClick={handleAdvance}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleAdvance();
+                  }}
                 >
                   {isLast ? finishLabel || t(lang, 'cinema.begin') : t(lang, 'cinema.next')}
                 </button>

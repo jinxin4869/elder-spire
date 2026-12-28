@@ -1,6 +1,6 @@
 # ELDER SPIRE
 
-> A **2D pixel-art Cthulhu Mythos turn-based roguelike deck-builder** built with **pure JavaScript (ES2022) + React 19 + Vite 6 + GSAP** — zero external image or audio assets.
+> A **2D pixel-art Cthulhu Mythos turn-based roguelike deck-builder** built with **pure JavaScript (ES2022) + React 19 + Vite 6 + GSAP**, featuring **8 high-detail dark-fantasy motion-comic WebP illustrations** and zero external audio assets.
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=fff)](https://elder-spire.vercel.app)
 [![CI](https://github.com/jinxin4869/elder-spire/actions/workflows/ci.yml/badge.svg)](https://github.com/jinxin4869/elder-spire/actions/workflows/ci.yml)
@@ -8,7 +8,7 @@
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=000)
 ![Vite](https://img.shields.io/badge/Vite-6-646cff?logo=vite&logoColor=fff)
 ![GSAP](https://img.shields.io/badge/GSAP-3-88ce02?logo=greensock&logoColor=000)
-![Vitest](https://img.shields.io/badge/Tests-42_files_%2F_140_passed-6e9f18?logo=vitest&logoColor=fff)
+![Vitest](https://img.shields.io/badge/Tests-43_files_%2F_143_passed-6e9f18?logo=vitest&logoColor=fff)
 
 **Play Now:** [https://elder-spire.vercel.app](https://elder-spire.vercel.app)
 
@@ -36,7 +36,7 @@
 ## Overview / 概要
 
 **ELDER SPIRE** は、H.P. ラヴクラフトのクトゥルフ神話作品を題材にした 2D ドット絵のターン制デッキ構築ローグライクゲームです。
-外部の画像ファイル・音声ファイルを一切使わず、**16×16 マルチフレーム主人公・全 15 体の固有 20×20 ボス・10 体の固有 16×16 シナリオ NPC・純 JS ピクセル場所イラスト（全 5 シナリオ×4 ライティング）・28 種の 8×8 ピクセル SVG アイコン・Canvas パーティクル＆稲妻演出・GSAP タイムライン演出・Web Audio API 8-bit BGM＆効果音・決定論的戦闘エンジン**をすべて純粋な JavaScript で実装しています。
+**16×16 マルチフレーム主人公 5 クラス・全 15 体の固有 20×20 ボス・10 体の固有 16×16 シナリオ NPC・28 種の 8×8 ピクセル SVG アイコン・GSAP＋高精細イラストによるモーションコミック OP/ED 演出（最適化 WebP 8 枚＋前面透過 Canvas パーティクル）・Web Audio API 8-bit BGM＆効果音・決定論的戦闘エンジン**を純粋な JavaScript で構築しています。
 
 ### 5 Playable Cthulhu Mythos Scenarios / 5 つのクトゥルフ神話シナリオ（ボス重複ゼロ）
 
@@ -64,10 +64,9 @@
 - **Camp Rune Fusion & Scenario-Specific Mythos Relics（ルーン融合＆シナリオ固有レリック全 9 種）**
   - キャンプの通常行動（休息 / 強化 / イベント）を消費しない別枠として、重複カード 2 枚を 1 枚の `★` カードへ合成する **「ルーン融合」**（コスト `-1`、0 コスト／ドロー・エナジー系は無限ループ防止のためシールド `+4` 付与、Before/After 比較付き）
   - 共通レリック 5 種＋原作シナリオ固有レリック 4 種（**全 9 種**。各シナリオの中ボス撃破時に固有レリックを優先ドロップ）
-- **Cinematic Grand Opening, Location Scenes & Inter-Stage Scenario NPCs（グランド OP・場所演出・NPC 会話）**
-  - 初回起動時に「ミスカトニック大学・特別書庫（暖炉・真鍮ランプ・雨の窓）」の純 JS ピクセル背景で再生される **ゲーム全体のグランドオープニング＆探索者名簿への署名演出**（2 回目以降自動スキップ・いつでも再再生可能）
-  - 上下レターボックス＋240×112 純 JS Canvas ピクセル風景＋GSAP フェード字幕による **全 5 シナリオ専用オープニング＆エンディング演出**（マイページのエンディング図鑑から解放済みシーンをいつでもリプレイ可能）
-  - ステージ間（5F→6F・10F→11F）に **全 5 シナリオ×2 名（計 10 名）の固有 16×16 NPC 会話シーン**（ザドック・アレン／ダイアー教授／アーミテイジ博士／ロバート・ブレイクの残像／ウルタールの黒猫長老／ランドルフ・カーター等）を挿入（支援選択肢＆1 クリック SKIP 対応）
+- **Motion-Comic Grand Opening, Scenario Openings & Inter-Stage NPCs（モーションコミック OP・ED＆NPC 会話）**
+  - 初回起動時に **3 カット連続の高精細ピクセル調ダークファンタジーイラスト**（嵐のミスカトニック外観→5 通の急報とルーンカード→暖炉と探索者名簿）を GSAP カメラワーク（ズーム・パン・稲妻フラッシュ・画面揺れ）＋前面透過 Canvas パーティクル＋タイプライター字幕＋SE 同期で再生し、そのまま探索者名簿へ署名可能
+  - 全 5 シナリオそれぞれに専用の高精細 16:9 場所イラストを備え、オープニング・15F エンディング（明晰/揺らぎ/狂気のムード別カラーグレーディング）・リプレイ・ステージ間 NPC 10 名の会話シーンへ統合
 - **GSAP + Canvas Cinematics & Pure-JS 8-bit Audio（演出＆純粋 JS サウンド）**
   - GSAP 4 段階タイムライン＋HTML5 Canvas（触手・収束パーティクル・稲妻・衝撃波）＋ Web Audio 雷鳴/咆哮 SE によるボス登場演出＆スローモーション崩壊フィニッシュ
   - 外部音声ファイル不要の **Web Audio API 8-bit ループ BGM（タイトル・通常戦・ボス戦の 3 曲自動切替）**＋ヘッダーの **BGM / SE 個別ミュート**
@@ -88,7 +87,7 @@ src/
 ├── hooks/            # Stateful orchestration hooks (useGameRun, useBattleCinematics, useModals)
 ├── i18n/             # Full JP / EN localization dictionaries with automated coverage tests
 └── styles/           # Design tokens + modular role-based stylesheets (tokens, base, title, battle, cinematics, modals)
-tests/                # 42 Vitest suites / 140 tests (pure engine unit tests + Testing Library UI integration tests)
+tests/                # 43 Vitest suites / 143 tests (pure engine unit tests + Testing Library UI integration tests)
 ```
 
 ---
@@ -102,7 +101,7 @@ npm run dev
 
 ### Scripts
 - `npm run dev` — Start local Vite dev server
-- `npm test` — Run all 42 Vitest suites (140 tests)
+- `npm test` — Run all 43 Vitest suites (143 tests)
 - `npm run lint` — Run ESLint checks (0 errors / 0 warnings)
 - `npm run build` — Create production bundle in `dist/`
 
@@ -116,3 +115,4 @@ npm run dev
 - [x] **Phase F (UX Polish, 15 Unique Bosses, Ascension & 8-bit BGM)**: 6 ステップ・スポットライト完全ロックチュートリアル、レリック＆状態異常即時ホバーツールチップ、全 5 シナリオ別 A/B/C エンディング（全 15 種）、被ダメージ貫通予測＆誤操作ガード＆戦闘ログ、全 5 シナリオ 5F/10F 中ボス 8 体追加（全 15 体重複ゼロ）＆計 12 称号、高難易度「深淵深度 Lv0〜Lv5」、Web Audio 8-bit ループ BGM＆BGM/SE 個別ミュート
 - [x] **Phase G (Relics, Rune Fusion & Cinematic Storytelling)**: シナリオ固有レリック 4 種（全 9 種）＆優先ドロップ、キャンプ別枠「ルーン融合（`★` コスト `-1`／無限ループ防止）」、全 5 シナリオ専用ピクセル場所イラスト付きシネマティック OP＆ED 演出＋リプレイ、ステージ間（5F→6F / 10F→11F）のシナリオ NPC 10 名の会話シーン＆支援選択肢
 - [x] **Phase H (Boss Dread, Abyss Truth Archive, 5-Class Roster & Grand Opening)**: 覚醒ゲージ頻度調整（半減持ち越し・0 コスト半減）＆ボス戦「神話的威圧 (-40%)」、深淵深度 Lv0〜Lv5 の物語解説＆「深淵の真実アーカイブ（全 5 断片＋Lv5 シネマティック真実演出）」、新規クラス 2 種（異端の司祭・私立探偵／計 5 クラス・55 カード・14 称号）、初回起動グランドオープニング＆ミスカトニック探索者名簿への署名演出
+- [x] **Phase I (Motion-Comic Cinematics & Streamlined Expedition Mode)**: デイリー・アビス削除＆通常探索への一本化（リザルトスコア評価維持）、高精細ダークファンタジー・ピクセルイラスト 8 枚（グランド OP 3 カット＋全 5 シナリオ）× GSAP カメラワーク（ズーム/パン/稲妻フラッシュ/揺れ）× 透過 Canvas パーティクル × タイプライター字幕によるモーションコミック OP・ED 演出
