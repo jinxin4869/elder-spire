@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   BGM_STORAGE_KEY,
   BGM_TRACKS,
+  getBgmSanityTier,
   isBgmMuted,
   resolveBgmTrack,
+  resolveSanityAudioProfile,
   setBgmMuted,
+  setBgmSanityTier,
   setBgmTrack,
   stopBgm,
 } from '../src/audio/bgm.js';
@@ -58,5 +61,21 @@ describe('Tone.js Gothic 6-track BGM synthesizer (#148)', () => {
 
     expect(() => setBgmTrack('boss')).not.toThrow();
     expect(() => stopBgm()).not.toThrow();
+  });
+
+  it('modulates audio profile progressively across lucid, frayed, and madness SAN tiers (#147)', () => {
+    const lucid = resolveSanityAudioProfile('lucid');
+    const frayed = resolveSanityAudioProfile('frayed');
+    const madness = resolveSanityAudioProfile('madness');
+
+    expect(lucid.detuneCents).toBe(0);
+    expect(frayed.filterHz).toBeLessThan(lucid.filterHz);
+    expect(madness.filterHz).toBeLessThan(frayed.filterHz);
+    expect(madness.detuneCents).toBeLessThan(frayed.detuneCents);
+    expect(madness.vibratoWet).toBeGreaterThan(frayed.vibratoWet);
+
+    expect(setBgmSanityTier('madness')).toBe('madness');
+    expect(getBgmSanityTier()).toBe('madness');
+    expect(setBgmSanityTier('unknown')).toBe('lucid');
   });
 });

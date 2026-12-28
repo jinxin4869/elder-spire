@@ -3,6 +3,7 @@ import {
   isBgmMuted,
   resolveBgmTrack,
   setBgmMuted,
+  setBgmSanityTier,
   setBgmTrack,
   stopBgm,
   unlockBgmPlayback,
@@ -139,6 +140,9 @@ export default function App() {
       MAX_SANITY
     : MAX_SANITY;
   const sanityTier = run ? getSanityTier(currentSanity) : 'lucid';
+  useEffect(() => {
+    setBgmSanityTier(sanityTier);
+  }, [sanityTier]);
   const isOpeningActive = Boolean(openingScenarioId && run?.screen === 'battle');
   const activeInterlude =
     run?.pendingInterlude && run.screen === 'battle' && !isOpeningActive

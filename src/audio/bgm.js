@@ -10,6 +10,16 @@ import { BGM_TRACKS } from './bgmTracks.js';
 export { BGM_TRACKS };
 export const BGM_STORAGE_KEY = 'elder_spire_bgm_muted_v1';
 
+export const SANITY_AUDIO_PROFILES = {
+  lucid: { filterHz: 9500, detuneCents: 0, reverbBoost: 0, vibratoWet: 0 },
+  frayed: { filterHz: 4200, detuneCents: -9, reverbBoost: 0.1, vibratoWet: 0.18 },
+  madness: { filterHz: 2100, detuneCents: -24, reverbBoost: 0.22, vibratoWet: 0.42 },
+};
+
+export function resolveSanityAudioProfile(tier = 'lucid') {
+  return SANITY_AUDIO_PROFILES[tier] || SANITY_AUDIO_PROFILES.lucid;
+}
+
 function readInitialMuted() {
   if (typeof window === 'undefined') return false;
   try {
@@ -22,6 +32,7 @@ function readInitialMuted() {
 let bgmMuted = readInitialMuted();
 let bgmVolume = 0.75; // 0..1 linear gain (hooked to Settings in #145)
 let currentTrackId = null;
+let currentSanityTier = 'lucid';
 let unlocked = false;
 let enginePromise = null;
 let engine = null;
@@ -47,8 +58,14 @@ async function loadToneEngine() {
         Q: 0.7,
       }).connect(masterGain);
 
+      const vibrato = new Tone.Vibrato({
+        frequency: 1.6,
+        depth: 0.16,
+        wet: 0,
+      }).connect(masterFilter);
+
       const reverb = new Tone.Reverb({ decay: 3.1, preDelay: 0.02, wet: 0.36 }).connect(
-        masterFilter
+        vibrato
       );
       const delay = new Tone.FeedbackDelay({
         delayTime: '8n.',
@@ -159,6 +176,7 @@ async function loadToneEngine() {
         Tone,
         masterGain,
         masterFilter,
+        vibrato,
         reverb,
         delay,
         leads: { organ, celesta, chiptune, brass },
@@ -168,6 +186,7 @@ async function loadToneEngine() {
       };
 
       bindVisibilityHandler();
+      applySanityAudioModulation();
       return engine;
     })
     .catch(() => {
@@ -190,6 +209,26 @@ function bindVisibilityHandler() {
       transport.start();
     }
   });
+}
+
+function applySanityAudioModulation() {
+  if (!engine) return;
+  const profile = resolveSanityAudioProfile(currentSanityTier);
+  const track = currentTrackId ? BGM_TRACKS[currentTrackId] : null;
+  const baseReverb = track?.reverbWet ?? 0.35;
+
+  engine.masterFilter.frequency.rampTo(profile.filterHz, 0.55);
+  engine.vibrato.wet.rampTo(profile.vibratoWet, 0.55);
+  engine.reverb.wet.value = Math.min(0.75, baseReverb + profile.reverbBoost);
+
+  for (const lead of Object.values(engine.leads)) {
+    if (lead?.detune?.rampTo) {
+      lead.detune.rampTo(profile.detuneCents, 0.55);
+    }
+  }
+  if (engine.pads?.arp?.detune?.rampTo) {
+    engine.pads.arp.detune.rampTo(profile.detuneCents * 0.6, 0.55);
+  }
 }
 
 function stopActiveSequence() {
@@ -221,8 +260,8 @@ async function startTrackPlayback(trackId) {
 
   stopActiveSequence();
   eng.masterGain.gain.rampTo(bgmMuted ? 0 : bgmVolume, 0.08);
-  eng.reverb.wet.value = track.reverbWet ?? 0.35;
   eng.delay.wet.value = track.delayWet ?? 0.18;
+  applySanityAudioModulation();
 
   const transport = eng.Tone.getTransport();
   transport.bpm.value = track.bpm || 110;
@@ -335,4 +374,16 @@ export function unlockBgmPlayback() {
 export function stopBgm() {
   currentTrackId = null;
   stopActiveSequence();
+}
+
+export function getBgmSanityTier() {
+  return currentSanityTier;
+}
+
+export function setBgmSanityTier(tier = 'lucid') {
+  const normalized = SANITY_AUDIO_PROFILES[tier] ? tier : 'lucid';
+  if (normalized === currentSanityTier) return currentSanityTier;
+  currentSanityTier = normalized;
+  applySanityAudioModulation();
+  return currentSanityTier;
 }
