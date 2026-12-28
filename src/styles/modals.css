@@ -598,6 +598,35 @@
   border: 1px solid var(--border);
 }
 
+.sanity-highdepth-banner {
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border: 1px dashed rgba(244, 63, 94, 0.55);
+  background: rgba(68, 12, 28, 0.42);
+  font-size: 12px;
+  line-height: 1.55;
+  color: #fecdd3;
+}
+
+.sanity-highdepth-banner.is-active {
+  border-style: solid;
+  border-color: #f43f5e;
+  background: rgba(112, 16, 42, 0.58);
+}
+
+.sanity-highdepth-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  color: #fda4af;
+}
+
+.sanity-highdepth-banner p {
+  margin: 0;
+}
+
 .sanity-meter-fill {
   height: 100%;
   background: linear-gradient(90deg, #e11d48, #a855f7, #38bdf8);

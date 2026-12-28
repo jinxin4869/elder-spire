@@ -1,3 +1,4 @@
+import { isSanZeroDefeatDepth } from '../engine/ascension.js';
 import { getSanityTier, MAX_SANITY } from '../engine/sanity.js';
 import { t } from '../i18n/index.js';
 import PixelIcon from './PixelIcon.jsx';
@@ -8,9 +9,10 @@ const TIER_ROWS = [
   { id: 'madness', range: '0 - 29', icon: 'eye', endingId: 'madness_ascension' },
 ];
 
-export default function SanityModal({ lang, sanity = MAX_SANITY, onClose }) {
+export default function SanityModal({ lang, sanity = MAX_SANITY, abyssDepth = 0, onClose }) {
   const currentTier = getSanityTier(sanity);
   const pct = Math.max(0, Math.min(100, Math.round((sanity / MAX_SANITY) * 100)));
+  const sanZeroActive = isSanZeroDefeatDepth(abyssDepth);
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
@@ -35,6 +37,19 @@ export default function SanityModal({ lang, sanity = MAX_SANITY, onClose }) {
           <div className="sanity-meter-track">
             <div className="sanity-meter-fill" style={{ width: `${pct}%` }} />
           </div>
+        </div>
+
+        <div className={`sanity-highdepth-banner ${sanZeroActive ? 'is-active' : ''}`}>
+          <div className="sanity-highdepth-head">
+            <span className="icon-label">
+              <PixelIcon name="skull" size={14} />
+              <strong>{t(lang, 'sanityModal.highDepthTitle')}</strong>
+            </span>
+            {sanZeroActive && (
+              <span className="sanity-ending-tag">{t(lang, 'sanityModal.highDepthActiveBadge')}</span>
+            )}
+          </div>
+          <p>{t(lang, 'sanityModal.highDepthBody')}</p>
         </div>
 
         <section className="sanity-section">

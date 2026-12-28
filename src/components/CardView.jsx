@@ -1,10 +1,12 @@
 import { resolveCard } from '../data/cards.js';
+import { isSanZeroDefeatDepth } from '../engine/ascension.js';
 import {
   buildCardDescParams,
   resolveCardArtIcon,
   tokenizeCardDescription,
 } from '../engine/cardText.js';
 import { previewCardDamage } from '../engine/combat.js';
+import { MAX_SANITY } from '../engine/sanity.js';
 import { t } from '../i18n/index.js';
 import PixelIcon from './PixelIcon.jsx';
 
@@ -35,13 +37,22 @@ export default function CardView({
 
   const artIcon = resolveCardArtIcon(card);
   const descSegments = tokenizeCardDescription(desc);
+  const isSanZeroLethal = Boolean(
+    battleContext &&
+      isSanZeroDefeatDepth(battleContext.abyssDepth || 0) &&
+      (card.effects.sanCost || 0) > 0 &&
+      !(card.effects.sanRestore > 0) &&
+      (battleContext.player?.sanity ?? MAX_SANITY) - card.effects.sanCost <= 0
+  );
 
   return (
     <button
       type="button"
       className={`card-tile type-${card.type} rarity-${card.rarity} ${
         card.upgraded ? 'is-upgraded' : ''
-      } ${card.fused ? 'is-fused' : ''} ${compact ? 'is-compact' : ''}`}
+      } ${card.fused ? 'is-fused' : ''} ${isSanZeroLethal ? 'is-san-lethal' : ''} ${
+        compact ? 'is-compact' : ''
+      }`}
       disabled={disabled}
       onClick={onClick}
     >
@@ -81,6 +92,13 @@ export default function CardView({
         <div className="card-fusion-bonus icon-label">
           <PixelIcon name="shield" size={11} />
           <span>{t(lang, 'camp.fusionAltBonusTag')}</span>
+        </div>
+      )}
+
+      {isSanZeroLethal && (
+        <div className="card-san-lethal-warn icon-label" role="note">
+          <PixelIcon name="skull" size={11} />
+          <span>{t(lang, 'battle.sanZeroLethalTag')}</span>
         </div>
       )}
 

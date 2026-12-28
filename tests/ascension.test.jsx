@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import CardView from '../src/components/CardView.jsx';
 import MyPageModal from '../src/components/MyPageModal.jsx';
 import ResultScreen from '../src/components/ResultScreen.jsx';
 import TitleScreen from '../src/components/TitleScreen.jsx';
@@ -13,16 +14,20 @@ import {
   getScenarioTruthProgress,
   getTruthFragmentCopyKeys,
   getUnlockedTruthFragments,
+  isSanZeroDefeatDepth,
   isTrueArchiveUnlocked,
   MAX_ABYSS_DEPTH,
 } from '../src/engine/ascension.js';
-import { endPlayerTurn } from '../src/engine/combat.js';
+import { createBattleState, endPlayerTurn, playCard } from '../src/engine/combat.js';
+import { createCardInstance } from '../src/engine/deck.js';
+import { resolveStoryEventChoice } from '../src/engine/events.js';
 import { calculateRunXp } from '../src/engine/progression.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRun } from '../src/engine/run.js';
 import {
   commitRunToLifetime,
   createEmptyLifetimeStats,
+  createRunStats,
   loadLifetimeStats,
 } from '../src/engine/stats.js';
 import { t } from '../src/i18n/index.js';
@@ -225,5 +230,127 @@ describe('Abyss Depth (Ascension Lv0-Lv5) high-difficulty system', () => {
     expect(screen.getByText(/設計者の玉座を覆す夢見人/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '真の深淵手記を再生する' }));
     expect(onOpenTrueArchive).toHaveBeenCalledTimes(1);
+  });
+
+  it('triggers Madness Loss at SAN 0 only on Abyss Depth Lv3+, warns on lethal SAN cards, and clamps story events at SAN 1 (#131)', () => {
+    expect(isSanZeroDefeatDepth(2)).toBe(false);
+    expect(isSanZeroDefeatDepth(3)).toBe(true);
+    expect(isSanZeroDefeatDepth(5)).toBe(true);
+
+    const pact = createCardInstance('eldritch_pact'); // sanCost: 12
+
+    // Depth Lv2: hitting SAN 0 via card does NOT cause defeat
+    const lv2Battle = createBattleState({
+      player: {
+        name: 'Lv2',
+        classId: 'heretic',
+        sprite: 'heretic',
+        hp: 40,
+        maxHp: 48,
+        maxEnergy: 3,
+        handSize: 5,
+        awakening: 0,
+        sanity: 8,
+      },
+      deck: [pact],
+      enemyId: 'shoggoth',
+      rng: createRng(131),
+      abyssDepth: 2,
+    });
+    const afterLv2Card = playCard(lv2Battle, pact.uid, createRunStats(), createRng(132));
+    expect(afterLv2Card.battle.player.sanity).toBe(0);
+    expect(afterLv2Card.battle.status).toBe('ongoing');
+
+    // Depth Lv3: hitting SAN 0 via card causes immediate Madness defeat
+    const lv3CardBattle = createBattleState({
+      player: {
+        name: 'Lv3Card',
+        classId: 'heretic',
+        sprite: 'heretic',
+        hp: 40,
+        maxHp: 48,
+        maxEnergy: 3,
+        handSize: 5,
+        awakening: 0,
+        sanity: 8,
+      },
+      deck: [pact],
+      enemyId: 'shoggoth',
+      rng: createRng(133),
+      abyssDepth: 3,
+    });
+    const afterLv3Card = playCard(lv3CardBattle, pact.uid, createRunStats(), createRng(134));
+    expect(afterLv3Card.battle.player.sanity).toBe(0);
+    expect(afterLv3Card.battle.status).toBe('defeat');
+    expect(afterLv3Card.battle.defeatReason).toBe('madness');
+
+    // Depth Lv3: hitting SAN 0 via enemy attack causes Madness defeat while HP > 0
+    const lv3HitBattle = createBattleState({
+      player: {
+        name: 'Lv3Hit',
+        classId: 'warrior',
+        sprite: 'warrior',
+        hp: 50,
+        maxHp: 56,
+        maxEnergy: 3,
+        handSize: 5,
+        awakening: 0,
+        sanity: 4,
+      },
+      deck: [createCardInstance('strike')],
+      enemyId: 'deep_one',
+      rng: createRng(135),
+      abyssDepth: 3,
+    });
+    const afterLv3Hit = endPlayerTurn(lv3HitBattle, createRunStats(), createRng(136));
+    expect(afterLv3Hit.battle.player.hp).toBeGreaterThan(0);
+    expect(afterLv3Hit.battle.player.sanity).toBe(0);
+    expect(afterLv3Hit.battle.status).toBe('defeat');
+    expect(afterLv3Hit.battle.defeatReason).toBe('madness');
+
+    // Story event SAN loss clamps at 1 on Depth Lv3+ (no surprise non-combat death)
+    const lv3EventRun = {
+      ...createRun({ playerName: 'EventTest', classId: 'warrior', seed: 137, abyssDepth: 3 }),
+      player: {
+        ...createRun({ playerName: 'EventTest', classId: 'warrior', seed: 137, abyssDepth: 3 }).player,
+        sanity: 5,
+      },
+    };
+    const eventOutcome = resolveStoryEventChoice(lv3EventRun, 'drowned_altar', 'pray', createRng(138));
+    expect(eventOutcome.run.player.sanity).toBe(1);
+
+    // CardView shows SAN 0 warning badge on Depth Lv3+
+    render(
+      <CardView
+        cardInstance={pact}
+        lang="ja"
+        battleContext={{
+          player: { sanity: 8, strength: 0, weak: 0, block: 0 },
+          enemy: {},
+          abyssDepth: 3,
+        }}
+      />
+    );
+    expect(screen.getByText('⚠ 使用でSAN0発狂')).toBeInTheDocument();
+
+    // ResultScreen renders dedicated Madness Loss title
+    cleanup();
+    const madnessRun = {
+      ...createRun({ playerName: 'LostOne', classId: 'heretic', seed: 139, abyssDepth: 3 }),
+      screen: 'result',
+      outcome: 'defeat',
+      defeatReason: 'madness',
+      floor: 9,
+      battle: null,
+    };
+    render(
+      <ResultScreen
+        lang="ja"
+        run={madnessRun}
+        onRetry={vi.fn()}
+        onBackToTitle={vi.fn()}
+      />
+    );
+    expect(screen.getByText(/発狂・探索不能/)).toBeInTheDocument();
   });
 });

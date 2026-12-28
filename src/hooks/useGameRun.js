@@ -278,9 +278,17 @@ export function useGameRun() {
         return;
       }
 
+      if (nextBattle.status === 'defeat') {
+        sfx.defeat();
+        const nextRun = handleBattleDefeat(run, nextBattle, nextStats);
+        finalizeRunRecord(nextRun);
+        setRun(nextRun);
+        return;
+      }
+
       setRun({ ...run, battle: nextBattle, stats: nextStats });
     },
-    [run, triggerCutIn, flashAnim, flashUltimateBanner, transitionVictory]
+    [run, triggerCutIn, flashAnim, flashUltimateBanner, transitionVictory, finalizeRunRecord]
   );
 
   const handleEndTurn = useCallback(() => {

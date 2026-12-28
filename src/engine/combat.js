@@ -1,7 +1,11 @@
 import { resolveCard } from '../data/cards.js';
 import { ENEMIES } from '../data/enemies.js';
 import { CLASSES } from '../data/classes.js';
-import { clampAbyssDepth, getAbyssDepthModifiers } from './ascension.js';
+import {
+  clampAbyssDepth,
+  getAbyssDepthModifiers,
+  isSanZeroDefeatDepth,
+} from './ascension.js';
 import { createCardInstance, drawCards } from './deck.js';
 import {
   computeBattleStartExtraRelicEffects,
@@ -362,6 +366,25 @@ export function playCard(battle, cardUid, runStats, rng = Math.random) {
     };
   }
 
+  // 4b. High-depth (Lv3+) Madness Loss check when card SAN cost hits 0
+  if (isSanZeroDefeatDepth(battle.abyssDepth || 0) && (nextPlayer.sanity ?? MAX_SANITY) <= 0) {
+    return {
+      battle: {
+        ...battle,
+        status: 'defeat',
+        defeatReason: 'madness',
+        player: nextPlayer,
+        enemy: nextEnemy,
+        drawPile: nextDraw,
+        hand: nextHand,
+        discardPile: nextDiscard,
+        exhaustPile: nextExhaust,
+        events,
+      },
+      stats: nextStats,
+    };
+  }
+
   // 5. Charge Awakening Gauge on non-ultimate plays (half for 0-cost, slowed by Boss Dread)
   if (card.type !== 'ultimate') {
     const gain = computeCardAwakeningGain({
@@ -505,12 +528,18 @@ export function endPlayerTurn(battle, runStats, rng = Math.random) {
     events.push({ type: 'player_poison', amount: pDmg });
   }
 
-  // 4. Defeat check
-  if (nextPlayer.hp <= 0) {
+  // 4. Defeat check (HP <= 0, or SAN <= 0 on Abyss Depth Lv3+)
+  const lostByHp = nextPlayer.hp <= 0;
+  const lostByMadness =
+    !lostByHp &&
+    isSanZeroDefeatDepth(battle.abyssDepth || 0) &&
+    (nextPlayer.sanity ?? MAX_SANITY) <= 0;
+  if (lostByHp || lostByMadness) {
     return {
       battle: {
         ...battle,
         status: 'defeat',
+        defeatReason: lostByMadness ? 'madness' : 'hp',
         player: nextPlayer,
         enemy: nextEnemy,
         drawPile: nextDraw,

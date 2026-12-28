@@ -21,6 +21,7 @@ export default function ResultScreen({
   onBackToTitle,
 }) {
   const isVictory = run.outcome === 'victory';
+  const isMadnessDefeat = !isVictory && run.defeatReason === 'madness';
   const breakdown = getDamageBreakdown(run.stats);
   const displayName = run.player.name || t(lang, 'title.defaultName');
   const finalSanity = run.player.sanity ?? MAX_SANITY;
@@ -58,12 +59,18 @@ export default function ResultScreen({
               {t(lang, 'ascension.badge', { level: run.abyssDepth })}
             </span>
           )}{' '}
-          {isVictory ? t(lang, 'result.victoryTitle') : t(lang, 'result.defeatTitle')}
+          {isVictory
+            ? t(lang, 'result.victoryTitle')
+            : isMadnessDefeat
+              ? t(lang, 'result.madnessDefeatTitle')
+              : t(lang, 'result.defeatTitle')}
         </h2>
         <p className="panel-subtitle">
           {isVictory
             ? t(lang, 'result.victorySub', { name: displayName })
-            : t(lang, 'result.defeatSub', { name: displayName, floor: run.floor })}
+            : isMadnessDefeat
+              ? t(lang, 'result.madnessDefeatSub', { name: displayName, floor: run.floor })
+              : t(lang, 'result.defeatSub', { name: displayName, floor: run.floor })}
         </p>
 
         {ending && endingCopy && (

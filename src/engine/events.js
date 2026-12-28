@@ -1,5 +1,6 @@
 import { CARDS, getDraftPoolForClass } from '../data/cards.js';
 import { STORY_EVENTS } from '../data/events.js';
+import { isSanZeroDefeatDepth } from './ascension.js';
 import { AWAKENING_MAX } from './combat.js';
 import {
   addOrReplaceDeckCard,
@@ -48,10 +49,15 @@ export function resolveStoryEventChoice(run, eventId, choiceId, rng = Math.rando
 
   if (choice.sanDelta) {
     const beforeSan = nextPlayer.sanity ?? MAX_SANITY;
-    const nextSan =
+    const rawNextSan =
       choice.sanDelta < 0
         ? consumeSanity(beforeSan, Math.abs(choice.sanDelta))
         : restoreSanity(beforeSan, choice.sanDelta);
+    // On Depth Lv3+, event SAN loss never drops below 1 to prevent sudden non-combat loss
+    const nextSan =
+      choice.sanDelta < 0 && isSanZeroDefeatDepth(run.abyssDepth || 0)
+        ? Math.max(1, rawNextSan)
+        : rawNextSan;
     nextPlayer.sanity = nextSan;
     summary.sanDelta = nextSan - beforeSan;
   }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { RELICS } from '../data/relics.js';
 import { TOTAL_FLOORS } from '../data/stages.js';
+import { isSanZeroDefeatDepth } from '../engine/ascension.js';
 import { getSanityTier, MAX_SANITY } from '../engine/combat.js';
 import { MAX_DECK_SIZE } from '../engine/deck.js';
 import { t } from '../i18n/index.js';
@@ -81,6 +82,7 @@ export default function HeaderBar({
                 ? (activeBattle.player.sanity ?? MAX_SANITY)
                 : (run.player.sanity ?? MAX_SANITY);
               const tier = getSanityTier(san);
+              const sanZeroLethal = isSanZeroDefeatDepth(run.abyssDepth || 0);
               return (
                 <>
                   <span className="pill pill-hp">
@@ -89,8 +91,14 @@ export default function HeaderBar({
                   <button
                     type="button"
                     data-tutorial-target="san-btn"
-                    className={`pill pill-san pill-san-btn san-${tier} icon-label`}
-                    title={t(lang, `sanity.tooltip.${tier}`)}
+                    className={`pill pill-san pill-san-btn san-${tier} ${
+                      sanZeroLethal ? 'is-san-lethal-depth' : ''
+                    } icon-label`}
+                    title={
+                      sanZeroLethal
+                        ? `${t(lang, `sanity.tooltip.${tier}`)} / ${t(lang, 'sanityModal.highDepthTitle')}`
+                        : t(lang, `sanity.tooltip.${tier}`)
+                    }
                     onClick={() => {
                       if (!tutorialLocked) onOpenSanity?.();
                     }}
