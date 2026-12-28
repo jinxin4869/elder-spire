@@ -907,6 +907,8 @@ export const ja = {
     noDamageData: '記録されたダメージデータはありません',
     uses: '{count}回使用',
     playAgain: '同じクラスで再挑戦',
+    shareCopy: '戦績をコピー',
+    shareCopied: '戦績をコピーしました！',
     backToTitle: 'タイトルに戻る',
   },
   story: {

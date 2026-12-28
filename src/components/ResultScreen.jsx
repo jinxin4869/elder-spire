@@ -1,9 +1,10 @@
+import { useState } from 'react';
 import { DEFAULT_SCENARIO_ID } from '../data/scenarios.js';
 import { TOTAL_FLOORS } from '../data/stages.js';
 import { getTruthFragmentCopyKeys } from '../engine/ascension.js';
 import { getEndingCopyKeys, resolveEnding } from '../engine/ending.js';
 import { MAX_SANITY } from '../engine/sanity.js';
-import { calculateRunScore } from '../engine/score.js';
+import { calculateRunScore, formatRunShareText } from '../engine/score.js';
 import { getDamageBreakdown } from '../engine/stats.js';
 import { t } from '../i18n/index.js';
 import MotionSceneStage from './MotionSceneStage.jsx';
@@ -20,6 +21,7 @@ export default function ResultScreen({
   onRetry,
   onBackToTitle,
 }) {
+  const [copiedShare, setCopiedShare] = useState(false);
   const isVictory = run.outcome === 'victory';
   const isMadnessDefeat = !isVictory && run.defeatReason === 'madness';
   const breakdown = getDamageBreakdown(run.stats);
@@ -40,6 +42,33 @@ export default function ResultScreen({
     totalTurns: run.stats.totalTurns,
     totalDamageDealt: run.stats.totalDamageDealt,
   });
+
+  const handleCopyShare = async () => {
+    const text = formatRunShareText({
+      lang,
+      victory: isVictory,
+      defeatReason: run.defeatReason || 'hp',
+      scenarioTitle: t(lang, `scenarios.${scenarioId}.title`),
+      className: t(lang, `classes.${run.player.classId}.name`),
+      abyssDepth: run.abyssDepth || 0,
+      floorReached: run.floor,
+      finalSanity,
+      score,
+      endingBadge: ending ? t(lang, `endings.${ending.id}.badge`) : '',
+      endingTitle: endingCopy ? t(lang, endingCopy.titleKey) : '',
+    });
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      }
+      setCopiedShare(true);
+      window.setTimeout(() => setCopiedShare(false), 2400);
+    } catch {
+      setCopiedShare(true);
+      window.setTimeout(() => setCopiedShare(false), 2400);
+    }
+  };
 
   return (
     <main className="screen result-screen">
@@ -234,6 +263,12 @@ export default function ResultScreen({
         <div className="result-actions">
           <button type="button" className="pixel-btn btn-primary" onClick={onRetry}>
             {t(lang, 'result.playAgain')}
+          </button>
+          <button type="button" className="pixel-btn btn-ghost icon-label" onClick={handleCopyShare}>
+            <PixelIcon name={copiedShare ? 'check' : 'scroll'} size={13} />
+            <span>
+              {copiedShare ? t(lang, 'result.shareCopied') : t(lang, 'result.shareCopy')}
+            </span>
           </button>
           <button type="button" className="pixel-btn btn-ghost" onClick={onBackToTitle}>
             {t(lang, 'result.backToTitle')}

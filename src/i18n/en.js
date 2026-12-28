@@ -907,6 +907,8 @@ export const en = {
     noDamageData: 'No damage recorded yet',
     uses: '{count} plays',
     playAgain: 'Retry Same Class',
+    shareCopy: 'Copy Result',
+    shareCopied: 'Copied to Clipboard!',
     backToTitle: 'Return to Title',
   },
   story: {
