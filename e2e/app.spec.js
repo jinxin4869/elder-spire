@@ -89,6 +89,22 @@ test.describe('ELDER SPIRE E2E Smoke Suite', () => {
     }
 
     await assertNoHorizontalOverflow(page);
+
+    // Every footer button on Title screen must stay inside viewport on mobile (#161)
+    const footerButtons = await page.locator('.lifetime-strip button').evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { text: el.innerText.trim(), left: r.left, right: r.right, vw: window.innerWidth };
+      })
+    );
+    expect(footerButtons.length).toBeGreaterThanOrEqual(4);
+    for (const btn of footerButtons) {
+      expect(btn.left, `Title footer button "${btn.text}" clipped on left`).toBeGreaterThanOrEqual(-1);
+      expect(btn.right, `Title footer button "${btn.text}" overflows right edge`).toBeLessThanOrEqual(
+        btn.vw + 1
+      );
+    }
+
     errors.assertClean();
   });
 

@@ -484,6 +484,27 @@
 
 .lifetime-metrics {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .lifetime-strip {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .lifetime-metrics {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .lifetime-metrics .pixel-btn {
+    flex: 1 1 calc(50% - 8px);
+    justify-content: center;
+    min-width: 120px;
+  }
 }
 
