@@ -35,6 +35,40 @@ describe('BossIntroOverlay', () => {
     unmount();
   });
 
+  it('renders HD scenario backdrop, crimson eclipse aura, and slash beam for all 5 final 15F bosses (#119)', () => {
+    const finalBosses = [
+      { enemyId: 'avatar_of_cthulhu', scenarioId: 'elder_spire' },
+      { enemyId: 'shoggoth_lord', scenarioId: 'mountains_of_madness' },
+      { enemyId: 'dunwich_horror', scenarioId: 'dunwich_horror' },
+      { enemyId: 'haunter_of_the_dark', scenarioId: 'haunter_of_the_dark' },
+      { enemyId: 'nyarlathotep_chaos', scenarioId: 'dream_quest_kadath' },
+    ];
+
+    for (const boss of finalBosses) {
+      const { container, unmount } = render(
+        <BossIntroOverlay
+          lang="ja"
+          intro={{
+            enemyId: boss.enemyId,
+            sprite: boss.enemyId,
+            floor: 15,
+            scenarioId: boss.scenarioId,
+            isFinalBoss: true,
+          }}
+          onDone={vi.fn()}
+        />
+      );
+
+      expect(container.querySelector('.boss-intro-overlay.is-final-boss')).toBeInTheDocument();
+      const backdropImg = container.querySelector('img.boss-intro-backdrop-img');
+      expect(backdropImg).toBeInTheDocument();
+      expect(backdropImg.getAttribute('src')).toMatch(/^\/images\/openings\/.+\.webp$/);
+      expect(container.querySelector('.boss-intro-aura')).toBeInTheDocument();
+      expect(container.querySelector('.boss-intro-slash-beam')).toBeInTheDocument();
+      unmount();
+    }
+  });
+
   it('has JP and EN epithets and quotes for all 3 stage bosses', () => {
     const bosses = ['dagon_acolyte', 'formless_spawn', 'avatar_of_cthulhu'];
     for (const id of bosses) {

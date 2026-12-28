@@ -57,6 +57,8 @@ export function useBattleCinematics(run) {
       enemyId: run.battle.enemy.id,
       sprite: run.battle.enemy.sprite,
       floor: run.floor,
+      scenarioId: run.scenarioId || 'elder_spire',
+      isFinalBoss: run.floor >= 15,
     });
   }, [run]);
 
@@ -82,33 +84,46 @@ export function useBattleCinematics(run) {
     }, 720);
   }, []);
 
-  const startBossFinisher = useCallback(({ enemyId, damage, floor, delayMs = 0, onComplete }) => {
-    if (victoryTimerRef.current) clearTimeout(victoryTimerRef.current);
-    if (animTimerRef.current) clearTimeout(animTimerRef.current);
-    finisherCallbackRef.current = onComplete;
+  const startBossFinisher = useCallback(
+    ({
+      enemyId,
+      sprite,
+      scenarioId = 'elder_spire',
+      damage,
+      floor,
+      delayMs = 0,
+      onComplete,
+    }) => {
+      if (victoryTimerRef.current) clearTimeout(victoryTimerRef.current);
+      if (animTimerRef.current) clearTimeout(animTimerRef.current);
+      finisherCallbackRef.current = onComplete;
 
-    const launch = () => {
-      sfx.bossFinisher();
-      setAnimState((prev) => ({
-        ...prev,
-        enemyAnim: 'dissolve-slow',
-        shake: true,
-        slowMo: true,
-      }));
-      setBossFinisher({
-        enemyId,
-        damage,
-        floor,
-        isFinalBoss: floor >= 15,
-      });
-    };
+      const launch = () => {
+        sfx.bossFinisher();
+        setAnimState((prev) => ({
+          ...prev,
+          enemyAnim: 'dissolve-slow',
+          shake: true,
+          slowMo: true,
+        }));
+        setBossFinisher({
+          enemyId,
+          sprite,
+          scenarioId,
+          damage,
+          floor,
+          isFinalBoss: floor >= 15,
+        });
+      };
 
-    if (delayMs > 0) {
-      victoryTimerRef.current = setTimeout(launch, delayMs);
-    } else {
-      launch();
-    }
-  }, []);
+      if (delayMs > 0) {
+        victoryTimerRef.current = setTimeout(launch, delayMs);
+      } else {
+        launch();
+      }
+    },
+    []
+  );
 
   const completeBossFinisher = useCallback(() => {
     const callback = finisherCallbackRef.current;

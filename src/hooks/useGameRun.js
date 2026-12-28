@@ -138,6 +138,8 @@ export function useGameRun() {
       setRun({ ...sourceRun, battle: nextBattle, stats: nextStats });
       startBossFinisher({
         enemyId: nextBattle.enemy.id,
+        sprite: nextBattle.enemy.sprite,
+        scenarioId: sourceRun.scenarioId || 'elder_spire',
         damage: lastDamage,
         floor: sourceRun.floor,
         delayMs,
