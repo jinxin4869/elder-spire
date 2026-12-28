@@ -64,8 +64,22 @@ export default function CardView({
           {card.cost}
         </span>
         <span className="card-type-badge">{t(lang, `cardTypes.${card.type}`)}</span>
-        {card.fused && <span className="card-fused-tag">★</span>}
-        <span className={`card-rarity-pip pip-${card.rarity}`} aria-hidden="true" />
+        {card.rarity === 'rare' ? (
+          <span
+            className="card-rarity-badge rarity-rare"
+            title={t(lang, `cardRarities.${card.rarity}`)}
+          >
+            <span className="card-rarity-pip pip-rare" aria-hidden="true" />
+            <span>{t(lang, 'cardBadges.rare')}</span>
+          </span>
+        ) : (
+          <span
+            className={`card-rarity-pip pip-${card.rarity}`}
+            title={t(lang, `cardRarities.${card.rarity}`)}
+            aria-label={t(lang, `cardRarities.${card.rarity}`)}
+          />
+        )}
+        {card.fused && <span className="card-fused-tag">{t(lang, 'cardBadges.fused')}</span>}
         {shortcut !== null && <span className="card-shortcut">[{shortcut}]</span>}
       </div>
 

@@ -201,6 +201,16 @@ export const en = {
     skill: 'SKILL',
     ultimate: 'ULT',
   },
+  cardRarities: {
+    starter: 'Basic',
+    common: 'Common',
+    rare: 'Rare',
+    ultimate: 'Ultimate',
+  },
+  cardBadges: {
+    rare: 'RARE',
+    fused: '★ FUSED',
+  },
   cards: {
     strike: { name: 'Strike', desc: 'Deal {damage} damage.' },
     guard: { name: 'Guard', desc: 'Gain {block} Block.' },
