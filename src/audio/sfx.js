@@ -162,6 +162,11 @@ export const sfx = {
     playNoiseBurst(0.28, 0.12, 0.52, 800);
     playTone(96, 0.46, 'square', 0.08, 0.54, 48);
   },
+  cinemaThunder() {
+    // Distant storm crackle + subtle atmospheric thunder rumble for motion-comic cuts
+    playNoiseBurst(0.26, 0.06, 0.02, 1100);
+    playTone(110, 0.44, 'triangle', 0.06, 0.08, 42);
+  },
   bossFinisher() {
     // Hitstop impact + slow-motion descending resonance + victory chord
     playTone(180, 0.18, 'sawtooth', 0.12, 0, 48);

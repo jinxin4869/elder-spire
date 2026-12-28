@@ -818,6 +818,93 @@
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.78);
 }
 
+.cinema-canvas-frame.is-widescreen {
+  aspect-ratio: 16 / 9;
+  max-height: 52vh;
+}
+
+.motion-scene-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #04080d;
+}
+
+.motion-scene-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  will-change: transform, opacity;
+}
+
+.motion-scene-stage.mood-lucid .motion-scene-image {
+  filter: sepia(0.18) saturate(1.18) brightness(1.08);
+}
+
+.motion-scene-stage.mood-frayed .motion-scene-image {
+  filter: hue-rotate(-14deg) saturate(1.12) contrast(1.06);
+}
+
+.motion-scene-stage.mood-madness .motion-scene-image {
+  filter: hue-rotate(-32deg) saturate(1.38) contrast(1.15);
+}
+
+.motion-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.motion-mood-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.motion-mood-veil.mood-lucid {
+  background: linear-gradient(180deg, rgba(254, 240, 138, 0.14), rgba(14, 116, 144, 0.08));
+}
+
+.motion-mood-veil.mood-frayed {
+  background: linear-gradient(180deg, rgba(168, 85, 247, 0.18), rgba(15, 23, 42, 0.2));
+}
+
+.motion-mood-veil.mood-madness {
+  background: linear-gradient(180deg, rgba(225, 29, 72, 0.24), rgba(18, 4, 13, 0.28));
+}
+
+.motion-flash-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #e0f2fe;
+  opacity: 0;
+}
+
+.typewriter-caret {
+  display: inline-block;
+  width: 7px;
+  height: 13px;
+  margin-left: 3px;
+  vertical-align: -2px;
+  background: var(--gold);
+  animation: caret-blink 0.65s steps(2) infinite;
+}
+
+@keyframes caret-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
 .scene-illustration-canvas {
   width: 100%;
   height: 100%;

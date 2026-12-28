@@ -5,9 +5,9 @@ import { MAX_SANITY } from '../engine/sanity.js';
 import { calculateRunScore } from '../engine/score.js';
 import { getDamageBreakdown } from '../engine/stats.js';
 import { t } from '../i18n/index.js';
+import MotionSceneStage from './MotionSceneStage.jsx';
 import PixelIcon from './PixelIcon.jsx';
 import PixelSprite from './PixelSprite.jsx';
-import SceneIllustrationCanvas from './SceneIllustrationCanvas.jsx';
 
 export default function ResultScreen({
   lang,
@@ -69,8 +69,9 @@ export default function ResultScreen({
           <section className={`ending-chronicle-box ending-${ending.tone}`}>
             <div className="ending-cinema-frame">
               <div className="ending-cinema-bar" aria-hidden="true" />
-              <SceneIllustrationCanvas
-                scenarioId={ending.scenarioId}
+              <MotionSceneStage
+                sceneKey={ending.scenarioId}
+                cutIndex={0}
                 mood={ending.tier}
                 className="ending-cinema-canvas"
               />

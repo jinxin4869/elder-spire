@@ -1,14 +1,16 @@
 import gsap from 'gsap';
 import { useEffect, useRef, useState } from 'react';
 import { sfx } from '../audio/sfx.js';
+import { GRAND_OPENING_CUTS } from '../data/motionScenes.js';
+import { useTypewriter } from '../hooks/useTypewriter.js';
 import { t } from '../i18n/index.js';
+import MotionSceneStage from './MotionSceneStage.jsx';
 import PixelIcon from './PixelIcon.jsx';
-import SceneIllustrationCanvas from './SceneIllustrationCanvas.jsx';
 
 /**
- * First-launch Grand Opening (Miskatonic Special Collection summons tone).
- * Plays 2 atmospheric narrative pages, then invites the player to sign
- * their Investigator Name into the Miskatonic Ledger before entering the Title Screen.
+ * First-launch Grand Opening (Motion-Comic 3-Cut Miskatonic Summons).
+ * Plays 2 animated story cuts (Stormy Exterior -> 5 Wax-Sealed Dispatches & Runes),
+ * then transitions to Cut 3 (Open Leather Ledger) where the investigator signs their name.
  */
 export default function GrandOpeningOverlay({
   lang,
@@ -16,9 +18,18 @@ export default function GrandOpeningOverlay({
   onToggleLang,
   onComplete,
 }) {
-  const [step, setStep] = useState(0); // 0, 1 = narrative pages; 2 = ledger signing
+  const [step, setStep] = useState(0); // 0, 1 = narrative cuts; 2 = ledger signing cut
   const [signedName, setSignedName] = useState(initialName || '');
   const boxRef = useRef(null);
+
+  const activeCutKey = GRAND_OPENING_CUTS[step] || GRAND_OPENING_CUTS[0];
+  const fullNarration =
+    step === 0
+      ? t(lang, 'grandIntro.p1')
+      : step === 1
+        ? t(lang, 'grandIntro.p2')
+        : t(lang, 'grandIntro.ledgerBody');
+  const { displayedText, isTyping, finishNow } = useTypewriter(fullNarration);
 
   useEffect(() => {
     if (!boxRef.current) return undefined;
@@ -35,6 +46,15 @@ export default function GrandOpeningOverlay({
   const handleSkip = () => {
     sfx.click();
     onComplete(signedName.trim());
+  };
+
+  const handleAdvance = () => {
+    if (isTyping) {
+      finishNow();
+      return;
+    }
+    sfx.click();
+    setStep((prev) => prev + 1);
   };
 
   const handleSubmitLedger = (e) => {
@@ -76,10 +96,15 @@ export default function GrandOpeningOverlay({
         </div>
       </div>
 
-      {/* Illustrated Miskatonic Study Stage */}
+      {/* Motion-Comic Widescreen Illustration Stage */}
       <div className="cinema-stage">
-        <div className="cinema-canvas-frame">
-          <SceneIllustrationCanvas scenarioId="miskatonic_study" mood="opening" />
+        <div className="cinema-canvas-frame is-widescreen">
+          <MotionSceneStage
+            sceneKey={activeCutKey}
+            cutIndex={step}
+            mood="opening"
+            playSfx
+          />
           <div className="cinema-vignette" aria-hidden="true" />
           <div className="cinema-location-caption">
             <strong>{t(lang, 'grandIntro.location')}</strong>
@@ -87,22 +112,29 @@ export default function GrandOpeningOverlay({
         </div>
 
         {/* Narrative Dialogue or Investigator Ledger Form */}
-        <div ref={boxRef} className="cinema-dialogue-box">
+        <div
+          ref={boxRef}
+          className="cinema-dialogue-box"
+          onClick={() => {
+            if (isTyping) finishNow();
+          }}
+        >
           <div className="cinema-dialogue-content">
             {step < 2 ? (
               <>
                 <span className="cinema-speaker-tag">{t(lang, 'grandIntro.title')}</span>
                 <p className="cinema-dialogue-text">
-                  {step === 0 ? t(lang, 'grandIntro.p1') : t(lang, 'grandIntro.p2')}
+                  {displayedText}
+                  {isTyping && <span className="typewriter-caret" aria-hidden="true" />}
                 </p>
                 <div className="cinema-dialogue-footer">
                   <span className="cinema-page-indicator">{step + 1} / 3</span>
                   <button
                     type="button"
                     className="pixel-btn btn-sm btn-primary"
-                    onClick={() => {
-                      sfx.click();
-                      setStep((prev) => prev + 1);
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleAdvance();
                     }}
                   >
                     {t(lang, 'cinema.next')}
@@ -115,7 +147,10 @@ export default function GrandOpeningOverlay({
                   <PixelIcon name="book" size={13} />
                   <span>{t(lang, 'grandIntro.ledgerHeading')}</span>
                 </span>
-                <p className="cinema-dialogue-text">{t(lang, 'grandIntro.ledgerBody')}</p>
+                <p className="cinema-dialogue-text">
+                  {displayedText}
+                  {isTyping && <span className="typewriter-caret" aria-hidden="true" />}
+                </p>
                 <div className="ledger-input-row">
                   <label htmlFor="grand-intro-name" className="sr-only">
                     {t(lang, 'grandIntro.ledgerInputLabel')}
