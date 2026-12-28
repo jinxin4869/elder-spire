@@ -1,5 +1,6 @@
 import { DEFAULT_SCENARIO_ID } from '../data/scenarios.js';
 import { TOTAL_FLOORS } from '../data/stages.js';
+import { getTruthFragmentCopyKeys } from '../engine/ascension.js';
 import { getEndingCopyKeys, resolveEnding } from '../engine/ending.js';
 import { MAX_SANITY } from '../engine/sanity.js';
 import { calculateRunScore } from '../engine/score.js';
@@ -105,17 +106,23 @@ export default function ResultScreen({
           <div className="unlocked-truth-banner" role="status">
             <strong className="icon-label">
               <PixelIcon name="eye" size={15} />
-              <span>{t(lang, 'truthArchive.newlyUnlocked')}</span>
+              <span>
+                {t(lang, 'truthArchive.newlyUnlocked')}（
+                {t(lang, `scenarios.${scenarioId}.title`)}）
+              </span>
             </strong>
             <ul className="unlocked-truth-list">
-              {newlyUnlockedTruthLevels.map((lv) => (
-                <li key={lv}>
-                  <strong>
-                    Lv {lv} · {t(lang, `truthArchive.fragments.${lv}.title`)}
-                  </strong>
-                  <span>{t(lang, `truthArchive.fragments.${lv}.body`)}</span>
-                </li>
-              ))}
+              {newlyUnlockedTruthLevels.map((lv) => {
+                const { titleKey, bodyKey } = getTruthFragmentCopyKeys(scenarioId, lv);
+                return (
+                  <li key={lv}>
+                    <strong>
+                      Lv {lv} · {t(lang, titleKey)}
+                    </strong>
+                    <span>{t(lang, bodyKey)}</span>
+                  </li>
+                );
+              })}
             </ul>
             {newlyUnlockedTruthLevels.includes(5) && onOpenTrueArchive && (
               <div className="unlocked-truth-actions">

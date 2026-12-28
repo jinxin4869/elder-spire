@@ -711,34 +711,124 @@ export const en = {
   },
   truthArchive: {
     tabLabel: 'Abyss Truth ({unlocked}/{total})',
-    intro: 'Clearing Abyss Depth Lv 1 through Lv 5 unlocks 5 forbidden archive fragments revealing the hidden link across all 5 Mythos scenarios.',
+    intro: 'Clearing Abyss Depth Lv 1 through Lv 5 in each scenario unlocks its dedicated forbidden archive fragments (5 scenarios × 5 depths = 25 total).',
     fragmentBadge: 'Truth Fragment {level} / 5',
-    unlockReq: 'Unlock: Clear Floor 15 of any scenario at Abyss Depth Lv {level}+',
+    unlockReq: 'Unlock: Clear Floor 15 of this scenario at Abyss Depth Lv {level}+',
     newlyUnlocked: 'New Abyss Truth Fragment Unlocked!',
     trueArchiveTitle: 'TRUE ARCHIVE · Final Abyssal Record',
-    trueArchiveLockedDesc: 'Conquer Abyss Depth Lv 5 to unlock the culminating cinematic scene tying all 5 scenarios together.',
+    trueArchiveLockedDesc: 'Conquer Abyss Depth Lv 5 in any scenario to unlock the culminating cinematic scene tying all 5 scenarios together.',
     trueArchiveUnlockedDesc: 'The final chronicle earned by those who conquered Depth 5. Replay the cinematic sequence anytime.',
     watchTrueArchive: 'Watch True Archive Scene',
-    fragments: {
-      1: {
-        title: 'Fragment I · Five Synchronized Outbreaks',
-        body: 'Cross-referencing restricted Miskatonic dossiers revealed an impossible coincidence: Innsmouth’s Spire, Antarctica’s Star-City, Sentinel Hill, Federal Hill, and Unknown Kadath all resonated on the exact same astral alignment.',
+    byScenario: {
+      elder_spire: {
+        1: {
+          title: 'Fragment I · The Marsh Sunken Ledger',
+          body: 'Seized from Innsmouth’s customs vault, Obed Marsh’s ledger records a pale stranger trading gold and star-charts designed to awaken the sunken obsidian spire.',
+        },
+        2: {
+          title: 'Fragment II · Obsidian & Trapezohedron',
+          body: 'Mineral assays of the risen Innsmouth spire match the alien crystal of the Shining Trapezohedron sealed in Providence. The Spire is not stone masonry—it is an outer-space lens.',
+        },
+        3: {
+          title: 'Fragment III · The Night Zadok Refused to Name',
+          body: 'Old Zadok trembled over one final detail: the exact astral cycle that lifted Innsmouth’s spire also cracked open Antarctica, Dunwich, Providence, and Kadath simultaneously.',
+        },
+        4: {
+          title: 'Fragment IV · Thousand-Faced Hand Behind R’lyeh',
+          body: 'The dreaming Avatar atop the spire had been deliberately held at the brink of waking—an orchestrated experiment run by a far subtler observer watching mortal sanity strain.',
+        },
+        5: {
+          title: 'Fragment V · Reversing the Sunken Mirror',
+          body: 'By enduring Depth 5, your runes inverted the Spire’s focus from the sea floor back toward the stars. Innsmouth’s abyss is no longer a one-way window.',
+        },
       },
-      2: {
-        title: 'Fragment II · Obsidian & Trapezohedron',
-        body: 'Mineral samples from the sunken obsidian spire match the alien crystal of the Shining Trapezohedron sealed in Providence. The Spire is not masonry—it is a vast multi-faceted lens peering from beyond space.',
+      mountains_of_madness: {
+        1: {
+          title: 'Fragment I · Star-Sigils in Lake’s Dissection Log',
+          body: 'In the margin of Prof. Lake’s final camp notes appear five-pointed star coordinates copied from the frozen Elder specimens—matching the exact geometry of Innsmouth’s stele.',
+        },
+        2: {
+          title: 'Fragment II · The Chiseled Final Mural',
+          body: 'Deep in the Star-City gallery, an erased relief depicted what the Elder Things feared even more than Shoggoth rebellion: a dark herald descending from peaks older than the ice.',
+        },
+        3: {
+          title: 'Fragment III · The True Meaning of "Tekeli-li"',
+          body: 'Acoustic analysis reveals that the Shoggoths’ piping cry is not empty mimicry—it is a warped fragment of the Elder Things’ final sealing chant meant to bar the star-gates.',
+        },
+        4: {
+          title: 'Fragment IV · Five-Pointed Alignment',
+          body: 'Projected from aerial photographs, the five towers of the Antarctic Star-City align with five distant nightmares: Innsmouth, Antarctica, Dunwich, Providence, and Unknown Kadath.',
+        },
+        5: {
+          title: 'Fragment V · Beyond the Black Peaks',
+          body: 'What broke Danforth’s mind from the airplane window—a mirage past the forbidden purple range—stood clear to you at Depth 5: the Onyx Castle and the smiling Chaos above it.',
+        },
       },
-      3: {
-        title: 'Fragment III · The Observed Investigator',
-        body: 'Both the pre-human murals in Antarctica and Whateley’s ciphered diary depict a rune-bearing investigator climbing impossible stairs before you ever set foot in Innsmouth. You were not merely investigating—you were being measured.',
+      dunwich_horror: {
+        1: {
+          title: 'Fragment I · Three Torn Pages of Wilbur’s Diary',
+          body: 'Recovered beneath the farmhouse boards, three missing cipher pages thank a "dark-cloaked traveler" who first instructed Old Wizard Whateley on invoking the twin.',
+        },
+        2: {
+          title: 'Fragment II · Astral Coordinates in the Attic',
+          body: 'The chalked non-Euclidean diagram in the Whateley attic was no mere summoning circle—it functioned as a relay harmonizing Sentinel Hill with four distant spires.',
+        },
+        3: {
+          title: 'Fragment III · The Gate-Key Summoned on the Hill',
+          body: 'Beneath the unseen Horror’s cries to "Father" echoed a cold harmonic interference, measuring the exact pressure at which mortal investigators collapse.',
+        },
+        4: {
+          title: 'Fragment IV · Alien Ash in Armitage’s Powder',
+          body: 'Dr. Armitage’s revealing powder derived from century-old Miskatonic studies of Dreamlands dust and Silver Key resonances capable of piercing outer-dimensional veils.',
+        },
+        5: {
+          title: 'Fragment V · The Smiling Silhouette Beyond the Stones',
+          body: 'As you slammed shut the Depth 5 gate atop Sentinel Hill, a brief flash of lightning outlined a mocking figure applauding from beyond the storm—acknowledging your defiance.',
+        },
       },
-      4: {
-        title: 'Fragment IV · Crucible of a Thousand Forms',
-        body: 'Cthulhu’s dream, the Shoggoth revolt, and the gate atop Sentinel Hill were arranged as five mirrors by the Crawling Chaos, Nyarlathotep, to test where mortal reason snaps. The deeper the Abyss, the closer his amusement draws.',
+      haunter_of_the_dark: {
+        1: {
+          title: 'Fragment I · Blake’s Missing Final Sketch',
+          body: 'Found torn inside the church vestry, Robert Blake’s last graphite drawing captured five distinct worlds reflected simultaneously inside the three-lobed burning eye.',
+        },
+        2: {
+          title: 'Fragment II · Starry Wisdom’s Egyptian Chart',
+          body: 'Church archives trace the Shining Trapezohedron back to the Dark Pharaoh of ancient Egypt—one of the thousand earthly masks worn by Nyarlathotep himself.',
+        },
+        3: {
+          title: 'Fragment III · The Blackout Resonance Wave',
+          body: 'The storm that extinguished every streetlamp in Providence was no ordinary tempest, but an electromagnetic backlash as the belfry crystal locked onto Innsmouth and Antarctica.',
+        },
+        4: {
+          title: 'Fragment IV · Five Nightmares in the Three-Lobed Eye',
+          body: 'Investigators who met the Haunter’s gaze at Depth 4 recorded seeing brine, glacier, thunder-hill, and star-sea mirrored within its crimson facets—with their own silhouette at center.',
+        },
+        5: {
+          title: 'Fragment V · Shattering the Crystal’s Gaze',
+          body: 'Holding the light through Depth 5 burned out the Trapezohedron’s one-way sightline forever, severing Providence from the outer void.',
+        },
       },
-      5: {
-        title: 'Fragment V · Reversing the Lens',
-        body: 'Yet the Architect miscalculated. By enduring Depth 5 without breaking, your will seized the resonance of the runes themselves—turning the lens back upon the void. At last, the observed becomes the observer.',
+      dream_quest_kadath: {
+        1: {
+          title: 'Fragment I · Feline Lore of the Seventy Steps',
+          body: 'The Elder Cats of Ulthar whisper that every dreamer who descends the steps of slumber walks the mirror-image of four waking catastrophes unfolding on Earth.',
+        },
+        2: {
+          title: 'Fragment II · Manifest of the Black Galley',
+          body: 'Locked inside the captured Moon-Beast galley’s hold lay trophies harvested from waking Earth: Innsmouth gold, Antarctic star-ore, and Dunwich cipher scraps.',
+        },
+        3: {
+          title: 'Fragment III · The Memory Carter Lost',
+          body: 'Even Randolph Carter never realized that his longing for the fabled sunset city had been subtly amplified to draw mortal willpower onto the five-faceted crucible.',
+        },
+        4: {
+          title: 'Fragment IV · Crucible of the Onyx Castle',
+          body: 'From the star-gazing terrace of Kadath, four earthly nights shimmer like glass mirrors below the throne—each thread converging in the Crawling Chaos’s fingers.',
+        },
+        5: {
+          title: 'Fragment V · Defying the Architect of Dreams',
+          body: 'Outlasting Nyarlathotep at Depth 5 broke the crucible’s hold. The radiance of the sunset city you defended now stands beyond the reach of outer malice.',
+        },
       },
     },
     cinema: {

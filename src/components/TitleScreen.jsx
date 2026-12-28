@@ -6,6 +6,7 @@ import {
   ABYSS_DEPTH_LEVELS,
   getAbyssDepthModifiers,
   getMaxUnlockedAbyssDepth,
+  getScenarioMaxAbyssDepth,
 } from '../engine/ascension.js';
 import {
   ENDING_IDS,
@@ -50,6 +51,7 @@ export default function TitleScreen({
   const maxUnlockedDepth = getMaxUnlockedAbyssDepth(lifetimeStats);
   const effectiveDepth = Math.min(abyssDepth, maxUnlockedDepth);
   const activeDepthMod = getAbyssDepthModifiers(effectiveDepth);
+  const selectedScenarioMaxDepth = getScenarioMaxAbyssDepth(lifetimeStats, scenarioId);
 
   useEffect(() => {
     if (lifetimeStats.profileName) {
@@ -333,12 +335,12 @@ export default function TitleScreen({
               {effectiveDepth > 0 && (
                 <span
                   className={`abyss-truth-chip ${
-                    (lifetimeStats.maxAbyssDepthCleared || 0) >= effectiveDepth
+                    selectedScenarioMaxDepth >= effectiveDepth
                       ? 'is-cleared'
                       : 'is-unclaimed'
                   }`}
                 >
-                  {(lifetimeStats.maxAbyssDepthCleared || 0) >= effectiveDepth
+                  {selectedScenarioMaxDepth >= effectiveDepth
                     ? t(lang, 'ascension.truthUnlockedBadge', { level: effectiveDepth })
                     : t(lang, 'ascension.truthLockedBadge', { level: effectiveDepth })}
                 </span>

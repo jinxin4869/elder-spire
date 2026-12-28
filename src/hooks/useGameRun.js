@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { sfx } from '../audio/sfx.js';
 import { resolveCard } from '../data/cards.js';
-import { getNewlyUnlockedTruthLevels } from '../engine/ascension.js';
+import {
+  getNewlyUnlockedTruthLevels,
+  getScenarioMaxAbyssDepth,
+} from '../engine/ascension.js';
 import { endPlayerTurn, playCard } from '../engine/combat.js';
 import { resolveEnding } from '../engine/ending.js';
 import { clearActiveRun, loadActiveRun, saveActiveRun } from '../engine/persistence.js';
@@ -88,11 +91,12 @@ export function useGameRun() {
     });
     setLastRunXp(xpGained);
 
-    const prevMaxDepth = loadLifetimeStats().maxAbyssDepthCleared || 0;
+    const scenarioId = finishedRun.scenarioId || 'elder_spire';
+    const prevScenarioDepth = getScenarioMaxAbyssDepth(loadLifetimeStats(), scenarioId);
     const updated = commitRunToLifetime({
       playerName: finishedRun.player.name,
       classId: finishedRun.player.classId,
-      scenarioId: finishedRun.scenarioId || 'elder_spire',
+      scenarioId,
       abyssDepth: finishedRun.abyssDepth || 0,
       victory: finishedRun.outcome === 'victory',
       endingId: ending?.id || null,
@@ -108,8 +112,9 @@ export function useGameRun() {
     const evaluated = applyTitleEvaluation(updated);
     setLifetimeStats(evaluated.stats);
     setNewlyUnlockedTitles(evaluated.newlyUnlocked);
+    const nextScenarioDepth = getScenarioMaxAbyssDepth(evaluated.stats, scenarioId);
     setNewlyUnlockedTruthLevels(
-      getNewlyUnlockedTruthLevels(prevMaxDepth, evaluated.stats.maxAbyssDepthCleared)
+      getNewlyUnlockedTruthLevels(prevScenarioDepth, nextScenarioDepth)
     );
   }, []);
 
