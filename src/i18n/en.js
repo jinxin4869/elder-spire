@@ -267,7 +267,7 @@ export const en = {
     },
     ult_abyssal_choir: {
       name: '[ULT] Abyssal Choir',
-      desc: 'Deal {damage} dmg, heal {heal} HP, and gain +{strength} STR. (Exhaust)',
+      desc: 'Deal {damage} dmg, heal {heal} HP & +{sanRestore} SAN. (Exhaust)',
     },
     ult_grand_deduction: {
       name: '[ULT] Grand Deduction',
