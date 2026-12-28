@@ -32,11 +32,13 @@ function readInitialMuted() {
 let bgmMuted = readInitialMuted();
 let bgmVolume = 0.75; // 0..1 linear gain (hooked to Settings in #145)
 let currentTrackId = null;
+let playingTrackId = null;
 let currentSanityTier = 'lucid';
 let unlocked = false;
 let enginePromise = null;
 let engine = null;
-let activeSequence = null;
+let activeEventId = null;
+let playbackToken = 0;
 let visibilityBound = false;
 
 function hasWebAudio() {
@@ -206,7 +208,11 @@ function bindVisibilityHandler() {
     if (document.hidden) {
       transport.pause();
     } else if (!bgmMuted && unlocked && currentTrackId) {
-      transport.start();
+      if (activeEventId !== null && playingTrackId === currentTrackId) {
+        transport.start();
+      } else {
+        startTrackPlayback(currentTrackId);
+      }
     }
   });
 }
@@ -231,26 +237,54 @@ function applySanityAudioModulation() {
   }
 }
 
+function releaseAllVoices(eng) {
+  if (!eng) return;
+  try {
+    eng.pads?.strings?.releaseAll?.();
+  } catch {
+    // Ignore synth release edge cases
+  }
+  const monoSynths = [...Object.values(eng.leads || {}), eng.pads?.arp, eng.bass];
+  for (const synth of monoSynths) {
+    try {
+      synth?.triggerRelease?.();
+    } catch {
+      // Ignore synth release edge cases
+    }
+  }
+}
+
 function stopActiveSequence() {
-  if (activeSequence) {
-    activeSequence.stop();
-    activeSequence.dispose();
-    activeSequence = null;
+  playbackToken += 1;
+  playingTrackId = null;
+  if (!engine) {
+    activeEventId = null;
+    return;
   }
-  if (engine) {
-    engine.Tone.getTransport().stop();
+  const transport = engine.Tone.getTransport();
+  if (activeEventId !== null) {
+    transport.clear(activeEventId);
+    activeEventId = null;
   }
+  transport.stop();
+  transport.cancel(0);
+  transport.position = 0;
+  releaseAllVoices(engine);
 }
 
 async function startTrackPlayback(trackId) {
   if (bgmMuted || !unlocked || !trackId) return;
   if (typeof document !== 'undefined' && document.hidden) return;
+  if (playingTrackId === trackId && activeEventId !== null) return;
 
   const track = BGM_TRACKS[trackId];
   if (!track) return;
 
+  stopActiveSequence();
+  const token = playbackToken;
+
   const eng = await loadToneEngine();
-  if (!eng || bgmMuted || currentTrackId !== trackId) return;
+  if (token !== playbackToken || !eng || bgmMuted || currentTrackId !== trackId) return;
 
   try {
     await eng.Tone.start();
@@ -258,21 +292,50 @@ async function startTrackPlayback(trackId) {
     return;
   }
 
-  stopActiveSequence();
+  if (
+    token !== playbackToken ||
+    bgmMuted ||
+    currentTrackId !== trackId ||
+    (typeof document !== 'undefined' && document.hidden)
+  ) {
+    return;
+  }
+
+  const transport = eng.Tone.getTransport();
+  if (activeEventId !== null) {
+    transport.clear(activeEventId);
+    activeEventId = null;
+  }
+  transport.stop();
+  transport.cancel(0);
+  transport.position = 0;
+  releaseAllVoices(eng);
+
   eng.masterGain.gain.rampTo(bgmMuted ? 0 : bgmVolume, 0.08);
   eng.delay.wet.value = track.delayWet ?? 0.18;
   applySanityAudioModulation();
 
-  const transport = eng.Tone.getTransport();
   transport.bpm.value = track.bpm || 110;
 
   const leadSynth = eng.leads[track.leadVoice] || eng.leads.organ;
   const isChordPad = track.padVoice === 'strings';
-  const stepIndices = Array.from({ length: track.lead.length }, (_, i) => i);
+  const stepCount = track.lead.length;
+  let stepIdx = 0;
 
-  activeSequence = new eng.Tone.Sequence(
-    (time, idx) => {
-      if (bgmMuted || (typeof document !== 'undefined' && document.hidden)) return;
+  activeEventId = transport.scheduleRepeat(
+    (time) => {
+      if (
+        token !== playbackToken ||
+        bgmMuted ||
+        currentTrackId !== trackId ||
+        (typeof document !== 'undefined' && document.hidden)
+      ) {
+        return;
+      }
+
+      const idx = stepIdx;
+      stepIdx = (stepIdx + 1) % stepCount;
+
       const leadNote = track.lead[idx];
       if (leadNote) {
         leadSynth.triggerAttackRelease(leadNote, track.subdivision === '16n' ? '16n' : '8n', time);
@@ -303,12 +366,11 @@ async function startTrackPlayback(trackId) {
         eng.perc.bell.triggerAttackRelease('C5', '8n', time);
       }
     },
-    stepIndices,
-    track.subdivision || '8n'
+    track.subdivision || '8n',
+    0
   );
 
-  activeSequence.loop = true;
-  activeSequence.start(0);
+  playingTrackId = trackId;
   transport.start();
 }
 
@@ -356,19 +418,21 @@ export function setBgmMuted(
 }
 
 export function setBgmTrack(trackId) {
-  if (trackId === currentTrackId) return;
-  currentTrackId = trackId && BGM_TRACKS[trackId] ? trackId : null;
-  if (!currentTrackId) {
-    stopActiveSequence();
-    return;
+  const nextId = trackId && BGM_TRACKS[trackId] ? trackId : null;
+  if (nextId === currentTrackId) return;
+  currentTrackId = nextId;
+  stopActiveSequence();
+  if (currentTrackId) {
+    startTrackPlayback(currentTrackId);
   }
-  startTrackPlayback(currentTrackId);
 }
 
 export function unlockBgmPlayback() {
   if (unlocked) return;
   unlocked = true;
-  startTrackPlayback(currentTrackId);
+  if (currentTrackId) {
+    startTrackPlayback(currentTrackId);
+  }
 }
 
 export function stopBgm() {
