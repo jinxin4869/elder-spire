@@ -51,6 +51,30 @@ export function resolveCardArtIcon(card) {
 }
 
 /**
+ * Builds the complete i18n interpolation parameter object for a resolved card description,
+ * ensuring every effect field (including sanRestore, poisonMultiplier, etc.) is populated.
+ */
+export function buildCardDescParams(card, displayDamage = null) {
+  const effects = card?.effects || {};
+  return {
+    ...effects,
+    damage: displayDamage ?? effects.damage ?? 0,
+    hits: effects.hits ?? 1,
+    block: effects.block ?? 0,
+    draw: effects.draw ?? 0,
+    energy: effects.energy ?? 0,
+    strength: effects.strength ?? 0,
+    weak: effects.weak ?? 0,
+    poison: effects.poison ?? 0,
+    multiplier: effects.poisonMultiplier ?? 1,
+    heal: effects.heal ?? 0,
+    sanCost: effects.sanCost ?? 0,
+    sanRestore: effects.sanRestore ?? 0,
+    awakening: effects.awakening ?? 0,
+  };
+}
+
+/**
  * Splits a localized card description into plain text and highlighted keyword tokens.
  * Returns an array of `{ text, tone }` objects where `tone` is null for plain text.
  */

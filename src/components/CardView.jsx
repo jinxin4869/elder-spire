@@ -1,5 +1,9 @@
 import { resolveCard } from '../data/cards.js';
-import { resolveCardArtIcon, tokenizeCardDescription } from '../engine/cardText.js';
+import {
+  buildCardDescParams,
+  resolveCardArtIcon,
+  tokenizeCardDescription,
+} from '../engine/cardText.js';
 import { previewCardDamage } from '../engine/combat.js';
 import { t } from '../i18n/index.js';
 import PixelIcon from './PixelIcon.jsx';
@@ -27,20 +31,7 @@ export default function CardView({
     t(lang, `cards.${card.id}.name`) +
     (card.upgraded ? '+' : '') +
     (card.fused ? ' ★' : '');
-  const desc = t(lang, `cards.${card.id}.desc`, {
-    damage: displayDamage,
-    hits: card.effects.hits ?? 1,
-    block: card.effects.block ?? 0,
-    draw: card.effects.draw ?? 0,
-    energy: card.effects.energy ?? 0,
-    strength: card.effects.strength ?? 0,
-    weak: card.effects.weak ?? 0,
-    poison: card.effects.poison ?? 0,
-    multiplier: card.effects.poisonMultiplier ?? 1,
-    heal: card.effects.heal ?? 0,
-    sanCost: card.effects.sanCost ?? 0,
-    awakening: card.effects.awakening ?? 0,
-  });
+  const desc = t(lang, `cards.${card.id}.desc`, buildCardDescParams(card, displayDamage));
 
   const artIcon = resolveCardArtIcon(card);
   const descSegments = tokenizeCardDescription(desc);
