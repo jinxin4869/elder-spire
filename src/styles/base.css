@@ -15,7 +15,19 @@ body,
 .app-shell {
   position: relative;
   min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: hidden;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+button,
+.pixel-btn,
+.card-tile,
+.relic-chip,
+.status-tag,
+.dread-chip {
+  touch-action: manipulation;
 }
 
 .stage-backdrop {
