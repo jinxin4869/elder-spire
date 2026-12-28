@@ -1,6 +1,6 @@
 # ELDER SPIRE
 
-> A **2D pixel-art Cthulhu Mythos turn-based roguelike deck-builder** built with **pure JavaScript (ES2022) + React 19 + Vite 6 + GSAP**, featuring **13 high-detail dark-fantasy motion-comic WebP illustrations**, mobile portrait UX, and zero external audio assets.
+> A **2D pixel-art Cthulhu Mythos turn-based roguelike deck-builder** built with **pure JavaScript (ES2022) + React 19 + Vite 6 + GSAP + Tone.js**, featuring **13 high-detail dark-fantasy motion-comic WebP illustrations**, **6-track SAN-reactive gothic BGM**, mobile portrait UX, and zero external audio files.
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=fff)](https://elder-spire.vercel.app)
 [![CI](https://github.com/jinxin4869/elder-spire/actions/workflows/ci.yml/badge.svg)](https://github.com/jinxin4869/elder-spire/actions/workflows/ci.yml)
@@ -8,7 +8,8 @@
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=000)
 ![Vite](https://img.shields.io/badge/Vite-6-646cff?logo=vite&logoColor=fff)
 ![GSAP](https://img.shields.io/badge/GSAP-3-88ce02?logo=greensock&logoColor=000)
-![Vitest](https://img.shields.io/badge/Tests-47_files_%2F_157_passed-6e9f18?logo=vitest&logoColor=fff)
+![Tone.js](https://img.shields.io/badge/Tone.js-15-ff4f8b?logoColor=fff)
+![Vitest](https://img.shields.io/badge/Tests-48_files_%2F_162_passed-6e9f18?logo=vitest&logoColor=fff)
 
 **Play Now:** [https://elder-spire.vercel.app](https://elder-spire.vercel.app)
 
@@ -36,7 +37,7 @@
 ## Overview / 概要
 
 **ELDER SPIRE** は、H.P. ラヴクラフトのクトゥルフ神話作品を題材にした 2D ドット絵のターン制デッキ構築ローグライクゲームです。
-**16×16 マルチフレーム主人公 5 クラス・全 15 体の固有 20×20 ボス・10 体の固有 16×16 シナリオ NPC・28 種の 8×8 ピクセル SVG アイコン・GSAP＋高精細イラストによるモーションコミック OP/ED 演出（最適化 WebP 8 枚＋前面透過 Canvas パーティクル）・Web Audio API 8-bit BGM＆効果音・決定論的戦闘エンジン**を純粋な JavaScript で構築しています。
+**16×16 マルチフレーム主人公 5 クラス・全 15 体の固有 20×20 ボス・10 体の固有 16×16 シナリオ NPC・28 種の 8×8 ピクセル SVG アイコン・GSAP＋高精細イラストによるモーションコミック OP/ED 演出（最適化 WebP 13 枚＋前面透過 Canvas パーティクル）・Tone.js 6 曲ゴシックシンセ BGM（SAN 値連動オーディオ変調付き）＆ Web Audio 効果音・決定論的戦闘エンジン**を純粋な JavaScript で構築しています。
 
 ### 5 Playable Cthulhu Mythos Scenarios / 5 つのクトゥルフ神話シナリオ（ボス重複ゼロ）
 
@@ -58,7 +59,7 @@
 - **Tactical Battle UX, Boss Dread & Locked Spotlight Tutorial（戦略バトル UX・ボス戦「神話的威圧」・チュートリアル）**
   - 『Slay the Spire』×『Balatro』着想の **6 ステップ・スポットライト完全ロック型チュートリアル**＋ヘッダー常設 4 タブ遊び方ガイド
   - 覚醒ゲージは戦闘間半減持ち越し＆0 コストカード半減、さらに **5F / 10F / 15F ボス戦では神話生物の「神話的威圧 (-40%)」** により覚醒上昇が抑えられる切り札設計
-  - 敵の攻撃予告と現在シールドを照合する **リアルタイム被ダメージ貫通予測（`完封!` / `貫通 -X HP` / `致死`）**
+  - 敵の攻撃予告と現在シールドを照合する **リアルタイム被ダメージ貫通予測（`完封!` / `貫通 -X HP` / `致死`）** に加え、手札の攻撃カードをホバー／フォーカスすると敵 HP バー上へ減少予定幅・残シールド・`撃破!` バッジを重ねる **敵 HP 減少ホバープレビュー** を搭載
   - レリック・初期換装カード・戦闘中状態異常（筋力・弱体・毒・結界維持・神話的威圧）の **即時ホバーツールチップ**
   - 残エナジー時の **ターン終了 2 段階誤操作ガード**、折りたたみ式 **直近戦闘ログ**、山札/捨て札/使い捨て確認モーダル、デッキ上限 18 枚＆入替 UI
 - **Camp Rune Fusion & Scenario-Specific Mythos Relics（ルーン融合＆シナリオ固有レリック全 9 種）**
@@ -67,9 +68,10 @@
 - **Motion-Comic Grand Opening, Scenario Openings & Inter-Stage NPCs（モーションコミック OP・ED＆NPC 会話）**
   - 初回起動時に **3 カット連続の高精細ピクセル調ダークファンタジーイラスト**（嵐のミスカトニック外観→5 通の急報とルーンカード→暖炉と探索者名簿）を GSAP カメラワーク（ズーム・パン・稲妻フラッシュ・画面揺れ）＋前面透過 Canvas パーティクル＋タイプライター字幕＋SE 同期で再生し、そのまま探索者名簿へ署名可能
   - 全 5 シナリオそれぞれに専用の高精細 16:9 場所イラストを備え、オープニング・15F エンディング（明晰/揺らぎ/狂気のムード別カラーグレーディング）・リプレイ・ステージ間 NPC 10 名の会話シーンへ統合
-- **GSAP + Canvas Cinematics & Pure-JS 8-bit Audio（演出＆純粋 JS サウンド）**
-  - GSAP 4 段階タイムライン＋HTML5 Canvas（触手・収束パーティクル・稲妻・衝撃波）＋ Web Audio 雷鳴/咆哮 SE によるボス登場演出＆スローモーション崩壊フィニッシュ
-  - 外部音声ファイル不要の **Web Audio API 8-bit ループ BGM（タイトル・通常戦・ボス戦の 3 曲自動切替）**＋ヘッダーの **BGM / SE 個別ミュート**
+- **Tone.js 6-Track Gothic BGM, SAN-Reactive Audio & Settings Modal（Tone.js ゴシック BGM・SAN 連動音響・設定モーダル）**
+  - 外部音声ファイル不要の **Tone.js 4 声部ゴシックシンセ BGM（タイトル・キャンプ・通常戦・中ボス・15F 最終ボス・勝利の 6 曲・64 ステップ構成・大聖堂リバーブ＆ディレイ・遅延ロード分割）**
+  - **SAN 値（明晰 / 揺らぎ / 狂気）** に連動して BGM のローパスフィルタ・リバーブ深度・デチューン・不穏なビブラートがリアルタイムに変化
+  - ヘッダーの **設定（⚙）モーダル** から BGM/SE 個別音量スライダー（0〜100%）、演出速度（標準 / 高速）、演出軽減モード（画面揺れ・フラッシュ無効）、チュートリアル再表示をいつでも調整可能
 - **SAN Branches, 14 Titles & Bilingual UI（SAN 値分岐・全 14 称号・日英対応）**
   - 禁断 SAN 消費カード＆SAN 分岐ガイドモーダル、全 55 枚カード図鑑（`+` 強化プレビュー付き）、全 14 種の称号・実績、戦績＆ダメージソース分析、途中セーブ再開、リザルトスコア評価
 
@@ -79,15 +81,15 @@
 
 ```text
 src/
-├── audio/            # Pure JS Web Audio API 8-bit BGM sequencer (3 tracks) & SFX synthesizer
-├── components/       # Presentational React UI (BattleScreen, TutorialOverlay, HoverTooltip, MyPageModal, BossIntroCanvas, etc.)
-├── data/             # Immutable game data (5 classes, 55 cards, 5 scenarios, 15 unique bosses, 9 relics, events, 14 titles, 8x8 SVG icons)
+├── audio/            # Tone.js 6-track SAN-reactive gothic BGM synthesizer & Web Audio API SFX engine
+├── components/       # Presentational React UI (BattleScreen, SettingsModal, TutorialOverlay, HoverTooltip, MyPageModal, BossIntroCanvas, etc.)
+├── data/             # Immutable game data (5 classes, 55 cards, 5 scenarios, 15 unique bosses, 10 relics, events, 14 titles, 8x8 SVG icons)
 │   └── sprites/      # Category-split pixel matrices (5 heroes 16x16, enemies 12x12, 15 bosses 20x20, 10 NPCs 16x16, props)
-├── engine/           # Pure JS core (combat, battleUx, ascension, sanity, relics, deck, run, ending, progression, tutorial, intro, stats, rng)
+├── engine/           # Pure JS core (combat, battleUx, settings, ascension, sanity, relics, deck, run, ending, progression, tutorial, intro, stats, rng)
 ├── hooks/            # Stateful orchestration hooks (useGameRun, useBattleCinematics, useModals)
 ├── i18n/             # Full JP / EN localization dictionaries with automated coverage tests
 └── styles/           # Design tokens + modular role-based stylesheets (tokens, base, title, battle, cinematics, modals)
-tests/                # 47 Vitest suites / 157 tests (pure engine unit tests + Testing Library UI integration tests)
+tests/                # 48 Vitest suites / 162 tests (pure engine unit tests + Testing Library UI integration tests)
 ```
 
 ---
@@ -101,7 +103,7 @@ npm run dev
 
 ### Scripts
 - `npm run dev` — Start local Vite dev server
-- `npm test` — Run all 47 Vitest suites (157 tests)
+- `npm test` — Run all 48 Vitest suites (162 tests)
 - `npm run lint` — Run ESLint checks (0 errors / 0 warnings)
 - `npm run build` — Create production bundle in `dist/`
 
@@ -119,3 +121,4 @@ npm run dev
 - [x] **Phase J (Mobile Portrait UX, Multi-Cut NPC Cinematics & GSAP/Canvas Combat Upgrade)**: スマホ縦画面 UX 完全対応（`viewport-fit=cover`・`touch-action: manipulation`・`100dvh`＋safe-area・ツールチップのタップ開閉・3×2 深淵深度グリッド）、全 5 シナリオ 4 カット構成＆NPC スライドイン／発話モーション、15F 最終ボス 5 体の高精細背景連動登場＆スローモーション Canvas 粉砕フィニッシュ、全 5 クラス固有 GSAP＋60fps Canvas 必殺技カットイン演出
 - [x] **Phase K (High-Depth Madness Loss & Lv5 Truth Endgame Rewards)**: 深淵深度 Lv3〜Lv5 での戦闘中 SAN 0 発狂ロスト（専用リザルト・致死 SAN カード警告・イベント下限 1）、および Lv5 真実到達の特別報酬 3 点セット（初期持ち込みレリック 2 枠解放・特別レリック『ネクロノミコン原典』追加・クラス Rank 6 上限解放＆初期カード 1 枚最初から `+` 強化）
 - [x] **Phase L (Public Release Polish, Floor/Choice Animations & Save Transfer)**: OGP 画像・ドット絵 Favicon・リザルト戦績ワンクリックコピー、GSAP フロア昇降トランジション演出（石段＆アバター歩行）、報酬・キャンプ・融合・イベント選択フィードバックトースト＆手札スタッガードロー演出、マイページからのセーブデータ書き出し／読み込み＆バンドル分割軽量化
+- [x] **Phase M (Tone.js Gothic BGM, SAN-Reactive Audio, Settings Modal & Battle Hover UX)**: 全 5 シナリオ Cut 2 専用イラスト完備（計 13 枚 WebP）、Tone.js 6 曲 4 声部ゴシックシンセ BGM エンジン（遅延ロード分割）、SAN 値（明晰 / 揺らぎ / 狂気）連動の動的オーディオ変調、設定（⚙）モーダル（BGM/SE 音量スライダー・高速演出・演出軽減モード・チュートリアル再表示）、バトル中の手札ホバー敵 HP 減少＆撃破プレビュー

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import BattleScreen from '../src/components/BattleScreen.jsx';
 import { STAGES } from '../src/data/stages.js';
 import {
+  calculateEnemyHpPreview,
   calculateIncomingDamageForecast,
   hasPlayableCardInHand,
   summarizeBattleEvents,
@@ -157,5 +158,112 @@ describe('Battle UX pack (damage forecast, status tooltips, end-turn guard, batt
     expect(dreadBadge).toBeInTheDocument();
     fireEvent.mouseEnter(dreadBadge);
     expect(screen.getByRole('tooltip')).toHaveTextContent('神話生物の威圧');
+  });
+
+  it('calculates enemy HP preview accurately across standard, block, multi-hit, lethal, and skill cards', () => {
+    const player = { strength: 2, weak: 0, block: 6 };
+    const enemy = { hp: 20, maxHp: 26, block: 5 };
+
+    // strike (base 6) + strength 2 = 8 total -> 5 blocked, 3 HP damage, projected 17
+    const strikePreview = calculateEnemyHpPreview(createCardInstance('strike'), player, enemy);
+    expect(strikePreview).toMatchObject({
+      totalDamage: 8,
+      blocked: 5,
+      remainingBlock: 0,
+      hpDamage: 3,
+      projectedHp: 17,
+      isLethal: false,
+    });
+
+    // Multi-hit card: silver_barrage (5 dmg x 3) + 2 STR = 7 x 3 = 21 total -> 5 blocked, 16 HP dmg
+    const multiPreview = calculateEnemyHpPreview(createCardInstance('silver_barrage'), player, enemy);
+    expect(multiPreview).toMatchObject({
+      perHit: 7,
+      hits: 3,
+      totalDamage: 21,
+      blocked: 5,
+      hpDamage: 16,
+      projectedHp: 4,
+      isLethal: false,
+    });
+
+    // Lethal kill against low-HP enemy
+    const lethalPreview = calculateEnemyHpPreview(
+      createCardInstance('strike'),
+      { strength: 2, weak: 0, block: 0 },
+      { hp: 8, maxHp: 26, block: 0 }
+    );
+    expect(lethalPreview).toMatchObject({
+      hpDamage: 8,
+      projectedHp: 0,
+      isLethal: true,
+    });
+
+    // Non-attack card returns null
+    expect(calculateEnemyHpPreview(createCardInstance('guard'), player, enemy)).toBeNull();
+  });
+
+  it('shows enemy HP decrease preview bar, lethal badge, and block reduction on card hover', () => {
+    const battle = makeMockBattle({ playerBlock: 0, playerEnergy: 3 });
+    // player strength=2, weak=1 -> strike(6): floor((6 + 2) * 0.75) = 6 damage
+    const { rerender } = render(
+      <BattleScreen
+        lang="ja"
+        floor={2}
+        stage={STAGES[0]}
+        battle={battle}
+        animState={IDLE_ANIM}
+        onPlayCard={vi.fn()}
+        onEndTurn={vi.fn()}
+      />
+    );
+
+    const strikeCard = screen.getByRole('button', { name: /ストライク/ });
+    expect(screen.queryByTestId('enemy-hp-preview-chip')).not.toBeInTheDocument();
+
+    fireEvent.mouseEnter(strikeCard);
+    expect(screen.getByTestId('enemy-hp-preview-bar')).toBeInTheDocument();
+    expect(screen.getByTestId('enemy-hp-preview-chip')).toHaveTextContent('予測 -6 HP');
+    expect(screen.getByText('26 → 20 / 26')).toBeInTheDocument();
+
+    fireEvent.mouseLeave(strikeCard);
+    expect(screen.queryByTestId('enemy-hp-preview-chip')).not.toBeInTheDocument();
+    expect(screen.getByText('26 / 26')).toBeInTheDocument();
+
+    // Lethal preview when enemy HP <= card damage
+    const lethalBattle = makeMockBattle({ playerBlock: 0, playerEnergy: 3 });
+    lethalBattle.enemy.hp = 6;
+    rerender(
+      <BattleScreen
+        lang="ja"
+        floor={2}
+        stage={STAGES[0]}
+        battle={lethalBattle}
+        animState={IDLE_ANIM}
+        onPlayCard={vi.fn()}
+        onEndTurn={vi.fn()}
+      />
+    );
+    fireEvent.mouseEnter(screen.getByRole('button', { name: /ストライク/ }));
+    expect(screen.getByTestId('enemy-hp-preview-chip')).toHaveTextContent('撃破! (-6 HP)');
+    expect(screen.getByText('6 → 0 / 26')).toBeInTheDocument();
+
+    // Fully absorbed by enemy block -> shows block reduction & シールド -6
+    const blockedBattle = makeMockBattle({ playerBlock: 0, playerEnergy: 3 });
+    blockedBattle.enemy.block = 10;
+    rerender(
+      <BattleScreen
+        lang="ja"
+        floor={2}
+        stage={STAGES[0]}
+        battle={blockedBattle}
+        animState={IDLE_ANIM}
+        onPlayCard={vi.fn()}
+        onEndTurn={vi.fn()}
+      />
+    );
+    fireEvent.mouseEnter(screen.getByRole('button', { name: /ストライク/ }));
+    expect(screen.getByTestId('enemy-hp-preview-chip')).toHaveTextContent('シールド -6');
+    expect(screen.getByText('10→4')).toBeInTheDocument();
   });
 });
