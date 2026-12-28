@@ -83,6 +83,9 @@ export default function PileModal({
         {pileType === 'draw' && (
           <p className="pile-note">{t(lang, 'pileModal.drawOrderNote')}</p>
         )}
+        {pileType === 'exhaust' && (
+          <p className="pile-note">{t(lang, 'pileModal.exhaustNote')}</p>
+        )}
 
         {cardsToShow.length === 0 ? (
           <p className="empty-note">{t(lang, 'pileModal.empty')}</p>

@@ -654,6 +654,7 @@ export const en = {
     tabDiscard: 'Discard ({count})',
     tabExhaust: 'Exhaust ({count})',
     drawOrderNote: '* Sorted by card ID so upcoming draw order remains hidden.',
+    exhaustNote: '* One-time cards used in this battle (non-Ultimate cards return in the next battle).',
     empty: 'No cards in this pile.',
   },
   analytics: {

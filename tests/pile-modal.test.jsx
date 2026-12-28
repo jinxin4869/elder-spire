@@ -101,8 +101,8 @@ describe('Battle PileModal (Draw / Discard / Exhaust viewer)', () => {
     expect(screen.getByText('ヘビースラッシュ')).toBeInTheDocument();
 
     // Switch to Exhaust tab
-    fireEvent.click(screen.getByRole('tab', { name: '廃棄 (1)' }));
-    expect(screen.getByText('廃棄札の内容（1枚）')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: '使い捨て (1)' }));
+    expect(screen.getByText('使い捨て札の内容（1枚）')).toBeInTheDocument();
     expect(screen.getByText('鎮静の霊薬')).toBeInTheDocument();
 
     // Close modal

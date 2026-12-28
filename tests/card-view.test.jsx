@@ -21,12 +21,12 @@ describe('CardView UI & keyword highlighting', () => {
   });
 
   it('tokenizes Japanese and English gameplay keywords with semantic tones', () => {
-    const jaTokens = tokenizeCardDescription('HPを8回復しシールド5。（廃棄）');
+    const jaTokens = tokenizeCardDescription('HPを8回復しシールド5。（使い捨て）');
     expect(jaTokens.filter((s) => s.tone)).toEqual([
       { text: 'HP', tone: 'heal' },
       { text: '回復', tone: 'heal' },
       { text: 'シールド', tone: 'block' },
-      { text: '廃棄', tone: 'exhaust' },
+      { text: '使い捨て', tone: 'exhaust' },
     ]);
 
     const enTokens = tokenizeCardDescription('Deal 16 damage. Apply 3 Poison and 2 Weak.');
