@@ -16,6 +16,7 @@ function readInitialSfxMuted() {
 
 let audioCtx = null;
 let muted = readInitialSfxMuted();
+let sfxVolume = 0.8;
 
 function getAudioContext() {
   if (muted) return null;
@@ -45,7 +46,8 @@ function playTone(freq, duration, type = 'square', volume = 0.08, delay = 0, sli
     osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + duration);
   }
 
-  gain.gain.setValueAtTime(volume, now);
+  const scaledVol = Math.max(0.0001, volume * sfxVolume);
+  gain.gain.setValueAtTime(scaledVol, now);
   gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
   osc.connect(gain);
@@ -77,7 +79,8 @@ function playNoiseBurst(duration, volume = 0.08, delay = 0, cutoffHz = 900) {
   filter.frequency.exponentialRampToValueAtTime(120, now + duration);
 
   const gain = ctx.createGain();
-  gain.gain.setValueAtTime(volume, now);
+  const scaledVol = Math.max(0.0001, volume * sfxVolume);
+  gain.gain.setValueAtTime(scaledVol, now);
   gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
   src.connect(filter);
@@ -101,6 +104,16 @@ export function setMuted(value) {
 
 export function isMuted() {
   return muted;
+}
+
+export function getSfxVolume() {
+  return Math.round(sfxVolume * 100);
+}
+
+export function setSfxVolume(percent = 80) {
+  const clamped = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)));
+  sfxVolume = clamped / 100;
+  return clamped;
 }
 
 export const sfx = {

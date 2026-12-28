@@ -1206,6 +1206,79 @@
   color: #fb7185;
 }
 
+/* Settings Modal & Accessibility Motion Overrides */
+.settings-modal {
+  max-width: 520px;
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settings-row {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  background: rgba(10, 18, 24, 0.82);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-row-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.settings-inline-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-val {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--gold);
+  min-width: 38px;
+  text-align: right;
+}
+
+.settings-slider {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.settings-desc {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.app-shell.is-reduced-motion .arena-shake,
+.app-shell.is-reduced-motion .anim-idle,
+.app-shell.is-reduced-motion .anim-float,
+.app-shell.is-reduced-motion .hand-card-slot {
+  animation: none !important;
+}
+
+.app-shell.is-reduced-motion .boss-intro-flash,
+.app-shell.is-reduced-motion .finisher-hitstop-flash,
+.app-shell.is-reduced-motion .ultimate-cutin-flash,
+.app-shell.is-reduced-motion .motion-flash-layer {
+  display: none !important;
+}
+
+.app-shell.is-fast-anim .hand-card-slot {
+  animation-duration: 0.12s;
+}
+
 .loadout-choice-row {
   display: flex;
   flex-wrap: wrap;
