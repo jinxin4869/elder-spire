@@ -201,6 +201,16 @@ export const ja = {
     skill: 'スキル',
     ultimate: '必殺',
   },
+  cardRarities: {
+    starter: '基本',
+    common: '通常',
+    rare: 'レア',
+    ultimate: '必殺',
+  },
+  cardBadges: {
+    rare: 'レア',
+    fused: '★融合',
+  },
   cards: {
     strike: { name: 'ストライク', desc: '{damage}ダメージを与える。' },
     guard: { name: 'ガード', desc: 'シールドを{block}得る。' },

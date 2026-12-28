@@ -736,6 +736,19 @@
     0 4px 0 rgba(0, 0, 0, 0.6);
 }
 
+.card-rarity-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 5px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #bae6fd;
+  background: rgba(14, 65, 99, 0.55);
+  border: 1px solid rgba(56, 189, 248, 0.7);
+  line-height: 1.2;
+}
+
 .card-rarity-pip {
   width: 7px;
   height: 7px;
@@ -978,10 +991,14 @@
 }
 
 .card-fused-tag {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
-  color: var(--gold);
-  margin-left: 2px;
+  color: #fef08a;
+  background: rgba(109, 40, 217, 0.52);
+  border: 1px solid #f6c453;
+  padding: 1px 5px;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .card-fusion-bonus {

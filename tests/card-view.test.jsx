@@ -91,4 +91,30 @@ describe('CardView UI & keyword highlighting', () => {
     );
     expect(container.querySelector('.card-desc')).toHaveTextContent('シールド14、HP9・SAN+22回復。（使い捨て）');
   });
+
+  it('clearly distinguishes Rare cards from Fused cards with explicit text badges (#163)', () => {
+    const { container, rerender } = render(
+      <CardView cardInstance={createCardInstance('abyssal_flame', false)} lang="ja" />
+    );
+    expect(container.querySelector('.card-rarity-badge')).toHaveTextContent('レア');
+    expect(container.querySelector('.card-fused-tag')).toBeNull();
+
+    rerender(
+      <CardView
+        cardInstance={{ ...createCardInstance('strike', false), fused: true }}
+        lang="ja"
+      />
+    );
+    expect(container.querySelector('.card-rarity-badge')).toBeNull();
+    expect(container.querySelector('.card-fused-tag')).toHaveTextContent('★融合');
+
+    rerender(
+      <CardView
+        cardInstance={{ ...createCardInstance('abyssal_flame', false), fused: true }}
+        lang="en"
+      />
+    );
+    expect(container.querySelector('.card-rarity-badge')).toHaveTextContent('RARE');
+    expect(container.querySelector('.card-fused-tag')).toHaveTextContent('★ FUSED');
+  });
 });
