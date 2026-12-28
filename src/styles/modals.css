@@ -1228,10 +1228,21 @@
 
 .settings-row-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 8px 10px;
   font-size: 13px;
+}
+
+.settings-row-head strong {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .settings-row-head .btn-ghost {
+    white-space: nowrap;
+  }
 }
 
 .settings-inline-controls {

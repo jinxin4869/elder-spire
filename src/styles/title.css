@@ -30,6 +30,9 @@
   margin: 8px 0 10px;
   color: var(--gold);
   font-size: 15px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .game-prologue {
@@ -100,6 +103,22 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 12px;
+}
+
+@media (min-width: 960px) {
+  .class-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .class-grid .class-card {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .class-grid .class-name {
+    font-size: 16px;
+  }
 }
 
 .class-card {
