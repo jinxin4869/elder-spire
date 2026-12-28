@@ -13,6 +13,9 @@ export default defineConfig({
           if (id.includes('node_modules/gsap')) {
             return 'vendor-gsap';
           }
+          if (id.includes('node_modules/tone')) {
+            return 'vendor-tone';
+          }
           if (id.includes('/src/i18n/ja.js')) {
             return 'i18n-ja';
           }

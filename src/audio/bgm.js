@@ -1,110 +1,14 @@
 /**
- * Pure-JavaScript Web Audio API 8-bit chiptune BGM synthesizer.
- * Generates 3 looping Cthulhu-themed tracks (title, battle, boss) with zero audio assets.
- * Respects browser Autoplay policies (unlocks on first user gesture) and pauses in hidden tabs.
+ * Tone.js-powered Gothic Lovecraftian BGM synthesizer (lazy-loaded on first user gesture).
+ * Synthesizes 6 looping 64-step 4-voice tracks (title, camp, battle, boss, final_boss, victory)
+ * with cathedral reverb, feedback delay, FM pipe organ, celesta, strings, and 8-bit drums.
+ * Respects browser Autoplay policies, pauses in hidden tabs, and degrades safely in jsdom/SSR.
  */
 
+import { BGM_TRACKS } from './bgmTracks.js';
+
+export { BGM_TRACKS };
 export const BGM_STORAGE_KEY = 'elder_spire_bgm_muted_v1';
-
-// Note frequencies in Hz (0 = rest)
-const N = {
-  _: 0,
-  A2: 110.0,
-  Bb2: 116.54,
-  B2: 123.47,
-  C3: 130.81,
-  Cs3: 138.59,
-  D3: 146.83,
-  Eb3: 155.56,
-  E3: 164.81,
-  F3: 174.61,
-  Fs3: 185.0,
-  G3: 196.0,
-  Ab3: 207.65,
-  A3: 220.0,
-  Bb3: 233.08,
-  B3: 246.94,
-  C4: 261.63,
-  Cs4: 277.18,
-  D4: 293.66,
-  Eb4: 311.13,
-  E4: 329.63,
-  F4: 349.23,
-  Fs4: 369.99,
-  G4: 392.0,
-  Ab4: 415.3,
-  A4: 440.0,
-  Bb4: 466.16,
-  C5: 523.25,
-  Cs5: 554.37,
-  D5: 587.33,
-};
-
-export const BGM_TRACKS = {
-  title: {
-    id: 'title',
-    stepMs: 280,
-    leadWave: 'triangle',
-    bassWave: 'sine',
-    leadVol: 0.032,
-    bassVol: 0.038,
-    // D Phrygian nocturnal coastal motif
-    lead: [
-      N.D4, N._, N.Eb4, N.F4, N.A4, N._, N.G4, N.F4,
-      N.Eb4, N._, N.D4, N.C4, N.D4, N._, N._, N._,
-      N.A4, N._, N.Bb4, N.A4, N.G4, N._, N.F4, N.Eb4,
-      N.D4, N.F4, N.Eb4, N.C4, N.D4, N._, N._, N._,
-    ],
-    bass: [
-      N.D3, N._, N._, N._, N.D3, N._, N.A2, N._,
-      N.Eb3, N._, N._, N._, N.C3, N._, N.D3, N._,
-      N.F3, N._, N._, N._, N.G3, N._, N.Eb3, N._,
-      N.D3, N._, N.A2, N._, N.D3, N._, N._, N._,
-    ],
-  },
-  battle: {
-    id: 'battle',
-    stepMs: 185,
-    leadWave: 'square',
-    bassWave: 'triangle',
-    leadVol: 0.022,
-    bassVol: 0.036,
-    // D Minor driving dungeon pulse
-    lead: [
-      N.D4, N.F4, N.A4, N.F4, N.G4, N._, N.F4, N.E4,
-      N.D4, N.C4, N.D4, N.F4, N.E4, N._, N.C4, N._,
-      N.D4, N.F4, N.A4, N.C5, N.Bb4, N._, N.A4, N.G4,
-      N.A4, N.G4, N.F4, N.E4, N.D4, N._, N._, N._,
-    ],
-    bass: [
-      N.D3, N.D3, N.A2, N.D3, N.G3, N.G3, N.F3, N.E3,
-      N.D3, N.D3, N.C3, N.C3, N.A2, N.A2, N.C3, N.A2,
-      N.D3, N.D3, N.F3, N.F3, N.G3, N.G3, N.E3, N.G3,
-      N.A2, N.A2, N.C3, N.E3, N.D3, N._, N.A2, N._,
-    ],
-  },
-  boss: {
-    id: 'boss',
-    stepMs: 145,
-    leadWave: 'sawtooth',
-    bassWave: 'square',
-    leadVol: 0.02,
-    bassVol: 0.028,
-    // C# Phrygian / diminished urgent boss confrontation
-    lead: [
-      N.Cs4, N.D4, N.F4, N.Ab4, N.G4, N.F4, N.D4, N.Cs4,
-      N.Cs4, N.G4, N.Ab4, N.Cs5, N.Bb4, N.Ab4, N.G4, N._,
-      N.D4, N.F4, N.Ab4, N.D5, N.Cs5, N.Bb4, N.Ab4, N.F4,
-      N.G4, N.F4, N.D4, N.Cs4, N.Ab3, N.Cs4, N._, N._,
-    ],
-    bass: [
-      N.Cs3, N.Cs3, N.G3, N.Cs3, N.D3, N.D3, N.Ab3, N.D3,
-      N.Cs3, N.Cs3, N.G3, N.Cs3, N.Eb3, N.Eb3, N.G3, N.Eb3,
-      N.D3, N.D3, N.Ab3, N.D3, N.Cs3, N.Cs3, N.G3, N.Cs3,
-      N.B2, N.B2, N.Cs3, N.Cs3, N.G3, N.Cs3, N.Cs3, N._,
-    ],
-  },
-};
 
 function readInitialMuted() {
   if (typeof window === 'undefined') return false;
@@ -115,92 +19,271 @@ function readInitialMuted() {
   }
 }
 
-let bgmCtx = null;
 let bgmMuted = readInitialMuted();
+let bgmVolume = 0.75; // 0..1 linear gain (hooked to Settings in #145)
 let currentTrackId = null;
-let stepIndex = 0;
-let timerId = null;
 let unlocked = false;
+let enginePromise = null;
+let engine = null;
+let activeSequence = null;
+let visibilityBound = false;
 
-function getAudioContext() {
-  if (typeof window === 'undefined') return null;
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  if (!Ctx) return null;
-  if (!bgmCtx) {
-    bgmCtx = new Ctx();
-  }
-  if (bgmCtx.state === 'suspended') {
-    bgmCtx.resume().catch(() => {});
-  }
-  return bgmCtx;
+function hasWebAudio() {
+  if (typeof window === 'undefined') return false;
+  return Boolean(window.AudioContext || window.webkitAudioContext);
 }
 
-function playStepNote(ctx, freq, durationSec, wave, volume) {
-  if (!freq || freq <= 0) return;
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const filter = ctx.createBiquadFilter();
-  const gain = ctx.createGain();
+async function loadToneEngine() {
+  if (engine) return engine;
+  if (!hasWebAudio()) return null;
+  if (enginePromise) return enginePromise;
 
-  osc.type = wave;
-  osc.frequency.setValueAtTime(freq, now);
+  enginePromise = import('tone')
+    .then(async (Tone) => {
+      const masterGain = new Tone.Gain(bgmMuted ? 0 : bgmVolume).toDestination();
+      const masterFilter = new Tone.Filter({
+        type: 'lowpass',
+        frequency: 9500,
+        Q: 0.7,
+      }).connect(masterGain);
 
-  filter.type = 'lowpass';
-  filter.frequency.setValueAtTime(wave === 'sawtooth' ? 1400 : 2200, now);
+      const reverb = new Tone.Reverb({ decay: 3.1, preDelay: 0.02, wet: 0.36 }).connect(
+        masterFilter
+      );
+      const delay = new Tone.FeedbackDelay({
+        delayTime: '8n.',
+        feedback: 0.22,
+        wet: 0.18,
+      }).connect(reverb);
 
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(volume, now + 0.012);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+      // Lead voices
+      const organ = new Tone.FMSynth({
+        harmonicity: 2,
+        modulationIndex: 4.2,
+        oscillator: { type: 'triangle' },
+        modulation: { type: 'sine' },
+        envelope: { attack: 0.03, decay: 0.22, sustain: 0.65, release: 0.6 },
+        volume: -14,
+      }).connect(delay);
 
-  osc.connect(filter);
-  filter.connect(gain);
-  gain.connect(ctx.destination);
+      const celesta = new Tone.FMSynth({
+        harmonicity: 3.5,
+        modulationIndex: 5.5,
+        oscillator: { type: 'sine' },
+        modulation: { type: 'triangle' },
+        envelope: { attack: 0.008, decay: 0.45, sustain: 0.15, release: 0.9 },
+        volume: -15,
+      }).connect(delay);
 
-  osc.start(now);
-  osc.stop(now + durationSec + 0.01);
+      const chiptune = new Tone.Synth({
+        oscillator: { type: 'square' },
+        envelope: { attack: 0.008, decay: 0.12, sustain: 0.4, release: 0.18 },
+        volume: -19,
+      }).connect(delay);
+
+      const brass = new Tone.MonoSynth({
+        oscillator: { type: 'sawtooth' },
+        filter: { Q: 2, type: 'lowpass', rolloff: -24 },
+        envelope: { attack: 0.015, decay: 0.16, sustain: 0.55, release: 0.25 },
+        filterEnvelope: {
+          attack: 0.02,
+          decay: 0.18,
+          sustain: 0.45,
+          release: 0.25,
+          baseFrequency: 340,
+          octaves: 3,
+        },
+        volume: -17,
+      }).connect(delay);
+
+      // Harmony / Pad voices
+      const strings = new Tone.PolySynth(Tone.Synth, {
+        oscillator: { type: 'triangle' },
+        envelope: { attack: 0.16, decay: 0.3, sustain: 0.65, release: 1.1 },
+        volume: -20,
+      }).connect(reverb);
+
+      const arp = new Tone.Synth({
+        oscillator: { type: 'triangle' },
+        envelope: { attack: 0.005, decay: 0.1, sustain: 0.15, release: 0.12 },
+        volume: -21,
+      }).connect(reverb);
+
+      // Deep gothic synth bass
+      const bass = new Tone.MonoSynth({
+        oscillator: { type: 'sawtooth' },
+        filter: { Q: 1.4, type: 'lowpass', rolloff: -12 },
+        envelope: { attack: 0.01, decay: 0.2, sustain: 0.6, release: 0.32 },
+        filterEnvelope: {
+          attack: 0.01,
+          decay: 0.15,
+          sustain: 0.3,
+          release: 0.25,
+          baseFrequency: 140,
+          octaves: 2.2,
+        },
+        volume: -16,
+      }).connect(masterFilter);
+
+      // 8-bit / orchestral percussion
+      const kick = new Tone.MembraneSynth({
+        pitchDecay: 0.045,
+        octaves: 4.5,
+        envelope: { attack: 0.002, decay: 0.22, sustain: 0, release: 0.25 },
+        volume: -15,
+      }).connect(masterFilter);
+
+      const snare = new Tone.NoiseSynth({
+        noise: { type: 'white' },
+        envelope: { attack: 0.002, decay: 0.11, sustain: 0, release: 0.08 },
+        volume: -23,
+      }).connect(reverb);
+
+      const hat = new Tone.NoiseSynth({
+        noise: { type: 'pink' },
+        envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.03 },
+        volume: -29,
+      }).connect(masterFilter);
+
+      const bell = new Tone.MetalSynth({
+        frequency: 260,
+        envelope: { attack: 0.004, decay: 0.9, release: 0.8 },
+        harmonicity: 5.1,
+        modulationIndex: 18,
+        resonance: 1800,
+        octaves: 1.2,
+        volume: -26,
+      }).connect(reverb);
+
+      engine = {
+        Tone,
+        masterGain,
+        masterFilter,
+        reverb,
+        delay,
+        leads: { organ, celesta, chiptune, brass },
+        pads: { strings, arp },
+        bass,
+        perc: { kick, snare, hat, bell },
+      };
+
+      bindVisibilityHandler();
+      return engine;
+    })
+    .catch(() => {
+      enginePromise = null;
+      return null;
+    });
+
+  return enginePromise;
 }
 
-function stopLoop() {
-  if (timerId !== null) {
-    clearInterval(timerId);
-    timerId = null;
+function bindVisibilityHandler() {
+  if (visibilityBound || typeof document === 'undefined') return;
+  visibilityBound = true;
+  document.addEventListener('visibilitychange', () => {
+    if (!engine) return;
+    const transport = engine.Tone.getTransport();
+    if (document.hidden) {
+      transport.pause();
+    } else if (!bgmMuted && unlocked && currentTrackId) {
+      transport.start();
+    }
+  });
+}
+
+function stopActiveSequence() {
+  if (activeSequence) {
+    activeSequence.stop();
+    activeSequence.dispose();
+    activeSequence = null;
+  }
+  if (engine) {
+    engine.Tone.getTransport().stop();
   }
 }
 
-function startLoop() {
-  stopLoop();
-  if (bgmMuted || !unlocked || !currentTrackId) return;
+async function startTrackPlayback(trackId) {
+  if (bgmMuted || !unlocked || !trackId) return;
   if (typeof document !== 'undefined' && document.hidden) return;
 
-  const track = BGM_TRACKS[currentTrackId];
+  const track = BGM_TRACKS[trackId];
   if (!track) return;
 
-  const ctx = getAudioContext();
-  if (!ctx) return;
+  const eng = await loadToneEngine();
+  if (!eng || bgmMuted || currentTrackId !== trackId) return;
 
-  const tick = () => {
-    if (bgmMuted || !currentTrackId) {
-      stopLoop();
-      return;
-    }
-    if (typeof document !== 'undefined' && document.hidden) return;
-    const active = BGM_TRACKS[currentTrackId];
-    if (!active) return;
+  try {
+    await eng.Tone.start();
+  } catch {
+    return;
+  }
 
-    const idx = stepIndex % active.lead.length;
-    const durSec = (active.stepMs / 1000) * 0.88;
-    playStepNote(ctx, active.lead[idx], durSec, active.leadWave, active.leadVol);
-    playStepNote(ctx, active.bass[idx], durSec, active.bassWave, active.bassVol);
-    stepIndex = (stepIndex + 1) % active.lead.length;
-  };
+  stopActiveSequence();
+  eng.masterGain.gain.rampTo(bgmMuted ? 0 : bgmVolume, 0.08);
+  eng.reverb.wet.value = track.reverbWet ?? 0.35;
+  eng.delay.wet.value = track.delayWet ?? 0.18;
 
-  tick();
-  timerId = setInterval(tick, track.stepMs);
+  const transport = eng.Tone.getTransport();
+  transport.bpm.value = track.bpm || 110;
+
+  const leadSynth = eng.leads[track.leadVoice] || eng.leads.organ;
+  const isChordPad = track.padVoice === 'strings';
+  const stepIndices = Array.from({ length: track.lead.length }, (_, i) => i);
+
+  activeSequence = new eng.Tone.Sequence(
+    (time, idx) => {
+      if (bgmMuted || (typeof document !== 'undefined' && document.hidden)) return;
+      const leadNote = track.lead[idx];
+      if (leadNote) {
+        leadSynth.triggerAttackRelease(leadNote, track.subdivision === '16n' ? '16n' : '8n', time);
+      }
+
+      const harm = track.harmony?.[idx];
+      if (harm) {
+        if (Array.isArray(harm) && isChordPad) {
+          eng.pads.strings.triggerAttackRelease(harm, '2n', time);
+        } else if (typeof harm === 'string') {
+          eng.pads.arp.triggerAttackRelease(harm, '16n', time);
+        }
+      }
+
+      const bassNote = track.bass?.[idx];
+      if (bassNote) {
+        eng.bass.triggerAttackRelease(bassNote, track.subdivision === '16n' ? '16n' : '4n', time);
+      }
+
+      const hit = track.perc?.[idx];
+      if (hit === 'K') {
+        eng.perc.kick.triggerAttackRelease('C1', '16n', time);
+      } else if (hit === 'S') {
+        eng.perc.snare.triggerAttackRelease('16n', time);
+      } else if (hit === 'H') {
+        eng.perc.hat.triggerAttackRelease('32n', time);
+      } else if (hit === 'B') {
+        eng.perc.bell.triggerAttackRelease('C5', '8n', time);
+      }
+    },
+    stepIndices,
+    track.subdivision || '8n'
+  );
+
+  activeSequence.loop = true;
+  activeSequence.start(0);
+  transport.start();
 }
 
 export function resolveBgmTrack(run) {
-  if (!run || run.screen === 'result') return 'title';
-  if (run.screen === 'battle' && run.battle?.enemy?.isBoss) return 'boss';
+  if (!run) return 'title';
+  if (run.screen === 'result') {
+    return run.outcome === 'victory' ? 'victory' : 'title';
+  }
+  if (run.screen === 'camp' || run.screen === 'event' || run.screen === 'reward') {
+    return 'camp';
+  }
+  if (run.screen === 'battle' && run.battle?.enemy?.isBoss) {
+    return (run.floor || 1) >= 15 ? 'final_boss' : 'boss';
+  }
   if (run.screen === 'battle') return 'battle';
   return 'title';
 }
@@ -209,7 +292,10 @@ export function isBgmMuted() {
   return bgmMuted;
 }
 
-export function setBgmMuted(value, storage = typeof window !== 'undefined' ? window.localStorage : null) {
+export function setBgmMuted(
+  value,
+  storage = typeof window !== 'undefined' ? window.localStorage : null
+) {
   bgmMuted = Boolean(value);
   if (storage) {
     try {
@@ -219,10 +305,13 @@ export function setBgmMuted(value, storage = typeof window !== 'undefined' ? win
     }
   }
   if (bgmMuted) {
-    stopLoop();
+    stopActiveSequence();
+    if (engine) {
+      engine.masterGain.gain.rampTo(0, 0.08);
+    }
   } else {
     unlocked = true;
-    startLoop();
+    startTrackPlayback(currentTrackId);
   }
   return bgmMuted;
 }
@@ -230,21 +319,20 @@ export function setBgmMuted(value, storage = typeof window !== 'undefined' ? win
 export function setBgmTrack(trackId) {
   if (trackId === currentTrackId) return;
   currentTrackId = trackId && BGM_TRACKS[trackId] ? trackId : null;
-  stepIndex = 0;
   if (!currentTrackId) {
-    stopLoop();
+    stopActiveSequence();
     return;
   }
-  startLoop();
+  startTrackPlayback(currentTrackId);
 }
 
 export function unlockBgmPlayback() {
   if (unlocked) return;
   unlocked = true;
-  startLoop();
+  startTrackPlayback(currentTrackId);
 }
 
 export function stopBgm() {
   currentTrackId = null;
-  stopLoop();
+  stopActiveSequence();
 }
