@@ -9,6 +9,8 @@ const ULTIMATE_VFX_MAP = {
   ult_eldritch_cleave: 'ult_cleave',
   ult_starfall_rite: 'ult_starfall',
   ult_elder_aegis: 'ult_aegis',
+  ult_abyssal_choir: 'ult_choir',
+  ult_grand_deduction: 'ult_deduction',
 };
 
 export function resolveCardVfx({ card, classId, events = [] }) {
@@ -31,7 +33,12 @@ export function resolveCardVfx({ card, classId, events = [] }) {
     let kind = 'slash';
     if (effects.damageFromBlock) {
       kind = 'shield_bash';
-    } else if (classId === 'occultist' || card.classPool === 'occultist') {
+    } else if (
+      classId === 'occultist' ||
+      card.classPool === 'occultist' ||
+      classId === 'heretic' ||
+      card.classPool === 'heretic'
+    ) {
       kind = 'bolt';
     }
     list.push({ id: nextId(), kind, target: 'enemy', hits: hitCount });

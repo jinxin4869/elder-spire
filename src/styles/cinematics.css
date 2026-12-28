@@ -621,6 +621,24 @@
   animation: vfx-ult-aegis-wave 0.68s ease-out forwards;
 }
 
+.vfx-ult-choir {
+  right: 10%;
+  top: 8%;
+  width: 210px;
+  height: 210px;
+  animation: vfx-ult-cleave-pop 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  filter: drop-shadow(0 0 22px #f43f5e);
+}
+
+.vfx-ult-deduction {
+  right: 12%;
+  top: 10%;
+  width: 200px;
+  height: 200px;
+  animation: vfx-ult-cleave-pop 0.64s ease-out forwards;
+  filter: drop-shadow(0 0 20px #38bdf8);
+}
+
 @keyframes vfx-ult-cleave-pop {
   0% {
     opacity: 0;

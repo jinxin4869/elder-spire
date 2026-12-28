@@ -20,12 +20,22 @@ export const CLASS_SWAP_OPTIONS = {
     replaceTarget: 'elder_ward',
     choices: ['shield_bash', 'iron_resolve', 'sigil_hammer'],
   },
+  heretic: {
+    replaceTarget: 'crimson_rite',
+    choices: ['blood_offering', 'abyssal_prayer', 'sanity_siphon'],
+  },
+  detective: {
+    replaceTarget: 'revolver_shot',
+    choices: ['quick_clue', 'expose_weakness', 'flash_deduction'],
+  },
 };
 
 export const CLASS_RANK_BONUSES = {
   warrior: { rank2Hp: 4, rank4Hp: 4, rank4Awakening: 15 },
   occultist: { rank2Hp: 4, rank4Hp: 4, rank4Awakening: 20 },
   warden: { rank2Hp: 6, rank4Hp: 6, rank4Awakening: 15 },
+  heretic: { rank2Hp: 4, rank4Hp: 4, rank4Awakening: 20 },
+  detective: { rank2Hp: 4, rank4Hp: 5, rank4Awakening: 15 },
 };
 
 /**

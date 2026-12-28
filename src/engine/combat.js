@@ -319,6 +319,9 @@ export function playCard(battle, cardUid, runStats, rng = Math.random) {
     nextPlayer.sanity = consumeSanity(nextPlayer.sanity, effects.sanCost);
     events.push({ type: 'player_san_loss', amount: effects.sanCost });
   }
+  if (effects.sanRestore) {
+    nextPlayer.sanity = restoreSanity(nextPlayer.sanity, effects.sanRestore);
+  }
   if (effects.awakening) {
     const effectGain = computeCardEffectAwakeningGain(effects.awakening, nextEnemy.isBoss);
     nextPlayer.awakening = Math.min(AWAKENING_MAX, nextPlayer.awakening + effectGain);

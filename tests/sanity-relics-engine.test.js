@@ -116,7 +116,13 @@ describe('modular sprite registry', () => {
       Object.keys(NPC_SPRITES).length;
 
     expect(Object.keys(SPRITES)).toHaveLength(totalSubEntries);
-    expect(Object.keys(HERO_SPRITES)).toEqual(['warrior', 'occultist', 'warden']);
+    expect(Object.keys(HERO_SPRITES)).toEqual([
+      'warrior',
+      'occultist',
+      'warden',
+      'heretic',
+      'detective',
+    ]);
     expect(Object.keys(NPC_SPRITES)).toHaveLength(10);
     expect(Object.keys(BOSS_SPRITES)).toHaveLength(15);
     expect(Object.keys(BOSS_SPRITES)).toEqual(

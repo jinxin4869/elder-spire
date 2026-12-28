@@ -15,7 +15,7 @@ describe('Titles & achievements system', () => {
       totalClears: 5,
       maxBlockEver: 34,
       totalUltimates: 6,
-      classClears: { warrior: 2, occultist: 2, warden: 1 },
+      classClears: { warrior: 2, occultist: 2, warden: 1, heretic: 1, detective: 1 },
       discoveredCards: Array.from({ length: 26 }, (_, i) => `c${i}`),
       unlockedEndings: ['lucid_dawn', 'frayed_whisper', 'madness_ascension'],
       scenarioEndings: {
