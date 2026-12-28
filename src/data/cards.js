@@ -507,7 +507,7 @@ export const CARDS = {
     classPool: 'heretic',
     cost: 0,
     exhaust: true,
-    effects: { damage: 26, heal: 8, strength: 2 },
+    effects: { damage: 26, heal: 8, sanRestore: 15 },
   },
   ult_grand_deduction: {
     id: 'ult_grand_deduction',

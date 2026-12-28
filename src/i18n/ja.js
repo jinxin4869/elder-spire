@@ -267,7 +267,7 @@ export const ja = {
     },
     ult_abyssal_choir: {
       name: '【必殺】深淵の聖歌隊',
-      desc: '{damage}ダメージ＋HP{heal}回復＋筋力+{strength}。（使い捨て）',
+      desc: '{damage}ダメージ＋HP{heal}・SAN+{sanRestore}回復。（使い捨て）',
     },
     ult_grand_deduction: {
       name: '【必殺】大推理・真実の弾丸',

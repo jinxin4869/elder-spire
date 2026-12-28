@@ -79,6 +79,13 @@ describe('5-class expansion: Heretic Priest & Private Detective (#105)', () => {
     expect(afterVow.battle.player.block).toBe(10);
     expect(afterVow.battle.exhaustPile.some((c) => c.uid === vow.uid)).toBe(true);
 
+    const afterChoir = playCard(afterVow.battle, choir.uid, afterVow.stats, createRng(14));
+    expect(afterChoir.battle.enemy.hp).toBe(afterVow.battle.enemy.hp - 26);
+    expect(afterChoir.battle.player.hp).toBe(44); // 36 + 8
+    expect(afterChoir.battle.player.sanity).toBe(82); // 67 + 15
+    expect(afterChoir.battle.player.strength).toBe(0);
+    expect(afterChoir.battle.exhaustPile.some((c) => c.uid === choir.uid)).toBe(true);
+
     const choirVfx = resolveCardVfx({ card: resolveCard(choir), classId: 'heretic' });
     expect(choirVfx[0].kind).toBe('ult_choir');
   });
