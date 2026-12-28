@@ -39,6 +39,7 @@ export default function TitleScreen({
   onOpenCompendium,
   onOpenTitles,
   onOpenMyPage,
+  onReplayGrandIntro,
 }) {
   const [playerName, setPlayerName] = useState(() => lifetimeStats.profileName || '');
   const [selectedClass, setSelectedClass] = useState('warrior');
@@ -53,6 +54,12 @@ export default function TitleScreen({
   const maxUnlockedDepth = getMaxUnlockedAbyssDepth(lifetimeStats);
   const effectiveDepth = mode === 'daily' ? 0 : Math.min(abyssDepth, maxUnlockedDepth);
   const activeDepthMod = getAbyssDepthModifiers(effectiveDepth);
+
+  useEffect(() => {
+    if (lifetimeStats.profileName) {
+      setPlayerName(lifetimeStats.profileName);
+    }
+  }, [lifetimeStats.profileName]);
 
   useEffect(
     () => () => {
@@ -427,6 +434,16 @@ export default function TitleScreen({
             <button type="button" className="pixel-btn btn-sm icon-label" onClick={onOpenTitles}>
               <PixelIcon name="medal" size={14} />
               <span>{t(lang, 'titlesModal.openBtn')}</span>
+            </button>
+          )}
+          {onReplayGrandIntro && (
+            <button
+              type="button"
+              className="pixel-btn btn-sm btn-ghost icon-label"
+              onClick={onReplayGrandIntro}
+            >
+              <PixelIcon name="scroll" size={14} />
+              <span>{t(lang, 'grandIntro.replayShortBtn')}</span>
             </button>
           )}
         </div>

@@ -10,6 +10,7 @@ const MOOD_SKIES = {
     dunwich_horror: ['#0f0c1a', '#1d1630', '#2e2144'],
     haunter_of_the_dark: ['#070511', '#150d28', '#291038'],
     dream_quest_kadath: ['#0d122e', '#22174a', '#3d2252'],
+    miskatonic_study: ['#120c09', '#1e140e', '#2d1c12'],
   },
   lucid: ['#0d2438', '#22577a', '#f6b868'], // Clear dawn breaking
   frayed: ['#151226', '#2e2046', '#7b4f6e'], // Eerie twilight mist
@@ -345,6 +346,116 @@ function drawKadathScene(ctx, t, mood, panX) {
   ctx.fillRect(ux + 42, 68, 4, 4);
 }
 
+function drawMiskatonicStudyScene(ctx, t, panX) {
+  const ox = Math.round(panX * 0.5);
+
+  // Dark mahogany wood-paneled study walls
+  ctx.fillStyle = '#1b120c';
+  ctx.fillRect(0, 0, W, H);
+
+  // Left mahogany bookshelf with antique leather tomes
+  const bookColors = ['#7f1d1d', '#1e3a5f', '#365314', '#78350f', '#4c1d95', '#92400e'];
+  ctx.fillStyle = '#2e1d13';
+  ctx.fillRect(4 + ox, 8, 56, 76);
+  for (let shelf = 0; shelf < 4; shelf += 1) {
+    const sy = 12 + shelf * 18;
+    ctx.fillStyle = '#140c08';
+    ctx.fillRect(8 + ox, sy, 48, 14);
+    for (let b = 0; b < 9; b += 1) {
+      ctx.fillStyle = bookColors[(shelf * 5 + b) % bookColors.length];
+      const bh = 9 + ((shelf + b) % 4);
+      ctx.fillRect(10 + ox + b * 5, sy + (14 - bh), 4, bh);
+    }
+    ctx.fillStyle = '#4a2e1d';
+    ctx.fillRect(6 + ox, sy + 14, 52, 2);
+  }
+
+  // Tall Gothic arched stormy rain window (center-left)
+  const wx = 74 + ox;
+  const flash = Math.sin(t * 1.9) > 0.94;
+  ctx.fillStyle = flash ? '#475569' : '#0b1829';
+  ctx.fillRect(wx, 10, 60, 56);
+  // Slanted rain streaks inside window
+  ctx.fillStyle = flash ? '#e2e8f0' : '#38bdf8';
+  for (let r = 0; r < 18; r += 1) {
+    const rx = wx + 2 + ((r * 13 + Math.floor(t * 28)) % 56);
+    const ry = 12 + ((r * 17 + Math.floor(t * 52)) % 50);
+    ctx.fillRect(rx, ry, 1, 4);
+  }
+  // Window mullions & stone frame
+  ctx.fillStyle = '#3b2417';
+  ctx.fillRect(wx - 2, 8, 64, 3);
+  ctx.fillRect(wx - 2, 66, 64, 4);
+  ctx.fillRect(wx - 2, 8, 3, 60);
+  ctx.fillRect(wx + 59, 8, 3, 60);
+  ctx.fillRect(wx + 29, 10, 2, 56);
+  ctx.fillRect(wx, 36, 60, 2);
+
+  // Right stone fireplace with animated crackling hearth fire
+  const fx = 166 + ox;
+  ctx.fillStyle = '#332924';
+  ctx.fillRect(fx, 18, 66, 66);
+  ctx.fillStyle = '#4a3a30';
+  ctx.fillRect(fx - 3, 15, 72, 5); // mantlepiece
+  ctx.fillStyle = '#0d0908';
+  ctx.fillRect(fx + 10, 36, 46, 46); // hearth recess
+  // Flickering fire tongues
+  const flicker = Math.sin(t * 9) * 2;
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(fx + 18, 56 - Math.round(flicker), 30, 24 + Math.round(flicker));
+  ctx.fillStyle = '#f97316';
+  ctx.fillRect(fx + 22, 52 + Math.round(flicker * 0.7), 22, 26);
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(fx + 27, 60 - Math.round(flicker * 0.5), 12, 16);
+  // Warm hearth glow aura
+  const hearthGrad = ctx.createRadialGradient(fx + 33, 66, 4, fx + 33, 66, 46);
+  hearthGrad.addColorStop(0, 'rgba(251, 146, 60, 0.28)');
+  hearthGrad.addColorStop(1, 'rgba(251, 146, 60, 0)');
+  ctx.fillStyle = hearthGrad;
+  ctx.fillRect(fx - 16, 20, 96, 86);
+
+  // Foreground Scholar Oak Desk
+  ctx.fillStyle = '#3c2415';
+  ctx.fillRect(0, 82, W, 30);
+  ctx.fillStyle = '#5c3822';
+  ctx.fillRect(0, 82, W, 3);
+
+  // Open Parchment Investigator Ledger in center of desk
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(88, 86, 64, 22);
+  ctx.fillStyle = '#fef3c7';
+  ctx.fillRect(91, 88, 28, 18);
+  ctx.fillRect(121, 88, 28, 18);
+  // Ink script lines & red wax seal
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(94, 91, 20, 1);
+  ctx.fillRect(94, 95, 18, 1);
+  ctx.fillRect(94, 99, 22, 1);
+  ctx.fillRect(124, 91, 18, 1);
+  ctx.fillRect(124, 95, 20, 1);
+  ctx.fillStyle = '#dc2626';
+  ctx.fillRect(140, 99, 5, 5); // wax seal
+  // Feather quill pen
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(150, 85, 2, 10);
+  ctx.fillRect(152, 81, 3, 5);
+
+  // Glowing Brass Banker's Lamp on left of desk
+  const lx = 58;
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(lx, 76, 8, 10);
+  ctx.fillRect(lx - 2, 85, 12, 3);
+  ctx.fillStyle = '#15803d'; // classic emerald green shade
+  ctx.fillRect(lx - 4, 70, 16, 6);
+  ctx.fillStyle = '#fef08a';
+  ctx.fillRect(lx - 2, 76, 12, 2);
+  const lampGrad = ctx.createRadialGradient(lx + 4, 78, 3, lx + 4, 82, 54);
+  lampGrad.addColorStop(0, 'rgba(254, 240, 138, 0.34)');
+  lampGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+  ctx.fillStyle = lampGrad;
+  ctx.fillRect(lx - 46, 36, 104, 76);
+}
+
 /**
  * Pure-JS pixel-art landscape Canvas renderer depicting all 5 Lovecraft scenario locations
  * across 4 cinematic lighting moods (opening / lucid dawn / frayed twilight / madness eclipse).
@@ -385,7 +496,9 @@ export default function SceneIllustrationCanvas({
 
       drawSky(ctx, sky, elapsed, mood);
 
-      if (scenarioId === 'mountains_of_madness') {
+      if (scenarioId === 'miskatonic_study') {
+        drawMiskatonicStudyScene(ctx, elapsed, panX);
+      } else if (scenarioId === 'mountains_of_madness') {
         drawMountainsScene(ctx, elapsed, mood, panX);
       } else if (scenarioId === 'dunwich_horror') {
         drawDunwichScene(ctx, elapsed, mood, panX);

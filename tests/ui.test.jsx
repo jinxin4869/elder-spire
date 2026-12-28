@@ -8,6 +8,10 @@ describe('App UI integration', () => {
   it('starts a run with chosen name/class, plays a card, ends turn, and toggles language', () => {
     render(<App />);
 
+    // Skip first-launch Grand Opening to reach Title Screen
+    const skipGrandBtn = screen.queryByRole('button', { name: 'スキップ' });
+    if (skipGrandBtn) fireEvent.click(skipGrandBtn);
+
     // Title screen renders in Japanese by default
     expect(screen.getByRole('heading', { name: 'ELDER SPIRE' })).toBeInTheDocument();
 
@@ -57,6 +61,8 @@ describe('App UI integration', () => {
 
   it('opens and closes Analytics, Compendium, and Titles modals from the title screen', () => {
     render(<App />);
+    const skipGrandBtn = screen.queryByRole('button', { name: 'スキップ' });
+    if (skipGrandBtn) fireEvent.click(skipGrandBtn);
 
     // Analytics modal
     fireEvent.click(screen.getByRole('button', { name: /戦績・分析/ }));

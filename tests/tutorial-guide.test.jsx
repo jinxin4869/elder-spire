@@ -86,6 +86,10 @@ describe('Tutorial onboarding & permanent GuideModal', () => {
     resetTutorialCompleted();
     render(<App />);
 
+    // Dismiss first-launch Grand Opening if shown
+    const skipGrandBtn = screen.queryByRole('button', { name: 'スキップ' });
+    if (skipGrandBtn) fireEvent.click(skipGrandBtn);
+
     // Start fresh 1F run and skip cinematic opening
     fireEvent.click(screen.getByRole('button', { name: '尖塔へ挑む' }));
     const skipOpBtn = screen.queryByRole('button', { name: 'スキップ' });

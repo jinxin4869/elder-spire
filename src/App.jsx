@@ -17,6 +17,7 @@ import CompendiumModal from './components/CompendiumModal.jsx';
 import CinematicSceneOverlay from './components/CinematicSceneOverlay.jsx';
 import DeckModal from './components/DeckModal.jsx';
 import EventScreen from './components/EventScreen.jsx';
+import GrandOpeningOverlay from './components/GrandOpeningOverlay.jsx';
 import GuideModal from './components/GuideModal.jsx';
 import HeaderBar from './components/HeaderBar.jsx';
 import MyPageModal from './components/MyPageModal.jsx';
@@ -31,6 +32,7 @@ import TutorialOverlay from './components/TutorialOverlay.jsx';
 import UltimateCutIn from './components/UltimateCutIn.jsx';
 import { getInterlude } from './data/interludes.js';
 import { getScenario, getStageForScenarioFloor } from './data/scenarios.js';
+import { markGrandIntroCompleted, shouldAutoShowGrandIntro } from './engine/intro.js';
 import { getSanityTier, MAX_SANITY } from './engine/sanity.js';
 import {
   isTutorialCompleted,
@@ -76,6 +78,18 @@ export default function App() {
     handleUpdateLoadout,
     handleUpdateProfileName,
   } = useGameRun();
+
+  const [showGrandIntro, setShowGrandIntro] = useState(() =>
+    shouldAutoShowGrandIntro({ savedRun, lifetimeStats })
+  );
+
+  const handleCompleteGrandIntro = (signedName) => {
+    markGrandIntroCompleted();
+    if (signedName) {
+      handleUpdateProfileName(signedName);
+    }
+    setShowGrandIntro(false);
+  };
 
   const handleToggleLang = () => {
     sfx.click();
@@ -157,7 +171,8 @@ export default function App() {
           isOpeningActive ||
           isInterludeActive ||
           Boolean(replayEnding) ||
-          showTrueArchive
+          showTrueArchive ||
+          showGrandIntro
             ? 'true'
             : undefined
         }
@@ -201,6 +216,7 @@ export default function App() {
             onOpenCompendium={() => modals.openModal('compendium')}
             onOpenTitles={() => modals.openModal('titles')}
             onOpenMyPage={() => modals.openModal('mypage')}
+            onReplayGrandIntro={() => setShowGrandIntro(true)}
           />
         )}
 
@@ -327,6 +343,10 @@ export default function App() {
             onUpdateProfileName={handleUpdateProfileName}
             onReplayEnding={(payload) => setReplayEnding(payload)}
             onReplayTrueArchive={() => setShowTrueArchive(true)}
+            onReplayGrandIntro={() => {
+              modals.closeModal();
+              setShowGrandIntro(true);
+            }}
             onOpenAnalytics={() => modals.openModal('analytics')}
             onOpenCompendium={() => modals.openModal('compendium')}
             onOpenTitles={() => modals.openModal('titles')}
@@ -441,6 +461,15 @@ export default function App() {
           ]}
           finishLabel={t(lang, 'deckModal.close')}
           onComplete={() => setShowTrueArchive(false)}
+        />
+      )}
+
+      {showGrandIntro && !run && (
+        <GrandOpeningOverlay
+          lang={lang}
+          initialName={lifetimeStats.profileName || ''}
+          onToggleLang={handleToggleLang}
+          onComplete={handleCompleteGrandIntro}
         />
       )}
 
