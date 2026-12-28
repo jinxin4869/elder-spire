@@ -385,6 +385,7 @@ export default function App() {
           lang={lang}
           scenarioId={run.scenarioId}
           mood={activeInterlude.mood}
+          stageCutOffset={run.pendingInterlude === 'after_stage1' ? 2 : 3}
           kicker={t(
             lang,
             run.pendingInterlude === 'after_stage1'
