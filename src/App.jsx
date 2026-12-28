@@ -8,6 +8,7 @@ import {
   unlockBgmPlayback,
 } from './audio/bgm.js';
 import { isMuted, setMuted, sfx } from './audio/sfx.js';
+import ActionFeedbackToast from './components/ActionFeedbackToast.jsx';
 import AnalyticsModal from './components/AnalyticsModal.jsx';
 import BattleScreen from './components/BattleScreen.jsx';
 import BossFinisherOverlay from './components/BossFinisherOverlay.jsx';
@@ -360,6 +361,7 @@ export default function App() {
           lang={lang}
           onDone={cinematics.dismissFloorTransition}
         />
+        <ActionFeedbackToast feedback={cinematics.actionFeedback} lang={lang} />
         <UltimateCutIn cutIn={cinematics.cutIn} lang={lang} />
         <BossIntroOverlay
           intro={cinematics.bossIntro}

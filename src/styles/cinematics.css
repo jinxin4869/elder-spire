@@ -1311,3 +1311,69 @@
   position: relative;
   z-index: 1;
 }
+
+/* Action Feedback Toast (Reward / Camp / Fusion / Event Choice) */
+.action-feedback-overlay {
+  position: fixed;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  right: 0;
+  z-index: 33;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  padding: 0 14px;
+}
+
+.action-feedback-pill {
+  position: relative;
+  overflow: hidden;
+  max-width: min(92vw, 520px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  background: linear-gradient(155deg, rgba(12, 26, 34, 0.96), rgba(6, 12, 18, 0.98));
+  border: 2px solid var(--gold);
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.72),
+    0 0 16px rgba(246, 196, 83, 0.28);
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.action-feedback-pill.tone-heal {
+  border-color: #4cd6b5;
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.72),
+    0 0 16px rgba(76, 214, 181, 0.32);
+}
+
+.action-feedback-pill.tone-arcane {
+  border-color: #c084fc;
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.72),
+    0 0 16px rgba(192, 132, 252, 0.36);
+}
+
+.action-feedback-pill.tone-event {
+  border-color: #38bdf8;
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.72),
+    0 0 16px rgba(56, 189, 248, 0.3);
+}
+
+.action-feedback-sheen {
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+}
+
+.action-feedback-text {
+  position: relative;
+  z-index: 1;
+}

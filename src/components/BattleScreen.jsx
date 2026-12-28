@@ -642,20 +642,25 @@ export default function BattleScreen({
           const resolved = resolveCard(cardInst);
           const playable = player.energy >= resolved.cost;
           return (
-            <CardView
-              key={cardInst.uid}
-              cardInstance={cardInst}
-              lang={lang}
-              disabled={!playable}
-              shortcut={idx < 6 ? idx + 1 : null}
-              battleContext={{ player, enemy, abyssDepth: battle.abyssDepth || 0 }}
-              onClick={() => {
-                if (!tutorialLocked) {
-                  setEndTurnArmed(false);
-                  onPlayCard(cardInst.uid);
-                }
-              }}
-            />
+            <div
+              key={`${floor}-${turn}-${cardInst.uid}`}
+              className="hand-card-slot"
+              style={{ '--deal-delay': `${Math.min(idx, 7) * 45}ms` }}
+            >
+              <CardView
+                cardInstance={cardInst}
+                lang={lang}
+                disabled={!playable}
+                shortcut={idx < 6 ? idx + 1 : null}
+                battleContext={{ player, enemy, abyssDepth: battle.abyssDepth || 0 }}
+                onClick={() => {
+                  if (!tutorialLocked) {
+                    setEndTurnArmed(false);
+                    onPlayCard(cardInst.uid);
+                  }
+                }}
+              />
+            </div>
           );
         })}
       </section>

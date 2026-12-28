@@ -911,6 +911,13 @@ export const en = {
     shareCopied: 'Copied to Clipboard!',
     backToTitle: 'Return to Title',
   },
+  actionFeedback: {
+    reward: 'Card Drafted: Added {card} to deck',
+    rest: 'Campfire Rest: Restored +{heal} HP & +25 SAN',
+    upgrade: 'Rune Forged: Upgraded to {card}+!',
+    fuse: 'Rune Fusion: Created {card} ★!',
+    event: '{label} ({effect})',
+  },
   floorTransition: {
     ascending: 'ASCENDING THE SPIRE...',
     battle: 'COMBAT FLOOR',

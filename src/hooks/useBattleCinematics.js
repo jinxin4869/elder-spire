@@ -24,11 +24,13 @@ export function useBattleCinematics(run) {
   const [bossIntro, setBossIntro] = useState(null);
   const [bossFinisher, setBossFinisher] = useState(null);
   const [floorTransition, setFloorTransition] = useState(null);
+  const [actionFeedback, setActionFeedback] = useState(null);
 
   const animTimerRef = useRef(null);
   const ultTimerRef = useRef(null);
   const cutInTimerRef = useRef(null);
   const victoryTimerRef = useRef(null);
+  const feedbackTimerRef = useRef(null);
   const finisherCallbackRef = useRef(null);
   const shownBossIntroRef = useRef(null);
   const prevFloorRef = useRef(null);
@@ -38,6 +40,7 @@ export function useBattleCinematics(run) {
     if (ultTimerRef.current) clearTimeout(ultTimerRef.current);
     if (cutInTimerRef.current) clearTimeout(cutInTimerRef.current);
     if (victoryTimerRef.current) clearTimeout(victoryTimerRef.current);
+    if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
   }, []);
 
   useEffect(() => clearAllTimers, [clearAllTimers]);
@@ -76,6 +79,14 @@ export function useBattleCinematics(run) {
 
   const dismissFloorTransition = useCallback(() => {
     setFloorTransition(null);
+  }, []);
+
+  const triggerActionFeedback = useCallback((payload) => {
+    if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+    setActionFeedback({ ...payload, key: Date.now() + Math.random() });
+    feedbackTimerRef.current = setTimeout(() => {
+      setActionFeedback(null);
+    }, 1620);
   }, []);
 
   // Trigger dramatic boss entrance once per boss encounter
@@ -176,6 +187,7 @@ export function useBattleCinematics(run) {
     setBossIntro(null);
     setBossFinisher(null);
     setFloorTransition(null);
+    setActionFeedback(null);
   }, [clearAllTimers]);
 
   return {
@@ -185,9 +197,11 @@ export function useBattleCinematics(run) {
     bossIntro,
     bossFinisher,
     floorTransition,
+    actionFeedback,
     flashAnim,
     flashUltimateBanner,
     triggerCutIn,
+    triggerActionFeedback,
     dismissBossIntro,
     dismissFloorTransition,
     startBossFinisher,
