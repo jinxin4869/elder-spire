@@ -14,6 +14,14 @@
 
 **Play Now:** [https://elder-spire.vercel.app](https://elder-spire.vercel.app)
 
+## Documentation / 設計・仕様ドキュメント
+
+| ドキュメント | 内容 |
+|---|---|
+| [PRODUCT.md](PRODUCT.md) | プロダクト仕様・コアゲームループ・全 5 シナリオ／5 クラス／SAN／深淵深度／音響・UX 要件 |
+| [DESIGN.md](DESIGN.md) | アーキテクチャ設計・責務分離・決定論的純粋エンジン・永続化スキーマ・Tone.js 14 曲音響・3 層テスト戦略 |
+| [CHANGELOG.md](CHANGELOG.md) | `v0.1.0`（MVP）〜`v1.0.0` までのリリース変更履歴 |
+
 ---
 
 ## Screenshots / プレイ画面
