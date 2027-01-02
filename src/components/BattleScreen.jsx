@@ -7,287 +7,19 @@ import {
   hasPlayableCardInHand,
   summarizeBattleEvents,
 } from '../engine/battleUx.js';
-import { AWAKENING_MAX, calculateAttackDamage } from '../engine/combat.js';
+import { AWAKENING_MAX } from '../engine/combat.js';
 import { isStageOpeningFloor } from '../engine/ending.js';
 import { t } from '../i18n/index.js';
 import BattleVfx from './BattleVfx.jsx';
+import BattleLogDrawer from './battle/BattleLogDrawer.jsx';
+import CombatantHpBar from './battle/CombatantHpBar.jsx';
+import EnemyIntentBadge from './battle/EnemyIntentBadge.jsx';
+import StatusTagRow from './battle/StatusTagRow.jsx';
 import CardView from './CardView.jsx';
 import HoverTooltip from './HoverTooltip.jsx';
 import PileModal from './PileModal.jsx';
 import PixelIcon from './PixelIcon.jsx';
 import PixelSprite from './PixelSprite.jsx';
-
-function EnemyIntent({ lang, enemy }) {
-  const { intent } = enemy;
-  if (!intent) return null;
-
-  const dmg = intent.damage ? calculateAttackDamage(intent.damage, enemy, {}) : 0;
-
-  if (intent.kind === 'attack' && intent.hits > 1) {
-    return (
-      <span className="icon-label">
-        <PixelIcon name="sword" size={14} />
-        <span>{t(lang, 'battle.intentMultiAttack', { damage: dmg, hits: intent.hits })}</span>
-      </span>
-    );
-  }
-  if (intent.kind === 'attack') {
-    return (
-      <span className="icon-label">
-        <PixelIcon name="sword" size={14} />
-        <span>{t(lang, 'battle.intentAttack', { damage: dmg })}</span>
-      </span>
-    );
-  }
-  if (intent.kind === 'defend') {
-    return (
-      <span className="icon-label">
-        <PixelIcon name="shield" size={14} />
-        <span>{t(lang, 'battle.intentDefend', { block: intent.block })}</span>
-      </span>
-    );
-  }
-  if (intent.kind === 'defend_attack') {
-    return (
-      <span className="icon-label">
-        <PixelIcon name="sword" size={14} />
-        <span>{dmg}</span>
-        <span>/</span>
-        <PixelIcon name="shield" size={14} />
-        <span>+{intent.block}</span>
-      </span>
-    );
-  }
-  if (intent.kind === 'buff') {
-    return (
-      <span className="icon-label">
-        <span>{t(lang, 'battle.intentBuff')} (</span>
-        {intent.strength ? (
-          <span className="icon-label">
-            <PixelIcon name="flame" size={13} />
-            <span>+{intent.strength}</span>
-          </span>
-        ) : null}
-        {intent.block ? (
-          <span className="icon-label">
-            <PixelIcon name="shield" size={13} />
-            <span>+{intent.block}</span>
-          </span>
-        ) : null}
-        <span>)</span>
-      </span>
-    );
-  }
-  if (intent.kind === 'debuff') {
-    return (
-      <span className="icon-label">
-        <PixelIcon name="eye" size={14} />
-        <span>{t(lang, 'battle.intentDebuff')}</span>
-      </span>
-    );
-  }
-  if (intent.kind === 'drain') {
-    return (
-      <span className="icon-label">
-        <PixelIcon name="blood" size={14} />
-        <span>{t(lang, 'battle.intentDrain', { damage: dmg })}</span>
-      </span>
-    );
-  }
-  if (intent.kind === 'attack_poison') {
-    return (
-      <span className="icon-label">
-        <PixelIcon name="skull" size={14} />
-        <span>{t(lang, 'battle.intentPoison', { damage: dmg })}</span>
-      </span>
-    );
-  }
-  if (intent.kind === 'attack_debuff') {
-    return (
-      <span className="icon-label">
-        <PixelIcon name="sword" size={14} />
-        <span>{t(lang, 'battle.intentAttack', { damage: dmg })} +</span>
-        <PixelIcon name="eye" size={14} />
-      </span>
-    );
-  }
-  return null;
-}
-
-function HpBar({ hp, maxHp, block, color = 'player', preview = null, lang = 'ja' }) {
-  const safeMax = Math.max(1, maxHp || 1);
-  const pct = Math.max(0, Math.min(100, Math.round((hp / safeMax) * 100)));
-  const hasHpLoss = Boolean(preview && preview.hpDamage > 0);
-  const projectedPct = hasHpLoss
-    ? Math.max(0, Math.min(pct, Math.round((preview.projectedHp / safeMax) * 100)))
-    : pct;
-  const lossPct = hasHpLoss ? Math.max(0, pct - projectedPct) : 0;
-  const hasBlockPreview = Boolean(preview && preview.blocked > 0);
-
-  return (
-    <div className={`hp-wrap ${preview ? 'has-hp-preview' : ''}`}>
-      <div className="hp-bar-column">
-        {preview && (
-          <span
-            className={`hp-preview-chip ${
-              preview.isLethal ? 'is-lethal' : preview.hpDamage === 0 ? 'is-blocked' : ''
-            }`}
-            data-testid="enemy-hp-preview-chip"
-          >
-            {preview.isLethal
-              ? t(lang, 'battle.previewLethal', { damage: preview.hpDamage })
-              : preview.hpDamage > 0
-                ? t(lang, 'battle.previewDamage', { damage: preview.hpDamage })
-                : t(lang, 'battle.previewBlocked', { damage: preview.blocked })}
-          </span>
-        )}
-        <div className={`hp-bar hp-${color} ${preview?.isLethal ? 'is-lethal-preview' : ''}`}>
-          <div className="hp-fill" style={{ width: `${projectedPct}%` }} />
-          {lossPct > 0 && (
-            <div
-              className="hp-fill-preview"
-              data-testid="enemy-hp-preview-bar"
-              style={{ left: `${projectedPct}%`, width: `${lossPct}%` }}
-            />
-          )}
-          <span className="hp-text">
-            {hasHpLoss ? `${hp} → ${preview.projectedHp} / ${maxHp}` : `${hp} / ${maxHp}`}
-          </span>
-        </div>
-      </div>
-      {block > 0 && (
-        <span className={`block-badge icon-label ${hasBlockPreview ? 'is-block-preview' : ''}`}>
-          <PixelIcon name="shield" size={13} />
-          <span>{hasBlockPreview ? `${block}→${preview.remainingBlock}` : block}</span>
-        </span>
-      )}
-    </div>
-  );
-}
-
-function StatusRow({ entity, lang, onShowTooltip, onToggleTooltip, onHideTooltip }) {
-  const items = [];
-  if (entity.strength > 0) {
-    const payload = (el) => ({
-      key: `str-${entity.id || 'player'}`,
-      icon: 'flame',
-      title: `${t(lang, 'battle.strength')} +${entity.strength}`,
-      desc: t(lang, 'battle.statusDesc.strength', { value: entity.strength }),
-      rect: el.getBoundingClientRect(),
-    });
-    items.push(
-      <span
-        key="str"
-        className="status-tag status-str icon-label"
-        tabIndex={0}
-        data-tooltip-trigger="true"
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggleTooltip(payload(e.currentTarget));
-        }}
-        onMouseEnter={(e) => onShowTooltip(payload(e.currentTarget))}
-        onMouseLeave={onHideTooltip}
-        onFocus={(e) => onShowTooltip(payload(e.currentTarget))}
-        onBlur={onHideTooltip}
-      >
-        <PixelIcon name="flame" size={12} />
-        <span>
-          {t(lang, 'battle.strength')} +{entity.strength}
-        </span>
-      </span>
-    );
-  }
-  if (entity.weak > 0) {
-    const payload = (el) => ({
-      key: `weak-${entity.id || 'player'}`,
-      icon: 'eye',
-      title: `${t(lang, 'battle.weak')} ${entity.weak}`,
-      desc: t(lang, 'battle.statusDesc.weak', { value: entity.weak }),
-      rect: el.getBoundingClientRect(),
-    });
-    items.push(
-      <span
-        key="weak"
-        className="status-tag status-weak icon-label"
-        tabIndex={0}
-        data-tooltip-trigger="true"
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggleTooltip(payload(e.currentTarget));
-        }}
-        onMouseEnter={(e) => onShowTooltip(payload(e.currentTarget))}
-        onMouseLeave={onHideTooltip}
-        onFocus={(e) => onShowTooltip(payload(e.currentTarget))}
-        onBlur={onHideTooltip}
-      >
-        <PixelIcon name="eye" size={12} />
-        <span>
-          {t(lang, 'battle.weak')} {entity.weak}
-        </span>
-      </span>
-    );
-  }
-  if (entity.poison > 0) {
-    const payload = (el) => ({
-      key: `poison-${entity.id || 'player'}`,
-      icon: 'skull',
-      title: `${t(lang, 'battle.poison')} ${entity.poison}`,
-      desc: t(lang, 'battle.statusDesc.poison', { value: entity.poison }),
-      rect: el.getBoundingClientRect(),
-    });
-    items.push(
-      <span
-        key="poison"
-        className="status-tag status-poison icon-label"
-        tabIndex={0}
-        data-tooltip-trigger="true"
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggleTooltip(payload(e.currentTarget));
-        }}
-        onMouseEnter={(e) => onShowTooltip(payload(e.currentTarget))}
-        onMouseLeave={onHideTooltip}
-        onFocus={(e) => onShowTooltip(payload(e.currentTarget))}
-        onBlur={onHideTooltip}
-      >
-        <PixelIcon name="skull" size={12} />
-        <span>
-          {t(lang, 'battle.poison')} {entity.poison}
-        </span>
-      </span>
-    );
-  }
-  if (entity.retainBlockHalf) {
-    const payload = (el) => ({
-      key: `retain-${entity.id || 'player'}`,
-      icon: 'shield',
-      title: t(lang, 'battle.retainBlock'),
-      desc: t(lang, 'battle.statusDesc.retainBlock'),
-      rect: el.getBoundingClientRect(),
-    });
-    items.push(
-      <span
-        key="retain"
-        className="status-tag status-retain icon-label"
-        tabIndex={0}
-        data-tooltip-trigger="true"
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggleTooltip(payload(e.currentTarget));
-        }}
-        onMouseEnter={(e) => onShowTooltip(payload(e.currentTarget))}
-        onMouseLeave={onHideTooltip}
-        onFocus={(e) => onShowTooltip(payload(e.currentTarget))}
-        onBlur={onHideTooltip}
-      >
-        <PixelIcon name="shield" size={12} />
-        <span>{t(lang, 'battle.retainBlock')}</span>
-      </span>
-    );
-  }
-  if (!items.length) return null;
-  return <div className="status-row">{items}</div>;
-}
 
 export default function BattleScreen({
   lang,
@@ -449,8 +181,8 @@ export default function BattleScreen({
               </span>
             )}
           </div>
-          <HpBar hp={player.hp} maxHp={player.maxHp} block={player.block} color="player" />
-          <StatusRow
+          <CombatantHpBar hp={player.hp} maxHp={player.maxHp} block={player.block} color="player" />
+          <StatusTagRow
             entity={player}
             lang={lang}
             onShowTooltip={setStatusTooltip}
@@ -463,7 +195,7 @@ export default function BattleScreen({
         <div className="combatant combatant-enemy">
           <div className="enemy-intent-row">
             <div className="enemy-intent-pill" data-tutorial-target="enemy-intent">
-              <EnemyIntent lang={lang} enemy={enemy} />
+              <EnemyIntentBadge lang={lang} enemy={enemy} />
             </div>
             {damageForecast && (
               <span
@@ -515,7 +247,7 @@ export default function BattleScreen({
               </span>
             )}
           </div>
-          <HpBar
+          <CombatantHpBar
             hp={enemy.hp}
             maxHp={enemy.maxHp}
             block={enemy.block}
@@ -523,7 +255,7 @@ export default function BattleScreen({
             preview={enemyHpPreview}
             lang={lang}
           />
-          <StatusRow
+          <StatusTagRow
             entity={enemy}
             lang={lang}
             onShowTooltip={setStatusTooltip}
@@ -663,29 +395,7 @@ export default function BattleScreen({
         </button>
       </section>
 
-      {logOpen && (
-        <section className="battle-log-drawer" aria-label={t(lang, 'battle.logHeading')}>
-          {battleLog.length === 0 ? (
-            <p className="battle-log-empty">{t(lang, 'battle.logEmpty')}</p>
-          ) : (
-            <ul className="battle-log-list">
-              {battleLog.slice(0, 6).map((item, idx) => (
-                <li key={`${item.turn}-${item.key}-${idx}`} className={`battle-log-item kind-${item.kind}`}>
-                  <span className="battle-log-turn">T{item.turn}</span>
-                  <span>
-                    {t(lang, item.key, {
-                      ...item.params,
-                      card: item.params?.cardId
-                        ? t(lang, `cards.${item.params.cardId}.name`)
-                        : '',
-                    })}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
+      {logOpen && <BattleLogDrawer lang={lang} entries={battleLog} />}
 
       {/* Hand of Cards */}
       <section className="hand-area" aria-label="Hand" data-tutorial-target="hand">
