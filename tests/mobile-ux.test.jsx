@@ -30,10 +30,13 @@ describe('Mobile UX & Tap-to-Toggle Tooltips (#117)', () => {
     expect(baseCss).toContain('touch-action: manipulation');
     expect(baseCss).toContain('100dvh');
 
-    const modalsCss = readFileSync(resolve(process.cwd(), 'src/styles/modals.css'), 'utf8');
-    expect(modalsCss).toContain('.abyss-depth-row');
-    expect(modalsCss).toContain('.cinema-overlay');
-    expect(modalsCss).toContain('repeat(3, minmax(0, 1fr))');
+    const appCss = readFileSync(resolve(process.cwd(), 'src/App.css'), 'utf8');
+    expect(appCss).toContain("@import './styles/responsive.css';");
+
+    const responsiveCss = readFileSync(resolve(process.cwd(), 'src/styles/responsive.css'), 'utf8');
+    expect(responsiveCss).toContain('.abyss-depth-row');
+    expect(responsiveCss).toContain('.cinema-overlay');
+    expect(responsiveCss).toContain('repeat(3, minmax(0, 1fr))');
   });
 
   it('toggles relic tooltip on tap/click in HeaderBar and dismisses on outside pointerdown', () => {

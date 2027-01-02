@@ -19,9 +19,9 @@ src/
 ├── engine/        # [純粋ロジック層] 21 ファイル（React 非依存。戦闘・デッキ・SAN・深淵深度・永続化・スコア・進行管理）
 ├── audio/         # [音響合成層] 3 ファイル（Tone.js 14 曲 BGM エンジン・楽譜データ・Web Audio 効果音）
 ├── hooks/         # [状態接続層] 4 ファイル（useGameRun・useBattleCinematics・useModals・useTypewriter）
-├── components/    # [描画 UI 層] 35 ファイル（画面・モーダル・Canvas/GSAP 演出オーバーレイ）
+├── components/    # [描画 UI 層] 43 ファイル（画面・battle/mypage サブコンポーネント・モーダル・Canvas/GSAP 演出）
 ├── i18n/          # [多言語辞書層] 3 ファイル（ja.js・en.js・補間ヘルパー t()）
-└── styles/        # [スタイル層] 6 ファイル（tokens・base・title・battle・cinematics・modals）
+└── styles/        # [スタイル層] 11 ファイル（tokens・base・title・battle・cinematics・panels・modals・tutorial・mypage・settings・responsive）
 tests/             # [単体・統合テスト] 48 ファイル / 164 テスト（Vitest + Testing Library）
 e2e/               # [実ブラウザ E2E] Playwright Chromium（Desktop + Mobile）
 ```

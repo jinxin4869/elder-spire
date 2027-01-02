@@ -3,4 +3,9 @@
 @import './styles/title.css';
 @import './styles/battle.css';
 @import './styles/cinematics.css';
+@import './styles/panels.css';
 @import './styles/modals.css';
+@import './styles/tutorial.css';
+@import './styles/mypage.css';
+@import './styles/settings.css';
+@import './styles/responsive.css';
