@@ -3,6 +3,14 @@
 All notable changes to **ELDER SPIRE** are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- **Component & Stylesheet Modularization (#177, #178, #179)**:
+  - Extracted 4 battle subcomponents (`EnemyIntentBadge`, `CombatantHpBar`, `StatusTagRow`, `BattleLogDrawer`) under `src/components/battle/`, reducing `src/components/BattleScreen.jsx` from 748 to 458 lines.
+  - Extracted 4 My Page tab subcomponents (`ClassLoadoutTab`, `EndingGalleryTab`, `TruthArchiveTab`, `ProfileBackupTab`) under `src/components/mypage/`, reducing `src/components/MyPageModal.jsx` from 720 to 191 lines.
+  - Split `src/styles/modals.css` (1,974 lines) into role-based stylesheets (`panels.css`, `modals.css`, `tutorial.css`, `mypage.css`, `settings.css`, `responsive.css`) while preserving exact CSS cascade order and updating `DESIGN.md`.
+
 ## [1.0.0] - 2027-01-02
 
 ### Added

@@ -1,0 +1,353 @@
+/* My Page (Investigator Sanctuary) */
+.mypage-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mypage-class-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  gap: 8px;
+}
+
+.mypage-class-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(12, 22, 28, 0.85);
+  border: 2px solid var(--border);
+  color: var(--ink);
+  font-family: var(--font-body);
+  cursor: pointer;
+  text-align: left;
+}
+
+.mypage-class-pill.is-selected {
+  border-color: var(--gold);
+  background: rgba(66, 52, 18, 0.42);
+}
+
+.mypage-class-pill div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.mypage-class-pill span {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--gold);
+}
+
+.mypage-rank-panel {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  background: rgba(10, 18, 24, 0.85);
+}
+
+.mypage-rank-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: var(--gold);
+}
+
+.mypage-perk-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mypage-perk-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+}
+
+.mypage-perk-list li.is-unlocked {
+  border-color: #2f7d68;
+  background: rgba(24, 64, 55, 0.42);
+  color: #a7f3d0;
+}
+
+.mypage-perk-list li.is-locked {
+  opacity: 0.55;
+  color: var(--muted);
+}
+
+.mypage-loadout-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mypage-loadout-box {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  background: rgba(10, 18, 24, 0.78);
+}
+
+.mypage-loadout-box h4 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.mypage-backup-box {
+  padding: 12px;
+  border: 1px solid var(--border);
+  background: rgba(8, 16, 22, 0.82);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mypage-backup-box h4 {
+  margin: 0;
+  font-size: 13px;
+  color: var(--gold);
+}
+
+.mypage-backup-input {
+  width: 100%;
+  resize: vertical;
+  font-family: monospace;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.mypage-backup-status {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mypage-backup-status.is-ok {
+  color: #4cd6b5;
+}
+
+.mypage-backup-status.is-error {
+  color: #fb7185;
+}
+
+.loadout-choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.loadout-active-desc {
+  margin: 8px 0 0;
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #e4f3ef;
+  background: rgba(16, 40, 46, 0.72);
+  border-left: 3px solid var(--gold);
+}
+
+.loadout-active-desc strong {
+  color: var(--gold);
+}
+
+.ending-gallery-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mypage-scenario-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 6px;
+}
+
+.mypage-scenario-pill {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 9px;
+  background: rgba(10, 18, 24, 0.85);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mypage-scenario-pill.is-selected {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: rgba(18, 42, 48, 0.85);
+}
+
+.mypage-scenario-pill.is-complete {
+  border-color: var(--gold);
+}
+
+.mypage-scenario-count {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.ending-scenario-chip {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  background: rgba(16, 46, 52, 0.6);
+}
+
+.ending-gallery-card {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  background: rgba(10, 18, 24, 0.82);
+}
+
+.ending-gallery-card.is-unlocked {
+  border-color: var(--gold);
+  background: rgba(34, 28, 16, 0.65);
+}
+
+.ending-gallery-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.ending-gallery-title {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.ending-gallery-body {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.mypage-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Abyss Truth Archive (MyPage & ResultScreen) */
+.truth-fragment-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.truth-fragment-card,
+.truth-cinema-card {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  background: rgba(10, 16, 26, 0.85);
+}
+
+.truth-fragment-card.is-unlocked {
+  border-color: rgba(192, 132, 252, 0.55);
+  border-left: 3px solid #c084fc;
+}
+
+.truth-fragment-card.is-locked,
+.truth-cinema-card.is-locked {
+  opacity: 0.62;
+}
+
+.truth-cinema-card.is-unlocked {
+  border: 2px solid var(--gold);
+  background: linear-gradient(155deg, rgba(46, 18, 52, 0.72), rgba(14, 16, 26, 0.92));
+}
+
+.truth-fragment-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+  font-size: 13px;
+  color: #e9d5ff;
+}
+
+.truth-fragment-title {
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.truth-fragment-body {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: #dbe8e4;
+}
+
+.unlocked-truth-banner {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 2px solid #c084fc;
+  background: linear-gradient(155deg, rgba(64, 20, 82, 0.55), rgba(14, 16, 28, 0.92));
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.unlocked-truth-banner > strong {
+  color: #f3e8ff;
+}
+
+.unlocked-truth-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.unlocked-truth-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #e2e8f0;
+}
+
+.unlocked-truth-list li strong {
+  color: var(--gold);
+}
+
+.unlocked-truth-actions {
+  display: flex;
+  justify-content: flex-end;
+}
